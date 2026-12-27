@@ -64,7 +64,9 @@ mod tests {
     fn the_operating_system_lists_the_hold_only_while_held() {
         let mut native = Native::new();
         native.set_idle_hold(true).unwrap();
-        native.set_display_hold(true).unwrap();
+        // A headless computer has no display to hold, and must say so instead of pretending.
+        let display = native.capabilities().capabilities.keep_display_awake.supported;
+        assert_eq!(native.set_display_hold(true).is_ok(), display);
         assert!(native.idle_hold_effective().unwrap());
         native.set_display_hold(false).unwrap();
         native.set_idle_hold(false).unwrap();

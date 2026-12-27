@@ -17,6 +17,7 @@ core-foundation = "0.10"
 objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSProcessInfo"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
+serde.workspace = true
 zbus = "5"
 
 [target.'cfg(windows)'.dependencies]
