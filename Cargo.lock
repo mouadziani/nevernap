@@ -2299,7 +2299,7 @@ dependencies = [
 
 [[package]]
 name = "nevernap-cli"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "clap",
  "libc",
@@ -2314,7 +2314,7 @@ dependencies = [
 
 [[package]]
 name = "nevernap-core"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "chrono",
  "rusqlite",
@@ -2325,7 +2325,7 @@ dependencies = [
 
 [[package]]
 name = "nevernap-desktop"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "block2",
  "nevernap-core",
@@ -2345,7 +2345,7 @@ dependencies = [
 
 [[package]]
 name = "nevernap-platform"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "core-foundation",
  "libc",
