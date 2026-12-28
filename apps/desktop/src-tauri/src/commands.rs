@@ -1,5 +1,4 @@
 use crate::{App, daemon, popup};
-use neversnap_core::client::executable;
 use neversnap_core::*;
 use serde::Serialize;
 use std::path::PathBuf;
@@ -31,7 +30,7 @@ pub struct SystemInfo {
 }
 
 fn cli_link() -> Option<PathBuf> {
-    let installed_by_package = cfg!(target_os = "linux") && executable().is_ok_and(|p| p.starts_with("/usr/bin"));
+    let installed_by_package = cfg!(target_os = "linux") && daemon::program().is_ok_and(|p| p.starts_with("/usr/bin"));
     if cfg!(windows) || installed_by_package {
         return None;
     }
@@ -39,7 +38,7 @@ fn cli_link() -> Option<PathBuf> {
 }
 
 fn is_ours(link: &std::path::Path) -> bool {
-    match (std::fs::read_link(link), executable()) {
+    match (std::fs::read_link(link), daemon::program()) {
         (Ok(target), Ok(exe)) => target == exe,
         _ => false,
     }
@@ -47,7 +46,7 @@ fn is_ours(link: &std::path::Path) -> bool {
 
 #[tauri::command(async)]
 pub fn system_info() -> Result<SystemInfo, Error> {
-    let path = executable().map_err(Error::internal)?;
+    let path = daemon::program()?;
     let link = cli_link();
     Ok(SystemInfo {
         cli_path: path.display().to_string(),
@@ -72,7 +71,7 @@ pub fn install_cli() -> Result<(), Error> {
             }
             std::fs::remove_file(&link).map_err(Error::internal)?;
         }
-        std::os::unix::fs::symlink(executable().map_err(Error::internal)?, &link).map_err(Error::internal)
+        std::os::unix::fs::symlink(daemon::program()?, &link).map_err(Error::internal)
     }
     #[cfg(windows)]
     Err(Error::invalid(format!("Add {} to your PATH.", link.display())))

@@ -48,6 +48,10 @@
     "macOS": {
       "minimumSystemVersion": "13.3"
     },
+    "linux": {
+      "deb": { "preRemoveScript": "./linux/before-remove.sh" },
+      "rpm": { "preRemoveScript": "./linux/before-remove.sh" }
+    },
     "windows": {
       "nsis": {
         "installMode": "currentUser",

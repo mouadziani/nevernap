@@ -1,14 +1,41 @@
 use crate::{App, tray};
 use neversnap_core::client::{Connection, executable};
 use neversnap_core::*;
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 use std::time::Duration;
 use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_notification::NotificationExt;
 
 const DESKTOP: Client = Client { source: Source::Desktop, owner: None };
 
+pub fn program() -> Result<PathBuf, Error> {
+    static KEPT: Mutex<Option<PathBuf>> = Mutex::new(None);
+    let bundled = executable().map_err(Error::internal)?;
+    if !std::env::var_os("APPDIR").is_some_and(|mount| bundled.starts_with(mount)) {
+        return Ok(bundled);
+    }
+    let mut kept = KEPT.lock().unwrap();
+    if kept.is_none() {
+        *kept = Some(keep_copy(&bundled, &paths::data_dir().join("bin")).map_err(Error::internal)?);
+    }
+    Ok(kept.clone().unwrap_or(bundled))
+}
+
+fn keep_copy(bundled: &Path, dir: &Path) -> std::io::Result<PathBuf> {
+    let copy = dir.join("neversnap");
+    let current = std::fs::read(&copy).is_ok_and(|have| std::fs::read(bundled).is_ok_and(|want| have == want));
+    if !current {
+        paths::create_private_dir(dir)?;
+        let partial = dir.join("neversnap.new");
+        std::fs::copy(bundled, &partial)?;
+        std::fs::rename(partial, &copy)?;
+    }
+    Ok(copy)
+}
+
 pub fn request(command: Command) -> Result<Reply, Error> {
-    Connection::open_or_start(&executable().map_err(Error::internal)?)?.request(&DESKTOP, command)
+    Connection::open_or_start(&program()?)?.request(&DESKTOP, command)
 }
 
 pub fn follow(app: AppHandle) {
@@ -22,7 +49,7 @@ pub fn follow(app: AppHandle) {
     std::thread::spawn(move || {
         loop {
             refresh(&app);
-            let events = executable().map_err(Error::internal).and_then(|exe| Connection::open_or_start(&exe));
+            let events = program().and_then(|exe| Connection::open_or_start(&exe));
             let _ = events.and_then(|connection| {
                 connection.subscribe(&DESKTOP, |event| {
                     refresh(&app);
@@ -121,6 +148,19 @@ mod tests {
             "battery_percentage": 80, "idle_protection": false, "closed_lid_protection": false, "watchdog": "healthy"
         });
         Event { kind: EventKind::SessionEnded, session: Some(serde_json::from_value(session).unwrap()), sleep_restored: true }
+    }
+
+    #[test]
+    fn the_kept_copy_follows_the_bundled_program() {
+        let dir = std::env::temp_dir().join(format!("neversnap-copy-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let bundled = dir.join("bundled");
+        for content in ["one", "one", "two"] {
+            std::fs::write(&bundled, content).unwrap();
+            let copy = keep_copy(&bundled, &dir.join("bin")).unwrap();
+            assert_eq!(std::fs::read_to_string(copy).unwrap(), content);
+        }
+        std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]
