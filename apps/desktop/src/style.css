@@ -10,20 +10,27 @@ body {
   -webkit-user-select: none;
 }
 input,
-input,
 .selectable {
   user-select: text;
   -webkit-user-select: text;
 }
 .ns-native {
-  --ns-panel: transparent;
-  --ns-tile: rgb(255 255 255 / 0.5);
+  --ns-panel: rgb(236 238 242 / 0.8);
+  --ns-tile: rgb(255 255 255 / 0.6);
+  --ns-muted: #4b505b;
+}
+.ns-native .ns-panel {
+  background: transparent;
 }
 :root[data-theme='dark'] .ns-native {
+  --ns-panel: rgb(31 33 38 / 0.82);
   --ns-tile: rgb(255 255 255 / 0.08);
+  --ns-muted: #bcc0ca;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .ns-native {
+    --ns-panel: rgb(31 33 38 / 0.82);
     --ns-tile: rgb(255 255 255 / 0.08);
+    --ns-muted: #bcc0ca;
   }
 }
