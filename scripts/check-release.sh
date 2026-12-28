@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 version=${1:?version}
-url="https://github.com/mouadziani/nevernap/releases/download/v$version"
 mkdir -p check
-download() { curl -fsSL --retry 3 -o "check/$1" "$url/$1"; }
+download() { gh release download "v$version" --pattern "$1" --dir check --clobber; }
 shot() { sleep 12; mkdir -p shots; "$@"; }
 
 case "$(uname -s)-$(uname -m)" in
