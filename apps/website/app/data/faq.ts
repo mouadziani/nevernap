@@ -8,7 +8,7 @@ export const faq = [
   ['Does NeverNap work on battery?', 'Only if you allow it. By default, sessions end when the charger is disconnected. If you turn on battery operation, protection ends at a level you choose, 20% by default.'],
   ['Can I turn my screen off?', 'Yes. Keeping the computer awake and keeping the display on are separate. The screen turns off and locks as usual unless you choose otherwise.'],
   ['Does NeverNap work with Claude Code and Codex?', 'Yes. Agents can use the MCP server or the command line. Each agent only controls its own sessions, within limits you set.'],
-  ['Does NeverNap require an internet connection?', 'No. Everything works offline. The only network request is the optional update check, which is off by default.'],
+  ['Does NeverNap require an internet connection?', 'No. Everything works offline. The only network request is a daily check for updates, which you can turn off in Settings.'],
   ['Do I need an account?', 'No.'],
   ['What happens when a task finishes?', 'A session that follows a process ends when that process exits. If no other session is active, your computer can sleep again.'],
   ['What happens if NeverNap crashes?', 'Your operating system withdraws the sleep request by itself. A separate watchdog process also restores any changed lid setting and continues your session.'],

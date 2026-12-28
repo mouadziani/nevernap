@@ -18,14 +18,14 @@ interface SystemInfo {
 }
 
 const app = useApp()
-const asked = new URLSearchParams(location.search).get('settings') as Section
-const section = ref<Section>(asked in sections ? asked : 'general')
+const asked = new URLSearchParams(location.search).get('settings') as Section | 'update'
+const section = ref<Section>(asked === 'update' ? 'about' : asked in sections ? asked : 'general')
 const openAtLogin = ref(false)
 const permission = ref<'granted' | 'denied' | 'undecided'>('granted')
 const info = ref<SystemInfo>()
 const checks = ref<Check[]>()
 const notice = ref('')
-const update = ref<{ version: string } | null>()
+const updating = ref<'checking' | 'installing'>()
 const confirming = ref<'reset' | 'uninstall' | null>(null)
 const cancel = ref<HTMLButtonElement>()
 const removal = ref<HTMLElement>()
@@ -53,6 +53,7 @@ const checkPermission = async () => (permission.value = (await invoke<typeof per
 onMounted(() => {
   void load()
   void checkPermission()
+  if (asked === 'update') void checkForUpdate()
   addEventListener('focus', checkPermission)
 })
 onUnmounted(() => removeEventListener('focus', checkPermission))
@@ -66,7 +67,12 @@ function open(next: Section) {
   notice.value = app.error = ''
   confirming.value = null
 }
-void listen<Section>('section', (event) => event.payload in sections && open(event.payload))
+void listen<Section | 'update'>('section', ({ payload }) => {
+  if (payload === 'update') {
+    open('about')
+    void checkForUpdate()
+  } else if (payload in sections) open(payload)
+})
 
 async function ask(action: 'reset' | 'uninstall' | null) {
   const button = confirming.value === 'uninstall' ? 1 : 0
@@ -139,11 +145,19 @@ async function installCli() {
 }
 
 async function checkForUpdate() {
-  update.value = undefined
+  if (updating.value) return
+  updating.value = 'checking'
   const found = await run<{ version: string } | null>('check_for_update')
+  updating.value = undefined
   if (app.error) return
-  update.value = found ?? null
+  app.update = found?.version ?? null
   if (!found) notice.value = 'You have the latest version.'
+}
+
+async function installUpdate() {
+  updating.value = 'installing'
+  await run('install_update')
+  updating.value = undefined
 }
 
 async function confirm() {
@@ -169,7 +183,7 @@ async function confirm() {
         :aria-current="section === key ? 'page' : undefined"
         @click="open(key)"
       >
-        <span class="grid size-5.5 flex-none place-items-center rounded-md text-white" :style="{ background: icons[key][1] }"><component :is="icons[key][0]" :size="14" aria-hidden="true" /></span>{{ label }}
+        <span class="grid size-5.5 flex-none place-items-center rounded-md text-white" :style="{ background: icons[key][1] }"><component :is="icons[key][0]" :size="14" aria-hidden="true" /></span>{{ label }}<span v-if="key === 'about' && app.update" class="mr-1 ml-auto size-2 rounded-full bg-accent"><span class="sr-only">Update available</span></span>
       </button>
     </nav>
 
@@ -282,11 +296,12 @@ async function confirm() {
         </div>
         <h2 class="mt-5 mb-2 font-semibold">Updates</h2>
         <template v-if="info?.updates_available_in_build">
-          <Switch :model-value="settings.check_updates" label="Check automatically" hint="The only time NeverNap uses the network" @update:model-value="set({ check_updates: $event })" />
-          <button v-if="!update" type="button" class="ns-button mt-1" @click="checkForUpdate">Check Now</button>
-          <button v-else type="button" class="ns-button ns-button-primary mt-1" :disabled="app.state.sessions.length > 0" @click="run('install_update')">
-            {{ app.state.sessions.length ? `Version ${update.version} waits for your sessions` : `Install ${update.version} and Restart` }}
-          </button>
+          <Switch :model-value="settings.check_updates" label="Check automatically" hint="Once a day. The only time NeverNap uses the network" @update:model-value="set({ check_updates: $event })" />
+          <p v-if="app.update" class="mt-1 mb-2">NeverNap {{ app.update }} is available.</p>
+          <div class="mt-1 flex gap-2">
+            <button v-if="app.update" type="button" class="ns-button ns-button-primary" :disabled="!!updating || app.state.sessions.length > 0" @click="installUpdate">{{ updating === 'installing' ? 'Installing…' : app.state.sessions.length ? 'Waits for your sessions' : 'Install and Restart' }}</button>
+            <button type="button" class="ns-button" :disabled="!!updating" @click="checkForUpdate">{{ updating === 'checking' ? 'Checking…' : 'Check for Updates' }}</button>
+          </div>
         </template>
         <p v-else class="text-muted">This build does not include updates.</p>
         <h2 class="mt-5 mb-2 font-semibold">License</h2>

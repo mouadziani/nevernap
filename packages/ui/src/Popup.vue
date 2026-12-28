@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Battery, BatteryCharging, Ellipsis, Heart, Laptop, Lock, Monitor, Plug, Settings as SettingsIcon, TriangleAlert, X } from '@lucide/vue'
+import { ArrowDownToLine, Battery, BatteryCharging, Ellipsis, Heart, Laptop, Lock, Monitor, Plug, Settings as SettingsIcon, TriangleAlert, X } from '@lucide/vue'
 import { computed, nextTick, onMounted, onUnmounted, ref, useId, watch } from 'vue'
 import DurationPicker from './DurationPicker.vue'
 import Logo from './Logo.vue'
@@ -8,7 +8,7 @@ import Switch from './Switch.vue'
 import { clock, short, until, type CustomDuration } from './format'
 import type { AppState, MenuAction, Session, StartOptions } from './types'
 
-const props = defineProps<{ state: AppState; busy?: boolean; error?: string; menu?: MenuAction[] }>()
+const props = defineProps<{ state: AppState; busy?: boolean; error?: string; menu?: MenuAction[]; update?: string | null }>()
 const emit = defineEmits<{ start: [options: StartOptions]; stop: [id?: string]; extend: [id: string, seconds: number]; menu: [action: MenuAction] }>()
 
 const settings = computed(() => props.state.settings)
@@ -119,8 +119,8 @@ function start(onBattery = allowBattery.value) {
   })
 }
 
-const labels: Record<MenuAction, string> = { donate: 'Donate', settings: 'Settings…', diagnostics: 'Diagnostics…', 'stop-all': 'Stop all and quit', quit: 'Quit' }
-const actions = computed(() => (props.menu ?? (['settings', 'diagnostics', 'stop-all', 'quit'] as const)).map((action) => [labels[action], action] as const))
+const labels = computed<Record<MenuAction, string>>(() => ({ update: props.update ? `Update to ${props.update}…` : 'Check for Updates…', donate: 'Donate', settings: 'Settings…', diagnostics: 'Diagnostics…', 'stop-all': 'Stop all and quit', quit: 'Quit' }))
+const actions = computed(() => (props.menu ?? (['settings', 'update', 'diagnostics', 'stop-all', 'quit'] as const)).map((action) => [labels.value[action], action] as const))
 const extensions = [
   ['+30m', '+30m, add 30 minutes', 1800],
   ['+1h', '+1h, add 1 hour', 3600],
@@ -209,8 +209,9 @@ function toggle() {
 
     <footer class="mt-2.5 flex items-center gap-1.5 pl-3 text-xs text-muted">
       <component :is="power.charging ? BatteryCharging : power.source === 'battery' ? Battery : Plug" :size="15" :stroke-width="1.75" aria-hidden="true" />
-      <span class="mr-auto">{{ source }}<template v-if="power.percentage !== null">, {{ power.percentage }}%</template></span>
-      <button v-if="!menu || menu.includes('donate')" type="button" class="ns-icon-button mr-0.5" aria-label="Donate" title="Donate" @click="emit('menu', 'donate')"><Heart :size="15" :stroke-width="1.75" /></button>
+      <span class="mr-auto whitespace-nowrap">{{ source }}<template v-if="power.percentage !== null">, {{ power.percentage }}%</template></span>
+      <button v-if="update" type="button" class="ns-button mr-0.5 px-2.5 text-xs" :title="`NeverNap ${update} is available`" @click="emit('menu', 'update')"><ArrowDownToLine :size="13" class="text-accent-text" aria-hidden="true" />Update</button>
+      <button v-else-if="!menu || menu.includes('donate')" type="button" class="ns-icon-button mr-0.5" aria-label="Donate" title="Donate" @click="emit('menu', 'donate')"><Heart :size="15" :stroke-width="1.75" /></button>
       <button v-if="!menu || menu.includes('settings')" type="button" class="ns-icon-button" aria-label="Settings" @click="emit('menu', 'settings')"><SettingsIcon :size="15" :stroke-width="1.75" /></button>
       <Menu class="ml-0.5" label="More actions" trigger-class="ns-icon-button" placement="right-0 bottom-8" :items="actions" @select="emit('menu', $event as MenuAction)"><Ellipsis :size="15" /></Menu>
     </footer>

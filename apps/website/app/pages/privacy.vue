@@ -17,7 +17,7 @@ useSeoMeta({ title, description, ogTitle: title, ogDescription: description })
     </ul>
     <p>When you use <code>nevernap run</code>, only the name of the program is kept with the session, never its arguments.</p>
     <h2>Network</h2>
-    <p>The app works offline. The only request it can make is a check for updates. It is off unless you turn it on or choose Check Now, and it sends no identifier.</p>
+    <p>The app works offline. The only requests it makes are for updates: once a day it asks GitHub for the latest version, and it downloads that version if you choose to install it. It sends no identifier. You can turn the daily check off in Settings, then About.</p>
     <h2 id="website">This website</h2>
     <p>This site uses Google Analytics to see how it is used. Google receives the pages you visit, the links you follow, your browser and device type, and your approximate location. It sets cookies whose names start with <code>_ga</code>. Advertising features are turned off.</p>
     <p>To opt out, block cookies and scripts from Google in your browser, or install <a href="https://tools.google.com/dlpage/gaoptout" class="ns-link">Google’s opt-out add-on</a>.</p>

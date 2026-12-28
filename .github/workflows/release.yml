@@ -72,7 +72,7 @@ jobs:
         run: |
           mkdir out
           cd target/${{ matrix.target }}/release/bundle
-          find . -type f \( -name '*.dmg' -o -name '*-setup.exe*' -o -name '*.deb' -o -name '*.rpm' -o -name 'NeverNap*.AppImage*' \) -exec cp {} "$GITHUB_WORKSPACE/out/" \;
+          find . -type f \( -name '*.dmg' -o -name '*-setup.exe*' -o -name '*.deb*' -o -name '*.rpm*' -o -name 'NeverNap*.AppImage*' \) -exec cp {} "$GITHUB_WORKSPACE/out/" \;
           arch=$([ "${{ matrix.target }}" = aarch64-apple-darwin ] && echo aarch64 || echo x64)
           for file in macos/*.app.tar.gz macos/*.app.tar.gz.sig; do
             if [ -f "$file" ]; then cp "$file" "$GITHUB_WORKSPACE/out/$(basename "$file" | sed "s/\.app/_$arch.app/")"; fi

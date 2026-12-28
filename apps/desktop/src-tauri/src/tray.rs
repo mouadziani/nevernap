@@ -16,9 +16,9 @@ const QUICK: [(&str, &str, Option<u64>); 5] = [
 
 pub fn create(app: &AppHandle) -> tauri::Result<()> {
     TrayIconBuilder::with_id(ID)
-        .icon_templated(icon(false)?)
+        .icon_templated(icon(false, false)?)
         .tooltip("NeverNap")
-        .menu(&menu(app, None)?)
+        .menu(&menu(app, None, None)?)
         .show_menu_on_left_click(cfg!(target_os = "linux"))
         .on_tray_icon_event(|tray, event| {
             if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, rect, .. } = event {
@@ -35,14 +35,32 @@ pub fn rect(app: &AppHandle) -> Option<Rect> {
     (rect.size.to_physical::<f64>(1.0).width > 0.0).then_some(rect)
 }
 
-fn icon(active: bool) -> tauri::Result<Image<'static>> {
+fn icon(active: bool, update: bool) -> tauri::Result<Image<'static>> {
     let bytes: &[u8] = match (cfg!(target_os = "macos"), active) {
         (true, true) => include_bytes!("../icons/tray-active-template.png"),
         (true, false) => include_bytes!("../icons/tray-inactive-template.png"),
         (false, true) => include_bytes!("../icons/tray-active.png"),
         (false, false) => include_bytes!("../icons/tray-inactive.png"),
     };
-    Image::from_bytes(bytes)
+    let image = Image::from_bytes(bytes)?;
+    Ok(if update { badge(&image) } else { image })
+}
+
+fn badge(image: &Image) -> Image<'static> {
+    const RADIUS: f32 = 7.0;
+    const GAP: f32 = 3.0;
+    let (width, height) = (image.width(), image.height());
+    let mut rgba = image.rgba().to_vec();
+    for (index, pixel) in rgba.as_chunks_mut::<4>().0.iter_mut().enumerate() {
+        let (x, y) = ((index as u32 % width) as f32, (index as u32 / width) as f32);
+        let distance = (x + 0.5 - (width as f32 - RADIUS)).hypot(y + 0.5 - RADIUS);
+        if distance < RADIUS + 0.5 {
+            pixel.copy_from_slice(&[255, 185, 56, ((RADIUS + 0.5 - distance).min(1.0) * 255.0) as u8]);
+        } else if distance < RADIUS + GAP {
+            pixel[3] = 0;
+        }
+    }
+    Image::new_owned(rgba, width, height)
 }
 
 fn summary(state: Option<&State>) -> String {
@@ -58,7 +76,7 @@ fn summary(state: Option<&State>) -> String {
     }
 }
 
-fn menu(app: &AppHandle, state: Option<&State>) -> tauri::Result<Menu<tauri::Wry>> {
+fn menu(app: &AppHandle, state: Option<&State>, update: Option<&str>) -> tauri::Result<Menu<tauri::Wry>> {
     let item = |id: &str, text: &str, enabled: bool| MenuItem::with_id(app, id, text, enabled, None::<&str>);
     let active = state.is_some_and(|s| !s.sessions.is_empty());
     let start = Submenu::new(app, "Keep Awake", true)?;
@@ -76,6 +94,7 @@ fn menu(app: &AppHandle, state: Option<&State>) -> tauri::Result<Menu<tauri::Wry
             &item("stop", "Stop All Sessions", active)?,
             &line()?,
             &item("settings", "Settings…", true)?,
+            &item("update", &update.map_or("Check for Updates…".into(), |version| format!("Update to {version}…")), true)?,
             &line()?,
             &item("quit", "Quit", true)?,
             &item("stop-quit", "Stop All and Quit", active)?,
@@ -88,13 +107,14 @@ pub fn update(app: &AppHandle) {
     let _ = app.run_on_main_thread(move || {
         let state = handle.state::<App>().state.lock().unwrap().clone();
         let Some(tray) = handle.tray_by_id(ID) else { return };
+        let update = commands::available_update(handle.clone());
         let active = state.as_ref().is_some_and(|s| !s.sessions.is_empty());
         let _ = tray.set_visible(state.as_ref().is_none_or(|s| s.settings.show_tray_icon));
-        if let Ok(icon) = icon(active) {
+        if let Ok(icon) = icon(active, update.is_some()) {
             let _ = tray.set_icon_templated(Some(icon));
         }
         let _ = tray.set_tooltip(Some(format!("NeverNap: {}", summary(state.as_ref()))));
-        if let Ok(menu) = menu(&handle, state.as_ref()) {
+        if let Ok(menu) = menu(&handle, state.as_ref(), update.as_deref()) {
             let _ = tray.set_menu(Some(menu));
         }
     });
@@ -105,6 +125,7 @@ fn on_menu(app: &AppHandle, id: &str) {
     match id {
         "open" => popup::show(&app),
         "settings" => commands::open_settings(app, "general".into()),
+        "update" => commands::open_settings(app, "update".into()),
         "quit" | "stop-quit" => {
             let stop = id == "stop-quit";
             std::thread::spawn(move || {
@@ -126,6 +147,23 @@ fn on_menu(app: &AppHandle, id: &str) {
                     daemon::announce(&app, "Could not keep awake", &error.message);
                 }
             });
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_update_adds_a_dot_to_the_corner_only() {
+        for active in [false, true] {
+            let (plain, marked) = (icon(active, false).unwrap(), icon(active, true).unwrap());
+            let width = plain.width() as usize;
+            let pixel = |image: &Image, x: usize, y: usize| image.rgba()[(y * width + x) * 4..][..4].to_vec();
+            assert_eq!(pixel(&marked, width - 7, 7), [255, 185, 56, 255]);
+            assert_eq!(pixel(&marked, width - 18, 7)[3], pixel(&plain, width - 18, 7)[3]);
+            assert_eq!(pixel(&marked, 10, 30), pixel(&plain, 10, 30));
         }
     }
 }

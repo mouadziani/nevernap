@@ -33,6 +33,7 @@ async function run(command: string, args?: Record<string, unknown>) {
 
 function menu(action: MenuAction) {
   if (action === 'donate') return run('open_link', { page: 'donate' })
+  if (action === 'update') return run('open_settings', { section: 'update' })
   if (action === 'settings') return run('open_settings', { section: 'general' })
   if (action === 'diagnostics') return run('open_settings', { section: 'advanced' })
   return run('quit', { stopSessions: action === 'stop-all' })
@@ -61,6 +62,7 @@ async function finishOnboarding() {
       :state="app.state"
       :busy="app.busy"
       :error="app.error"
+      :update="app.update"
       @start="app.send({ op: 'start', ...$event })"
       @stop="app.send($event ? { op: 'stop', id: $event } : { op: 'stop', all: true })"
       @extend="(id, seconds) => app.send({ op: 'extend', id, seconds })"

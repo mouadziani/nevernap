@@ -92,4 +92,4 @@ export interface StartOptions {
   keep_display_awake: boolean
 }
 
-export type MenuAction = 'donate' | 'settings' | 'diagnostics' | 'stop-all' | 'quit'
+export type MenuAction = 'update' | 'donate' | 'settings' | 'diagnostics' | 'stop-all' | 'quit'

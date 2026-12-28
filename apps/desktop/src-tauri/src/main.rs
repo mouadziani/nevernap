@@ -14,6 +14,7 @@ use tauri::{Manager, RunEvent, WindowEvent};
 pub struct App {
     pub state: Mutex<Option<State>>,
     pub popup: Mutex<popup::Placement>,
+    pub update: Mutex<Option<String>>,
 }
 
 fn main() {
@@ -33,6 +34,7 @@ fn main() {
             commands::open_settings,
             commands::opens_at_login,
             commands::set_open_at_login,
+            commands::available_update,
             commands::check_for_update,
             commands::install_update,
             commands::quit,

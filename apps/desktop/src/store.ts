@@ -24,6 +24,7 @@ export function message(error: unknown): string {
 
 export const useApp = defineStore('app', () => {
   const state = ref<AppState>()
+  const update = ref<string | null>(null)
   const error = ref('')
   const busy = ref(false)
   const settings = computed(() => state.value?.settings)
@@ -36,6 +37,7 @@ export const useApp = defineStore('app', () => {
       if (offline || (!busy.value && situation(state.value) !== situation(next))) error.value = ''
       offline = false
       state.value = next
+      update.value = await invoke<string | null>('available_update')
     } catch (e) {
       offline = true
       error.value = message(e)
@@ -66,5 +68,5 @@ export const useApp = defineStore('app', () => {
   window.addEventListener('focus', refresh)
   void refresh()
 
-  return { state, settings, error, busy, refresh, send }
+  return { state, settings, update, error, busy, refresh, send }
 })

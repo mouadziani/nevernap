@@ -12,6 +12,7 @@ export class Daemon {
   calls: [string, unknown][] = []
   permission = 'granted'
   failing = ''
+  update: string | null = null
 
   cli(...args: string[]) {
     return JSON.parse(execFileSync(exe, [...args, '--json'], { env: { ...process.env, NEVERNAP_HOME: this.home, NEVERNAP_SIM_POWER: join(this.home, 'power.json') }, encoding: 'utf8' }))
@@ -62,11 +63,13 @@ export const test = base.extend<{ daemon: Daemon }>({
     await page.exposeFunction('nativeCall', async (command: string, args: { command?: { op: string } }) => {
       if (daemon.failing && [command, args.command?.op].includes(daemon.failing)) return { failure: { message: 'Something went wrong.' } }
       if (command === 'request') return daemon.request(args.command!)
+      if (command === 'available_update') return daemon.update
       daemon.calls.push([command, args])
+      if (command === 'check_for_update') return daemon.update && { version: daemon.update }
       if (command === 'opens_at_login') return false
       if (command === 'notification_permission') return daemon.permission
       if (command === 'request_notifications') return (daemon.permission = 'granted')
-      if (command === 'system_info') return { cli_path: '/Applications/NeverNap.app/Contents/MacOS/nevernap', cli_link: '/Users/me/.local/bin/nevernap', cli_linked: false, updates_available_in_build: false }
+      if (command === 'system_info') return { cli_path: '/Applications/NeverNap.app/Contents/MacOS/nevernap', cli_link: '/Users/me/.local/bin/nevernap', cli_linked: false, updates_available_in_build: true }
       return null
     })
     await page.addInitScript(() => {

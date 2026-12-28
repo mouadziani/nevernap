@@ -21,6 +21,10 @@ const updates = [
   [/_arm64-setup\.exe$/, 'windows-aarch64'],
   [/_amd64\.AppImage$/, 'linux-x86_64'],
   [/_aarch64\.AppImage$/, 'linux-aarch64'],
+  [/_amd64\.deb$/, 'linux-x86_64-deb'],
+  [/_arm64\.deb$/, 'linux-aarch64-deb'],
+  [/\.x86_64\.rpm$/, 'linux-x86_64-rpm'],
+  [/\.aarch64\.rpm$/, 'linux-aarch64-rpm'],
 ]
 
 export function manifest(directory, version, repository) {

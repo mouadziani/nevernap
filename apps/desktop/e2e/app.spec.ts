@@ -202,7 +202,7 @@ test('the popup works with the keyboard alone', async ({ page, daemon }) => {
   await page.keyboard.press('Enter')
   await expect(page.getByRole('menuitem', { name: 'Settings…' })).toBeFocused()
   await page.keyboard.press('ArrowDown')
-  await expect(page.getByRole('menuitem', { name: 'Diagnostics…' })).toBeFocused()
+  await expect(page.getByRole('menuitem', { name: 'Check for Updates…' })).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(page.getByRole('button', { name: 'More actions' })).toBeFocused()
   await page.getByRole('switch', { name: 'Keep Awake' }).focus()
@@ -221,6 +221,55 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.screenshot({ path: `test-results/screens/menu-native-${colorScheme}.png` })
   })
 }
+
+for (const [colorScheme, behind] of [['dark', '#a0a2a6'], ['light', '#707276']] as const) {
+  test(`the macOS panel stays readable over any window, ${colorScheme}`, async ({ page, daemon }) => {
+    daemon.update = '9.9.9'
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
+    await page.goto('/')
+    await page.locator('main').evaluate((main, color) => {
+      main.classList.add('ns-native')
+      document.body.style.background = color
+    }, behind)
+    await page.getByRole('switch', { name: 'Run on battery' }).check()
+    await page.getByRole('switch', { name: 'Keep running with lid closed' }).check()
+    await page.waitForTimeout(300)
+    const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze()
+    expect(violations.flatMap((v) => v.nodes.map((n) => [n.html, n.failureSummary]))).toEqual([])
+    await page.screenshot({ path: `test-results/screens/readable-${colorScheme}.png` })
+  })
+}
+
+test('an update is shown and can be installed', async ({ page, daemon }) => {
+  const called = (name: string) => daemon.calls.filter(([command]) => command === name)
+  await page.goto('/')
+  await expect(page.getByText('Off, sleeps normally')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Update' })).toBeHidden()
+  await page.getByRole('button', { name: 'More actions' }).click()
+  await page.getByRole('menuitem', { name: 'Check for Updates…' }).click()
+  await expect.poll(() => called('open_settings')).toEqual([['open_settings', { section: 'update' }]])
+
+  await page.setViewportSize({ width: 700, height: 540 })
+  await page.goto('/?settings=update')
+  await expect(page.getByRole('heading', { level: 1, name: 'About' })).toBeVisible()
+  await expect(page.getByText('You have the latest version.')).toBeVisible()
+  await expect(page.getByText('Update available')).toBeHidden()
+
+  daemon.update = '9.9.9'
+  await page.getByRole('button', { name: 'Check for Updates' }).click()
+  await expect(page.getByText('NeverNap 9.9.9 is available.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'About' })).toContainText('Update available')
+  await page.screenshot({ path: 'test-results/screens/update-about.png' })
+  daemon.cli('start', '--duration', '1h')
+  await expect(page.getByRole('button', { name: 'Waits for your sessions' })).toBeDisabled()
+  daemon.cli('stop')
+  await page.getByRole('button', { name: 'Install and Restart' }).click()
+  await expect.poll(() => called('install_update')).toHaveLength(1)
+
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Update' }).click()
+  await expect.poll(() => called('open_settings')).toHaveLength(2)
+})
 
 test('donations open from the panel and from About', async ({ page, daemon }) => {
   const opened = () => daemon.calls.filter(([command]) => command === 'open_link')

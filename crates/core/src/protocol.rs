@@ -192,7 +192,7 @@ settings! {
     theme: String = "system".into(),
     show_tray_icon: bool = true,
     start_minimized: bool = true,
-    check_updates: bool = false,
+    check_updates: bool = true,
     onboarded: bool = false,
 }
 

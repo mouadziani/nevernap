@@ -1,8 +1,8 @@
-use crate::{App, daemon, popup};
+use crate::{App, daemon, popup, tray};
 use nevernap_core::*;
 use serde::Serialize;
 use std::path::PathBuf;
-use std::time::Duration;
+use std::time::{Duration, SystemTime};
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_autostart::ManagerExt;
 use tauri_plugin_opener::OpenerExt;
@@ -162,7 +162,18 @@ async fn find_update(app: &AppHandle) -> Result<Option<Update>, Error> {
     let (Some(key), Some(url)) = (UPDATE_KEY, UPDATE_URL) else { return Err(Error::invalid("This build does not include updates.")) };
     let url = url.parse().map_err(Error::internal)?;
     let updater = app.updater_builder().pubkey(key).endpoints(vec![url]).and_then(|b| b.timeout(Duration::from_secs(30)).build()).map_err(Error::internal)?;
-    updater.check().await.map_err(Error::internal)
+    let update = updater.check().await.map_err(Error::internal)?;
+    let version = update.as_ref().map(|u| u.version.clone());
+    if std::mem::replace(&mut *app.state::<App>().update.lock().unwrap(), version.clone()) != version {
+        tray::update(app);
+        let _ = app.emit("changed", ());
+    }
+    Ok(update)
+}
+
+#[tauri::command]
+pub fn available_update(app: AppHandle) -> Option<String> {
+    app.state::<App>().update.lock().unwrap().clone()
 }
 
 #[tauri::command]
@@ -190,13 +201,21 @@ pub fn check_for_updates_regularly(app: AppHandle) {
         return;
     }
     std::thread::spawn(move || {
+        let mut next = SystemTime::now();
         loop {
             std::thread::sleep(Duration::from_secs(60));
             let wanted = app.state::<App>().state.lock().unwrap().as_ref().is_some_and(|s| s.settings.check_updates);
-            if wanted && let Ok(Some(update)) = tauri::async_runtime::block_on(find_update(&app)) {
+            if !wanted || SystemTime::now() < next {
+                continue;
+            }
+            let known = available_update(app.clone());
+            let found = tauri::async_runtime::block_on(find_update(&app));
+            next = SystemTime::now() + Duration::from_secs(if found.is_ok() { 24 * 3600 } else { 3600 });
+            if let Ok(Some(update)) = found
+                && known.as_ref() != Some(&update.version)
+            {
                 daemon::announce(&app, "Update available", &format!("NeverNap {} is ready to install in Settings.", update.version));
             }
-            std::thread::sleep(Duration::from_secs(24 * 3600));
         }
     });
 }
