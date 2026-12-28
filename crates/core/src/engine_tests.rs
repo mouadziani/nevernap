@@ -356,7 +356,7 @@ fn agents_stay_within_the_users_limits() {
     assert_eq!(code(f.start_as(&a, StartOptions { require_closed_lid: Some(true), ..Default::default() })), ErrorCode::PermissionDenied);
     let id = f.start_as(&a, timed(7 * 3600)).unwrap().session.id;
     assert_eq!(code(f.engine.handle(&a, Command::Extend { id: Some(id), seconds: 2 * 3600 })), ErrorCode::AgentLimitExceeded);
-    for command in [Command::Shutdown, Command::Restore, Command::Subscribe, Command::Configure { values: Default::default() }] {
+    for command in [Command::Shutdown, Command::Reset, Command::Restore, Command::Subscribe, Command::Configure { values: Default::default() }] {
         assert_eq!(code(f.engine.handle(&a, command)), ErrorCode::PermissionDenied);
     }
     assert_eq!(code(f.engine.handle(&Client { source: Source::Agent, owner: None }, Command::List)), ErrorCode::InvalidArgument);

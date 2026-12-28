@@ -1,0 +1,16 @@
+@import 'tailwindcss';
+@import '@neversnap/ui/style.css';
+@source '../../../packages/ui/src';
+
+html,
+body {
+  background: transparent;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+input,
+.selectable {
+  user-select: text;
+  -webkit-user-select: text;
+}

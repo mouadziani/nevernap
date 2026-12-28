@@ -274,6 +274,7 @@ pub enum Command {
     Configure {
         values: serde_json::Map<String, serde_json::Value>,
     },
+    Reset,
     Doctor,
     Restore,
     Subscribe,

@@ -142,7 +142,7 @@ impl<P: Platform> Engine<P> {
             if client.owner.as_deref().unwrap_or_default().is_empty() {
                 return Err(Error::invalid("Agent requests must identify their owner."));
             }
-            if matches!(command, Command::Configure { .. } | Command::Restore | Command::Shutdown | Command::Subscribe) {
+            if matches!(command, Command::Configure { .. } | Command::Reset | Command::Restore | Command::Shutdown | Command::Subscribe) {
                 return Err(Error::new(ErrorCode::PermissionDenied, "Agents cannot change global settings."));
             }
         }
@@ -196,6 +196,13 @@ impl<P: Platform> Engine<P> {
                 })))
             }
             Command::Settings => Ok(Reply::Settings(Box::new(self.settings.clone()))),
+            Command::Reset => {
+                let settings = Settings { onboarded: true, ..Default::default() };
+                self.store.save_settings(&settings)?;
+                self.settings = settings;
+                self.emit(EventKind::Changed, None);
+                Ok(Reply::Settings(Box::new(self.settings.clone())))
+            }
             Command::Configure { values } => {
                 let mut merged = serde_json::to_value(&self.settings).map_err(Error::internal)?;
                 for (key, value) in values {

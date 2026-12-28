@@ -1,0 +1,71 @@
+<script setup lang="ts">
+import { Logo, Popup, Switch, type MenuAction } from '@neversnap/ui'
+import { invoke } from '@tauri-apps/api/core'
+import { onMounted, onUnmounted, ref } from 'vue'
+import { message, useApp } from './store'
+
+const app = useApp()
+const root = ref<HTMLElement>()
+const openAtLogin = ref(true)
+const observer = new ResizeObserver(() => root.value && invoke('resize_popup', { height: Math.ceil(root.value.getBoundingClientRect().height) }))
+const hide = (event: KeyboardEvent) => event.key === 'Escape' && invoke('hide_popup')
+
+onMounted(() => {
+  observer.observe(root.value!)
+  window.addEventListener('keydown', hide)
+})
+onUnmounted(() => {
+  observer.disconnect()
+  window.removeEventListener('keydown', hide)
+})
+
+async function run(command: string, args?: Record<string, unknown>) {
+  try {
+    await invoke(command, args)
+  } catch (e) {
+    app.error = message(e)
+  }
+}
+
+function menu(action: MenuAction) {
+  if (action === 'settings') return run('open_settings', { section: 'general' })
+  if (action === 'diagnostics') return run('open_settings', { section: 'advanced' })
+  return run('quit', { stopSessions: action === 'stop-all' })
+}
+
+async function finishOnboarding() {
+  await run('set_open_at_login', { enabled: openAtLogin.value })
+  await app.send({ op: 'configure', values: { onboarded: true } })
+}
+</script>
+
+<template>
+  <main ref="root" class="overflow-hidden rounded-xl border border-border bg-bg text-text">
+    <section v-if="app.state && !app.state.settings.onboarded" class="px-5 pt-6 pb-4 text-[13px] leading-5">
+      <Logo class="size-9" />
+      <h1 class="mt-3 text-xl leading-7 font-semibold tracking-tight">Your computer sleeps when the work is done</h1>
+      <p class="mt-2 text-muted">Start a session and your computer stays awake for as long as you choose. The screen can still turn off and lock.</p>
+      <p class="mt-2 text-muted">NeverSnap lives in your {{ app.state.capabilities.platform === 'macos' ? 'menu bar' : 'system tray' }}. Sessions keep running when you close this window.</p>
+      <div class="mt-4 border-t border-border pt-2"><Switch v-model="openAtLogin" label="Open NeverSnap when you sign in" /></div>
+      <p v-if="app.error" role="alert" class="mt-2 text-danger">{{ app.error }}</p>
+      <button type="button" class="ns-button ns-button-primary mt-3 h-9 w-full" :disabled="app.busy" @click="finishOnboarding">Get Started</button>
+    </section>
+    <Popup
+      v-else-if="app.state"
+      :state="app.state"
+      :busy="app.busy"
+      :error="app.error"
+      @start="app.send({ op: 'start', ...$event })"
+      @stop="app.send($event ? { op: 'stop', id: $event } : { op: 'stop', all: true })"
+      @extend="(id, seconds) => app.send({ op: 'extend', id, seconds })"
+      @menu="menu"
+    />
+    <section v-else class="px-5 py-6 text-[13px]" role="status">
+      <template v-if="app.error">
+        <p>{{ app.error }}</p>
+        <button type="button" class="ns-button mt-3" @click="((app.error = ''), app.refresh())">Try Again</button>
+      </template>
+      <p v-else class="text-muted">Starting…</p>
+    </section>
+  </main>
+</template>

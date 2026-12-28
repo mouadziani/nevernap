@@ -12,4 +12,4 @@ until docker exec "$name" systemctl is-active -q systemd-logind; do
   tries=$((tries + 1)); [ "$tries" -lt 60 ] || { echo "systemd-logind did not start" >&2; exit 1; }
   sleep 0.5
 done
-docker exec -w /src "$name" cargo test --locked -q -p neversnap-platform -- --include-ignored
+docker exec -w /src "$name" sh -c "cargo test --locked -q -p neversnap-platform -- --include-ignored && cargo test --locked -q -p neversnap-cli --features sim"
