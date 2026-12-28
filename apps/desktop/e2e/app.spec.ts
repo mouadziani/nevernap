@@ -91,6 +91,18 @@ test('the popup works with the keyboard alone', async ({ page, daemon }) => {
   await expect(page.getByText('Off, sleeps normally')).toBeVisible()
 })
 
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`the menu covers what is behind it on macOS, ${colorScheme}`, async ({ page, daemon }) => {
+    expect(daemon.cli('list').sessions).toEqual([])
+    await page.emulateMedia({ colorScheme })
+    await page.goto('/')
+    await page.getByRole('button', { name: 'More actions' }).click()
+    await page.locator('main').evaluate((main) => main.classList.add('ns-native'))
+    await expect(page.getByRole('menu')).toHaveCSS('background-color', /^rgb\(/)
+    await page.screenshot({ path: `test-results/screens/menu-native-${colorScheme}.png` })
+  })
+}
+
 test('onboarding appears once', async ({ page, daemon }) => {
   daemon.cli('config', 'set', 'onboarded', 'false')
   await page.goto('/')

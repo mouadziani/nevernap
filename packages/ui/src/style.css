@@ -12,6 +12,7 @@
   --ns-danger: #b42318;
   --ns-panel: #eceef2;
   --ns-tile: #ffffff;
+  --ns-menu: #ffffff;
   --ns-glass: rgb(255 255 255 / 0.72);
   --ns-glass-hover: #ffffff;
   --ns-well: rgb(20 24 34 / 0.09);
@@ -33,6 +34,7 @@
     --ns-danger: #ffa198;
     --ns-panel: #1f2126;
     --ns-tile: #2b2e35;
+    --ns-menu: #33363e;
     --ns-glass: rgb(255 255 255 / 0.13);
     --ns-glass-hover: rgb(255 255 255 / 0.2);
     --ns-well: rgb(255 255 255 / 0.13);
@@ -54,6 +56,7 @@
   --ns-danger: #ffa198;
   --ns-panel: #1f2126;
   --ns-tile: #2b2e35;
+  --ns-menu: #33363e;
   --ns-glass: rgb(255 255 255 / 0.13);
   --ns-glass-hover: rgb(255 255 255 / 0.2);
   --ns-well: rgb(255 255 255 / 0.13);
