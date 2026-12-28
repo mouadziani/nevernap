@@ -50,11 +50,17 @@ test('no errors, no third parties and no broken links', async ({ context, reques
   expect((await request.get('/nothing-here')).status()).toBe(404)
 })
 
-test('pages stay visible when a data request fails', async ({ page }) => {
-  await page.route('**/_payload.json*', (route) => route.abort())
+test('pages work without waiting for a data request', async ({ page }) => {
+  await page.route('**/_payload.json*', () => {})
+  await page.emulateMedia({ colorScheme: 'light' })
   for (const path of pages) {
-    await page.goto(path, { waitUntil: 'networkidle' })
+    await page.goto(path)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    const theme = await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)
+    await expect(async () => {
+      await page.getByRole('button', { name: 'Switch between light and dark' }).click()
+      expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).not.toBe(theme)
+    }).toPass({ timeout: 8000 })
   }
 })
 
