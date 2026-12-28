@@ -1,6 +1,5 @@
 <div align="center">
-  <img src="assets/icon.svg" width="96" alt="NeverNap logo">
-  <h1>NeverNap</h1>
+  <h1><img src="assets/icon.svg" width="96" alt=""><br>NeverNap</h1>
   <p>Keeps your computer awake while your work is running, then lets it sleep.<br>Free and open source, for macOS, Windows and Linux.</p>
   <p><a href="#download"><b>Download</b></a> · <a href="https://nevernap.app/docs"><b>Documentation</b></a> · <a href="https://nevernap.app"><b>Website</b></a></p>
   <picture>
