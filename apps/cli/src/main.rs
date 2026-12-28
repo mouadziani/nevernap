@@ -95,8 +95,6 @@ enum Action {
     Watchdog {
         #[arg(long)]
         parent: u32,
-        #[arg(long)]
-        restarts: u32,
     },
     #[command(about = "Restore power settings after an interrupted session. Used at sign-in and by uninstallers.", hide = true)]
     Recover {
@@ -174,8 +172,11 @@ fn execute(cli: Cli) -> Result<u8, Error> {
             };
             return daemon::run().inspect_err(|e| daemon::log(&e.message)).map(|()| 0);
         }
-        Action::Watchdog { parent, restarts } => return watchdog::run(parent, restarts).map(|()| 0),
+        Action::Watchdog { parent } => return watchdog::run(parent).map(|()| 0),
         Action::Mcp => return mcp::run(&executable).map(|()| 0),
+        Action::Recover { .. } if client.source == Source::Agent => {
+            return Err(Error::new(ErrorCode::PermissionDenied, "Agents cannot change global settings."));
+        }
         Action::Recover { shutdown } => return recover_now(shutdown).map(|()| 0),
         Action::Run { options, command } => return run::run(&client, &executable, options.into(), &command),
         Action::Version => {

@@ -33,9 +33,7 @@ pub fn executable() -> std::io::Result<PathBuf> {
     Ok(current.with_file_name(if cfg!(windows) { "nevernap.exe" } else { "nevernap" }))
 }
 
-pub const RESTARTS: &str = "NEVERNAP_RESTARTS";
-
-pub fn spawn_daemon(executable: &Path, restarts: Option<u32>) -> std::io::Result<()> {
+pub fn spawn_daemon(executable: &Path) -> std::io::Result<()> {
     use std::process::{Command, Stdio};
     let dir = crate::paths::data_dir();
     crate::paths::create_private_dir(&dir)?;
@@ -44,10 +42,6 @@ pub fn spawn_daemon(executable: &Path, restarts: Option<u32>) -> std::io::Result
     let log = std::fs::OpenOptions::new().create(true).write(true).append(!full).truncate(full).open(path)?;
     let mut command = Command::new(executable);
     command.arg("daemon").current_dir(dir).stdin(Stdio::null()).stdout(Stdio::null()).stderr(log);
-    match restarts {
-        Some(count) => command.env(RESTARTS, count.to_string()),
-        None => command.env_remove(RESTARTS),
-    };
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
@@ -76,7 +70,7 @@ impl Connection {
         if let Some(connection) = Self::open_current()? {
             return Ok(connection);
         }
-        spawn_daemon(executable, None).map_err(unavailable)?;
+        spawn_daemon(executable).map_err(unavailable)?;
         let start = Instant::now();
         loop {
             match Self::open() {

@@ -56,7 +56,7 @@ impl Home {
         line.split(['[', ']']).nth(1).unwrap().parse().unwrap()
     }
     fn watchdog(&self) -> i32 {
-        let output = Command::new("pgrep").args(["-f", &format!("watchdog --parent {} ", self.daemon())]).output().unwrap();
+        let output = Command::new("pgrep").args(["-f", &format!("watchdog --parent {}$", self.daemon())]).output().unwrap();
         String::from_utf8(output.stdout).unwrap().trim().parse().unwrap()
     }
 }
@@ -200,6 +200,25 @@ fn a_killed_daemon_is_replaced_and_sessions_continue() {
 }
 
 #[test]
+fn whoever_replaces_a_killed_daemon_keeps_its_sessions() {
+    for _ in 0..8 {
+        let home = Home::new();
+        let id = home.start(&["--duration", "1h"]);
+        kill(home.daemon(), libc::SIGKILL);
+        std::thread::scope(|scope| {
+            for _ in 0..4 {
+                scope.spawn(|| {
+                    let sessions = home.sessions();
+                    assert_eq!((sessions.len(), &sessions[0]["id"]), (1, &json!(id)));
+                });
+            }
+        });
+        std::thread::sleep(Duration::from_millis(500));
+        assert_eq!(home.sessions().len(), 1);
+    }
+}
+
+#[test]
 fn a_frozen_daemon_is_replaced() {
     let home = Home::new();
     home.start(&["--duration", "1h"]);
@@ -218,7 +237,7 @@ fn a_killed_watchdog_is_replaced() {
     let watchdog = home.watchdog();
     kill(watchdog, libc::SIGKILL);
     wait_for("replacement", 8, || {
-        Command::new("pgrep").args(["-f", &format!("watchdog --parent {} ", home.daemon())]).output().unwrap().stdout != format!("{watchdog}\n").as_bytes()
+        Command::new("pgrep").args(["-f", &format!("watchdog --parent {}$", home.daemon())]).output().unwrap().stdout != format!("{watchdog}\n").as_bytes()
             && home.json(&["status"]).1["session"]["watchdog"] == "healthy"
     });
     assert_ne!(home.watchdog(), watchdog);
@@ -293,6 +312,7 @@ fn agents_are_confined() {
     let home = Home::new();
     let users = home.start(&["--duration", "1h"]);
     let mine = home.start(&["--agent", "a"]);
+    assert_eq!(home.json(&["recover", "--shutdown", "--agent", "a"]).1["error"]["code"], "PERMISSION_DENIED");
     for (agent, id) in [("a", &users), ("b", &mine)] {
         let (code, value) = home.json(&["stop", "--id", id, "--agent", agent]);
         assert_eq!((code, &value["error"]["code"]), (5, &json!("NOT_OWNER")));
@@ -391,6 +411,13 @@ fn mcp_current_revision() {
     assert_eq!(mcp.modern("tools/call", json!({"name": "run_command", "arguments": {"command": "id"}}))["error"]["code"], -32602);
     assert_eq!(mcp.modern("tools/call", json!({"name": "stop_session", "arguments": {"all": true}}))["error"]["code"], -32602);
     assert_eq!(mcp.send("{oops")["error"]["code"], -32700);
+    mcp.process.stdin.as_mut().unwrap().write_all(b"\xff").unwrap();
+    assert_eq!(mcp.send("")["error"]["code"], -32700);
+    for invalid in ["42", "{}", "[]", "null"] {
+        assert_eq!(mcp.send(invalid)["error"]["code"], -32600, "{invalid}");
+    }
+    let batch = mcp.send(r#"[{"jsonrpc":"2.0","method":"notifications/initialized"},{"jsonrpc":"2.0","id":7,"method":"nothing"},3]"#);
+    assert_eq!((batch.as_array().unwrap().len(), &batch[0]["id"], &batch[1]["error"]["code"]), (2, &json!(7), &json!(-32600)));
     let old = json!({"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {"_meta": {"io.modelcontextprotocol/protocolVersion": "1900-01-01"}}});
     assert_eq!(mcp.send(&old.to_string())["error"]["code"], -32022);
     assert_eq!(mcp.send(r#"{"jsonrpc":"2.0","id":1,"method":"tools/list"}"#)["error"]["code"], -32602);

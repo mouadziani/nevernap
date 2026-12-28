@@ -1,5 +1,4 @@
 use crate::watchdog::Guard;
-use nevernap_core::client::RESTARTS;
 use nevernap_core::engine::Engine;
 use nevernap_core::store::Store;
 use nevernap_core::*;
@@ -35,8 +34,7 @@ pub fn run() -> Result<(), Error> {
     let dir = paths::data_dir();
     paths::create_private_dir(&dir).map_err(Error::internal)?;
     let Some(_lock) = lock(&dir.join("daemon.lock"))? else { return Ok(()) };
-    let restarts = std::env::var(RESTARTS).ok().and_then(|n| n.parse::<u32>().ok());
-    let mut engine = Engine::new(Native::new(), Store::open(&paths::database())?, restarts.is_some())?;
+    let mut engine = Engine::new(Native::new(), Store::open(&paths::database())?)?;
 
     let (sender, messages) = channel();
     let hub = Hub { engine: sender, events: broadcast::channel(64).0, clients: Arc::default() };
@@ -44,9 +42,9 @@ pub fn run() -> Result<(), Error> {
     let server = hub.clone();
     std::thread::spawn(move || serve(server, ready));
     started.recv().map_err(Error::internal)??;
-    log(&format!("started, version {VERSION}, resumed after a crash: {}", restarts.is_some()));
+    log(&format!("started, version {VERSION}, resumed after a crash: {}", engine.restarts > 0));
 
-    let mut guard = Guard::new(restarts.unwrap_or(0));
+    let mut guard = Guard::default();
     work(&mut engine, &messages, &hub, &mut guard);
     let result = engine.handle(&Client { source: Source::Cli, owner: None }, Command::Shutdown).map(drop);
     publish(&mut engine, &hub);
@@ -112,7 +110,7 @@ pub fn log(message: &str) {
     eprintln!("{now} [{}] {message}", std::process::id());
 }
 
-fn lock(path: &std::path::Path) -> Result<Option<File>, Error> {
+pub fn lock(path: &std::path::Path) -> Result<Option<File>, Error> {
     let file = File::create(path).map_err(Error::internal)?;
     let start = Instant::now();
     while file.try_lock().is_err() {

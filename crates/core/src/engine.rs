@@ -9,6 +9,8 @@ pub const TICK: Duration = Duration::from_secs(2);
 const ENDING_SOON: Duration = Duration::from_secs(300);
 const LID_PROOF: Duration = Duration::from_secs(60);
 const LID_FACT: &str = "lid_verified_on";
+const RESTARTS_FACT: &str = "restarts";
+const MAX_RESTARTS: u32 = 3;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Clocks {
@@ -39,6 +41,8 @@ struct Active {
     owner: Option<String>,
     deadline: Option<Duration>,
     process: Option<ProcessRef>,
+    #[serde(default)]
+    launcher: Option<ProcessRef>,
     owner_process: Option<ProcessRef>,
     warned: bool,
     battery_warned: bool,
@@ -65,6 +69,7 @@ pub struct Engine<P: Platform> {
     lid_closed_since: Option<Clocks>,
     recovery_required: bool,
     pub watchdog: Watchdog,
+    pub restarts: u32,
     events: Vec<Event>,
 }
 
@@ -83,7 +88,7 @@ pub fn recover(store: &Store, platform: &mut impl Platform) -> Result<usize, Err
 }
 
 impl<P: Platform> Engine<P> {
-    pub fn new(platform: P, store: Store, resume: bool) -> Result<Self, Error> {
+    pub fn new(platform: P, store: Store) -> Result<Self, Error> {
         let mut engine = Self {
             settings: store.settings()?,
             capabilities: platform.capabilities(),
@@ -98,6 +103,7 @@ impl<P: Platform> Engine<P> {
             lid_closed_since: None,
             recovery_required: false,
             watchdog: Watchdog::Idle,
+            restarts: 0,
             events: vec![],
         };
         engine.capabilities.capabilities.closed_lid.verified = engine.lid_verified();
@@ -109,8 +115,13 @@ impl<P: Platform> Engine<P> {
                 engine.emit(EventKind::RecoveryFailed, None);
             }
         }
-        if resume && !engine.boot_id.is_empty() {
-            engine.active = engine.store.sessions(&engine.boot_id)?.iter().filter_map(|data| serde_json::from_str(data).ok()).collect();
+        let left = if engine.boot_id.is_empty() { vec![] } else { engine.store.sessions(&engine.boot_id)? };
+        if !left.is_empty() {
+            engine.restarts = engine.store.fact(RESTARTS_FACT)?.and_then(|n| n.parse().ok()).unwrap_or(0) + 1;
+        }
+        engine.store.set_fact(RESTARTS_FACT, &engine.restarts.to_string())?;
+        if (1..=MAX_RESTARTS).contains(&engine.restarts) {
+            engine.active = left.iter().filter_map(|data| serde_json::from_str(data).ok()).collect();
             if engine.apply_holds().is_err() {
                 engine.end_where(|_| Some(EndReason::ProtectionLost));
             }
@@ -158,7 +169,7 @@ impl<P: Platform> Engine<P> {
                 }
             },
             Command::Status { id: None } => {
-                let longest = self.visible(client).max_by_key(|a| a.deadline.unwrap_or(Duration::MAX));
+                let longest = self.visible(client).rev().max_by_key(|a| a.deadline.unwrap_or(Duration::MAX));
                 Ok(Reply::Session(longest.map(|a| Box::new(self.view(a)))))
             }
             Command::List => Ok(Reply::Sessions(self.visible(client).map(|a| self.view(a)).collect())),
@@ -166,7 +177,8 @@ impl<P: Platform> Engine<P> {
             Command::Attach { id, process_id } => {
                 let index = self.find(client, &id)?;
                 let process = self.process(process_id)?;
-                self.active[index].process = Some(process);
+                let launcher = self.active[index].process.replace(process);
+                self.active[index].launcher = launcher;
                 self.active[index].session.process_id = Some(process_id);
                 self.save()?;
                 Ok(Reply::Session(Some(Box::new(self.view(&self.active[index])))))
@@ -179,12 +191,12 @@ impl<P: Platform> Engine<P> {
                 Ok(Reply::Session(Some(Box::new(view))))
             }
             Command::Power => {
-                self.power = self.platform.power();
+                self.refresh_power();
                 Ok(Reply::Power(self.power))
             }
             Command::Capabilities => Ok(Reply::Capabilities(Box::new(self.capabilities.clone()))),
             Command::State => {
-                self.power = self.platform.power();
+                self.refresh_power();
                 Ok(Reply::State(Box::new(State {
                     daemon_version: crate::VERSION.into(),
                     sessions: self.visible(client).map(|a| self.view(a)).collect(),
@@ -236,7 +248,7 @@ impl<P: Platform> Engine<P> {
         }
     }
 
-    fn visible<'a>(&'a self, client: &'a Client) -> impl Iterator<Item = &'a Active> {
+    fn visible<'a>(&'a self, client: &'a Client) -> impl DoubleEndedIterator<Item = &'a Active> {
         self.active.iter().filter(move |a| client.source != Source::Agent || a.owner == client.owner)
     }
 
@@ -324,7 +336,7 @@ impl<P: Platform> Engine<P> {
             recover(&self.store, &mut self.platform)?;
             self.recovery_required = false;
         }
-        self.power = self.platform.power();
+        self.refresh_power();
         if self.power.source == PowerSource::Battery {
             if !allow_battery {
                 return Err(Error::new(ErrorCode::AcPowerRequired, "Connect your charger or enable battery operation."));
@@ -364,7 +376,16 @@ impl<P: Platform> Engine<P> {
             end_reason: None,
             exit_code: None,
         };
-        self.active.push(Active { session, owner: client.owner.clone(), deadline: None, process, owner_process, warned: false, battery_warned: false });
+        self.active.push(Active {
+            session,
+            owner: client.owner.clone(),
+            deadline: None,
+            process,
+            launcher: None,
+            owner_process,
+            warned: false,
+            battery_warned: false,
+        });
         if let Err(error) = self.apply_holds() {
             self.active.pop();
             self.settle();
@@ -423,13 +444,21 @@ impl<P: Platform> Engine<P> {
         Ok(Reply::Session(Some(Box::new(self.view(&self.active[index])))))
     }
 
+    fn refresh_power(&mut self) {
+        let power = self.platform.power();
+        if power != self.power {
+            self.power = power;
+            self.emit(EventKind::Changed, None);
+        }
+    }
+
     fn overheating(&self) -> bool {
         matches!(self.power.thermal, Thermal::Serious | Thermal::Critical)
     }
 
     pub fn tick(&mut self) {
         let clocks = self.platform.clocks();
-        let previous = std::mem::replace(&mut self.power, self.platform.power());
+        self.refresh_power();
         let power = self.power;
         let hot = self.settings.thermal_protection && self.overheating();
         let logged_out = self.was_logged_in && !self.platform.logged_in();
@@ -439,7 +468,7 @@ impl<P: Platform> Engine<P> {
             let on_battery = power.source == PowerSource::Battery;
             let reason = if active.deadline.is_some_and(|d| clocks.elapsed >= d) {
                 Some(EndReason::Expired)
-            } else if gone(active.process) {
+            } else if gone(active.process) && (active.launcher.is_none() || gone(active.launcher)) {
                 Some(EndReason::ProcessExited)
             } else if gone(active.owner_process) {
                 Some(EndReason::OwnerExited)
@@ -473,9 +502,6 @@ impl<P: Platform> Engine<P> {
             self.observe_lid(clocks);
         }
         self.warn(clocks);
-        if previous != power {
-            self.emit(EventKind::Changed, None);
-        }
     }
 
     fn warn(&mut self, clocks: Clocks) {

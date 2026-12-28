@@ -128,7 +128,7 @@ fn fixture() -> Fixture {
         fail_restore: false,
     }));
     let path = std::env::temp_dir().join(format!("ns-{}", uuid::Uuid::new_v4())).join("engine.db");
-    let engine = Engine::new(Fake(world.clone()), Store::open(&path).unwrap(), false).unwrap();
+    let engine = Engine::new(Fake(world.clone()), Store::open(&path).unwrap()).unwrap();
     Fixture { world, engine, path }
 }
 
@@ -418,16 +418,56 @@ fn sessions_resume_only_after_a_crash() {
     let mut f = fixture();
     let id = f.start(StartOptions { require_closed_lid: Some(true), ..timed(3600) }).unwrap().session.id;
     f.world.lock().unwrap().elapsed += 600;
-    let open = |f: &Fixture, resume| Engine::new(Fake(f.world.clone()), Store::open(&f.path).unwrap(), resume).unwrap();
-    f.engine = open(&f, true);
-    let resumed = f.status(&id);
-    assert_eq!(resumed.remaining_seconds, Some(3000));
-    assert!(resumed.closed_lid_protection);
-    f.engine = open(&f, false);
-    assert!(!f.engine.is_active());
+    let open = |f: &Fixture| Engine::new(Fake(f.world.clone()), Store::open(&f.path).unwrap()).unwrap();
+    for restarts in 1..=3 {
+        f.engine = open(&f);
+        let resumed = f.status(&id);
+        assert_eq!((resumed.remaining_seconds, resumed.closed_lid_protection, f.engine.restarts), (Some(3000), true, restarts));
+    }
+    f.engine = open(&f);
+    assert!(!f.engine.is_active(), "a session that keeps crashing the service is given up");
     assert_eq!(f.world.lock().unwrap().lid_setting, 1);
-    f.engine = open(&f, true);
-    assert!(!f.engine.is_active(), "an ordinary start forgets old sessions for good");
+    f.engine = open(&f);
+    assert_eq!(f.engine.restarts, 0);
+    f.start(timed(3600)).unwrap();
+    f.engine.handle(&USER, Command::Shutdown).unwrap();
+    f.engine = open(&f);
+    assert!(!f.engine.is_active(), "a clean stop forgets sessions for good");
+}
+
+#[test]
+fn reading_the_power_source_tells_everyone_about_a_change() {
+    let mut f = fixture();
+    f.start(StartOptions { allow_battery: Some(true), ..timed(3600) }).unwrap();
+    f.events();
+    f.world.lock().unwrap().power.source = PowerSource::Battery;
+    f.engine.handle(&USER, Command::Power).unwrap();
+    assert_eq!(f.events(), [EventKind::Changed]);
+    f.engine.tick();
+    assert_eq!(f.events(), []);
+}
+
+#[test]
+fn a_finished_command_waits_for_its_launcher_to_report() {
+    let mut f = fixture();
+    f.world.lock().unwrap().processes.extend([(50, 1), (51, 1)]);
+    let id = f.start(StartOptions { process_id: Some(50), ..Default::default() }).unwrap().session.id;
+    f.engine.handle(&USER, Command::Attach { id: id.clone(), process_id: 51 }).unwrap();
+    f.world.lock().unwrap().processes.remove(&51);
+    f.engine.tick();
+    assert!(f.engine.is_active());
+    f.engine.handle(&USER, Command::Finish { id: id.clone(), exit_code: Some(3) }).unwrap();
+    assert_eq!(f.status(&id).session.exit_code, Some(3));
+}
+
+#[test]
+fn the_first_of_several_endless_sessions_is_the_main_one() {
+    let mut f = fixture();
+    let endless = || StartOptions { unlimited: true, ..Default::default() };
+    let first = f.start(endless()).unwrap().session.id;
+    f.start(endless()).unwrap();
+    let Reply::Session(Some(main)) = f.engine.handle(&USER, Command::Status { id: None }).unwrap() else { panic!() };
+    assert_eq!(main.session.id, first);
 }
 
 #[test]
@@ -450,7 +490,7 @@ fn lid_support_is_verified_by_observation() {
 fn unsupported_lid_is_refused_when_required_and_ignored_as_a_preference() {
     let mut f = fixture();
     f.world.lock().unwrap().lid_supported = false;
-    f.engine = Engine::new(Fake(f.world.clone()), Store::open(&f.path).unwrap(), false).unwrap();
+    f.engine = Engine::new(Fake(f.world.clone()), Store::open(&f.path).unwrap()).unwrap();
     assert_eq!(code(f.start(StartOptions { require_closed_lid: Some(true), ..timed(60) })), ErrorCode::UnsupportedCapability);
     f.configure(serde_json::json!({"closed_lid": true})).unwrap();
     assert!(!f.start(timed(60)).unwrap().closed_lid_protection);

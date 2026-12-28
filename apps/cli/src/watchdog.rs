@@ -1,4 +1,4 @@
-use crate::daemon::log;
+use crate::daemon::{lock, log};
 use nevernap_core::client::{executable, spawn_daemon};
 use nevernap_core::engine::{Platform, recover};
 use nevernap_core::store::Store;
@@ -13,18 +13,13 @@ const BEAT: u8 = b'.';
 const GOODBYE: u8 = b'q';
 const TIMEOUT: Duration = Duration::from_secs(30);
 const GRACE: Duration = Duration::from_secs(5);
-const MAX_RESTARTS: u32 = 3;
 
+#[derive(Default)]
 pub struct Guard {
     process: Option<Child>,
-    restarts: u32,
 }
 
 impl Guard {
-    pub fn new(restarts: u32) -> Self {
-        Self { process: None, restarts }
-    }
-
     pub fn update(&mut self, needed: bool) -> Watchdog {
         if !needed {
             self.release();
@@ -40,7 +35,7 @@ impl Guard {
 
     fn spawn(&self) -> std::io::Result<Child> {
         let mut command = Command::new(std::env::current_exe()?);
-        command.args(["watchdog", "--parent", &std::process::id().to_string(), "--restarts", &self.restarts.to_string()]);
+        command.args(["watchdog", "--parent", &std::process::id().to_string()]);
         command.stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::inherit());
         #[cfg(windows)]
         {
@@ -65,7 +60,7 @@ impl Guard {
     }
 }
 
-pub fn run(parent: u32, restarts: u32) -> Result<(), Error> {
+pub fn run(parent: u32) -> Result<(), Error> {
     #[cfg(unix)]
     unsafe {
         libc::setsid()
@@ -97,14 +92,19 @@ pub fn run(parent: u32, restarts: u32) -> Result<(), Error> {
             }
         }
     }
+    let Some(alone) = lock(&paths::data_dir().join("daemon.lock"))? else {
+        log("watchdog: the background service was already replaced");
+        return Ok(());
+    };
     let store = Store::open(&paths::database())?;
     let restored = recover(&store, &mut native);
     log(&match &restored {
         Ok(count) => format!("watchdog: restored {count} power settings"),
         Err(e) => format!("watchdog: {e}"),
     });
-    if restarts < MAX_RESTARTS && !store.sessions(&native.boot_id())?.is_empty() {
-        spawn_daemon(&executable().map_err(Error::internal)?, Some(restarts + 1)).map_err(Error::internal)?;
+    drop(alone);
+    if !store.sessions(&native.boot_id())?.is_empty() {
+        spawn_daemon(&executable().map_err(Error::internal)?).map_err(Error::internal)?;
     }
     restored.map(drop)
 }
