@@ -135,6 +135,17 @@ fn run_is_transparent() {
 }
 
 #[test]
+fn short_commands_release_protection_quietly() {
+    let home = Home::new();
+    for _ in 0..15 {
+        let output = home.output(&["run", "--", "true"]);
+        let messages = String::from_utf8_lossy(&output.stderr);
+        assert!(messages.contains("Sleep protection released"), "{messages}");
+    }
+    assert!(home.sessions().is_empty());
+}
+
+#[test]
 fn run_forwards_signals_and_reports_them() {
     let home = Home::new();
     let mut child = home

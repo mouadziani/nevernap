@@ -38,11 +38,15 @@ pub fn run(client: &Client, executable: &Path, mut options: StartOptions, comman
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => 127,
         Err(_) => 126,
     };
-    let finished =
-        Connection::open().and_then(|mut c| c.request(client, Command::Finish { id: id.clone(), exit_code: status.is_ok().then_some(exit_code.into()) }));
+    let finished = Connection::open().and_then(|mut c| {
+        match c.request(client, Command::Finish { id: id.clone(), exit_code: status.is_ok().then_some(exit_code.into()) }) {
+            Err(e) if e.code == ErrorCode::SessionNotFound => c.request(client, Command::Status { id: Some(id.clone()) }),
+            reply => reply,
+        }
+    });
     match finished {
-        Ok(_) => eprintln!("✓ Sleep protection released"),
-        Err(_) => eprintln!("nevernap: sleep protection had already ended"),
+        Ok(Reply::Session(Some(view))) if view.session.end_reason == Some(EndReason::ProcessExited) => eprintln!("✓ Sleep protection released"),
+        _ => eprintln!("nevernap: sleep protection had already ended"),
     }
     if let Err(e) = status {
         eprintln!("nevernap: could not run {program}: {e}");
