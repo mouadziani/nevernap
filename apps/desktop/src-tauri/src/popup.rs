@@ -30,7 +30,7 @@ pub fn hide(app: &AppHandle) {
 
 pub fn focus_lost(app: &AppHandle) {
     let shown = app.state::<App>().popup.lock().unwrap().shown_at;
-    let still_opening = cfg!(windows) && shown.is_some_and(|at| at.elapsed() < Duration::from_millis(700));
+    let still_opening = cfg!(not(target_os = "macos")) && shown.is_some_and(|at| at.elapsed() < Duration::from_millis(700));
     if !still_opening {
         hide(app);
     }
