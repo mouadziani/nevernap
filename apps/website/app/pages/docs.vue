@@ -70,9 +70,14 @@ pnpm build`
       <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight">Documentation</h1>
 
       <h2 id="start">Getting started</h2>
+      <p>On a Mac, install it from Terminal, or <NuxtLink to="/downloads">download the installer</NuxtLink>. Run the same command to update an existing copy.</p>
+      <pre tabindex="0"><code>curl -fsSL https://nevernap.app/install.sh | sh</code></pre>
       <p>Open NeverNap from your menu bar or system tray, choose how long to stay awake and turn on the switch. Closing the window does not end the session.</p>
       <p>To use the command line on macOS, open Settings, then Developer, and choose Install next to Command line tool. Linux packages install it for you. On Windows, <code>nevernap.exe</code> is in the installation folder shown in the same place.</p>
       <pre tabindex="0"><code>nevernap run -- npm run build</code></pre>
+
+      <h3>Updates</h3>
+      <p>NeverNap checks for a new version once a day and shows a dot on its icon when there is one. To check yourself, choose Check for Updates from its menu. An update installs only when you ask, and never while a session is active. You can turn the daily check off in Settings, then About.</p>
 
       <h2 id="commands">Commands</h2>
       <div class="table-scroll" tabindex="0"><table>

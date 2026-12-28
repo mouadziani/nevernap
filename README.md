@@ -10,6 +10,14 @@
 
 ## Download
 
+On a Mac, run this in Terminal:
+
+```sh
+curl -fsSL https://nevernap.app/install.sh | sh
+```
+
+Or pick an installer:
+
 | System | Installer |
 | --- | --- |
 | **macOS** | [Apple silicon](https://github.com/mouadziani/nevernap/releases/download/v0.1.2/NeverNap_0.1.2_aarch64.dmg) · [Intel](https://github.com/mouadziani/nevernap/releases/download/v0.1.2/NeverNap_0.1.2_x64.dmg) |
@@ -18,7 +26,7 @@
 | **Fedora** | [x64](https://github.com/mouadziani/nevernap/releases/download/v0.1.2/NeverNap-0.1.2-1.x86_64.rpm) · [ARM64](https://github.com/mouadziani/nevernap/releases/download/v0.1.2/NeverNap-0.1.2-1.aarch64.rpm) |
 | **Other Linux** | [AppImage x64](https://github.com/mouadziani/nevernap/releases/download/v0.1.2/NeverNap_0.1.2_amd64.AppImage) · [AppImage ARM64](https://github.com/mouadziani/nevernap/releases/download/v0.1.2/NeverNap_0.1.2_aarch64.AppImage) |
 
-The installers are not signed with a paid certificate yet. On macOS, open the app once, then choose **Open Anyway** in System Settings, Privacy & Security. On Windows, choose **More info**, then **Run anyway**.
+The installers are not signed with a paid certificate yet. On macOS, open the downloaded app once, then choose **Open Anyway** in System Settings, Privacy & Security. On Windows, choose **More info**, then **Run anyway**.
 
 [All releases and checksums](https://github.com/mouadziani/nevernap/releases)
 

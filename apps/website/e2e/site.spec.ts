@@ -272,6 +272,15 @@ test('questions open with the keyboard', async ({ page }) => {
   await expect(page.locator('details[open] p')).toHaveText('No.')
 })
 
+test('the install command is shown on a Mac and refuses other systems', async ({ page, request }) => {
+  await page.goto('/downloads')
+  await expect(page.getByRole('region', { name: 'Install command' })).toHaveText('curl -fsSL https://nevernap.app/install.sh | sh')
+  await page.getByRole('group', { name: 'Operating system' }).getByText('Linux').click()
+  await expect(page.getByRole('region', { name: 'Install command' })).toBeHidden()
+  const script = await (await request.get('/install.sh')).text()
+  expect(script).toMatch(/^#!\/bin\/sh\n[\s\S]*shasum -a 256[\s\S]*\nmain\n$/)
+})
+
 test('commands can be copied', async ({ page, context, browserName }) => {
   test.skip(browserName !== 'chromium', 'Only Chromium lets tests read the clipboard')
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
