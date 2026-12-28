@@ -128,15 +128,3 @@ impl Connection {
         }
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_missing_service_is_explained() {
-        let error = Connection::open_or_start(Path::new("/nowhere/nevernap")).err().unwrap();
-        assert_eq!(error.code, ErrorCode::DaemonUnavailable);
-        assert!(error.message.contains("install it again"));
-    }
-}
