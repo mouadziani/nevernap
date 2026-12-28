@@ -252,6 +252,9 @@ importers:
 
   apps/website:
     dependencies:
+      '@fontsource-variable/archivo':
+        specifier: ^6.0.0
+        version: 6.0.0
       '@lucide/vue':
         specifier: ^1.96.0
         version: 1.96.0(vue@3.5.48(typescript@6.0.3))
@@ -658,6 +661,9 @@ packages:
   '@eslint/plugin-kit@0.7.3':
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
+
+  '@fontsource-variable/archivo@6.0.0':
+    resolution: {integrity: sha512-dWLt400bTsv722kvSHbtY82TljY6zreUEJijKQtJfbrR3hv9jO/xknO0wrYQegcWAe0Ymf3HGjjJ6cuAb01QyA==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -4106,6 +4112,8 @@ snapshots:
     dependencies:
       '@eslint/core': 1.2.1
       levn: 0.4.1
+
+  '@fontsource-variable/archivo@6.0.0': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

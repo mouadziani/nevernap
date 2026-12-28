@@ -18,5 +18,5 @@ export const faq = [
     'Which operating systems are supported?',
     `${compatibility.map((c) => `${c.system} ${c.versions}`).join('; ')}. ${released.length ? '' : 'There is no public release yet. '}The documentation lists what has been tested so far.`,
   ],
-  ['Is NeverNap free?', 'Pricing has not been announced yet.'],
+  ['Is NeverNap free?', 'Yes. NeverNap is free and open source. The code is on GitHub.'],
 ] as const

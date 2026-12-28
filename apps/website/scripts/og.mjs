@@ -1,10 +1,13 @@
 import { chromium } from '@playwright/test'
+import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 const browser = await chromium.launch()
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } })
-await page.setContent(`<body style="margin:0;height:630px;box-sizing:border-box;padding:88px 96px;background:#171717;color:#fafafa;font-family:-apple-system,Inter,sans-serif;display:flex;flex-direction:column;justify-content:space-between">
-<svg width="120" height="120" viewBox="0 0 24 24" fill="none"><path d="M5.5 14.5a6.5 6.5 0 0 1 13 0z" fill="#4ade80"/><path d="M2.5 19h19" stroke="#fafafa" stroke-width="2.5" stroke-linecap="round"/></svg>
-<div><div style="font-size:88px;font-weight:600;letter-spacing:-.035em;line-height:1.05">Close your laptop.<br>Keep things running.</div><div style="margin-top:28px;font-size:32px;color:#a3a3a3">NeverNap for macOS, Windows and Linux</div></div>`)
+const font = readFileSync(resolve(import.meta.dirname, '../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2'), 'base64')
+await page.setContent(`<style>@font-face{font-family:A;src:url(data:font/woff2;base64,${font});font-weight:100 900;font-stretch:62% 125%}</style><body style="margin:0;height:630px;box-sizing:border-box;padding:80px 88px;background:#ffb224;color:#1a1407;font-family:A;display:flex;flex-direction:column;justify-content:space-between">
+<svg width="132" height="132" viewBox="5 5 14 14" fill="none"><path d="M7.5 17V7l9 10V7" stroke="#1a1407" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div><div style="font-size:104px;font-weight:680;font-stretch:112%;letter-spacing:-.03em;line-height:1">No naps until<br>the work is done</div><div style="margin-top:30px;font-size:32px">NeverNap for macOS, Windows and Linux</div></div>`)
+await page.evaluate(() => document.fonts.ready)
 await page.screenshot({ path: resolve(import.meta.dirname, '../public/og.png') })
 await browser.close()

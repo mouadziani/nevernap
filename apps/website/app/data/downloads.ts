@@ -1,4 +1,4 @@
-import release from './release.json'
+import data from './releases.json'
 
 export type Platform = 'macos' | 'windows' | 'linux'
 interface ReleaseFile {
@@ -7,12 +7,18 @@ interface ReleaseFile {
   sha256: string
 }
 
-const files = release.files as Record<string, ReleaseFile | undefined>
-const option = (key: string, label: string) => ({ key, label, file: files[key] })
+interface Release {
+  version: string
+  date: string
+  changes: string[]
+  notes_url: string
+  checksums_url: string
+  files: Record<string, ReleaseFile | undefined>
+}
 
-export const version: string | null = release.version
-export const notesUrl: string | null = release.notes_url
-export const checksumsUrl: string | null = release.checksums_url
+export const releases: Release[] = data
+export const latest = releases[0]
+const option = (key: string, label: string) => ({ key, label, file: latest?.files[key] })
 
 export const platforms = {
   macos: { name: 'macOS', options: [option('macos-arm64', 'Apple silicon'), option('macos-x64', 'Intel')] },

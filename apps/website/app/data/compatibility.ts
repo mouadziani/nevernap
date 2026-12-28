@@ -8,7 +8,7 @@ export const compatibility = [
   {
     system: 'Windows',
     versions: '10 and 11',
-    idle: 'Implemented, not yet tested on a real computer',
+    idle: 'Automated tests pass, app not yet tried on a real computer',
     lid: 'Implemented, not yet confirmed on hardware',
   },
   {

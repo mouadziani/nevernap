@@ -1,10 +1,47 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/archivo/wdth.css';
 @import '@nevernap/ui/style.css';
 @source '../../../../packages/ui/src';
 
+@theme inline {
+  --font-site: 'Archivo Variable', -apple-system, 'Segoe UI', sans-serif;
+}
+
+h1,
+h2 {
+  letter-spacing: -0.03em;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --ns-bg: #000;
+    --ns-subtle: #141417;
+    --ns-border: #26262b;
+    --ns-muted: #a3a6b0;
+  }
+}
+
+:root[data-theme='dark'] {
+  --ns-bg: #000;
+  --ns-subtle: #141417;
+  --ns-border: #26262b;
+  --ns-muted: #a3a6b0;
+}
+
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) & {
+      @slot;
+    }
+  }
+  :root[data-theme='dark'] & {
+    @slot;
+  }
+}
+
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
+  scroll-padding-top: 2rem;
   background: var(--ns-bg);
 }
 

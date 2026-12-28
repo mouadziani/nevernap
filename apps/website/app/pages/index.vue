@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { BatteryMedium, Bot, Clock, Laptop, ListChecks, ShieldCheck } from '@lucide/vue'
+import { ChevronRight } from '@lucide/vue'
+import { latest } from '~/data/downloads'
 import { faq } from '~/data/faq'
-import { platforms, released } from '~/data/downloads'
+import { systems } from '~/data/systems'
 
 const title = 'NeverNap: Keep Your Computer Awake'
 const description = 'Keep your Mac, Windows or Linux computer awake while AI agents, builds, downloads and background tasks are running.'
@@ -15,75 +16,87 @@ useHead({
   ],
 })
 
-const availability = released.length ? `Available for ${released.map((p) => platforms[p].name).join(', ')}.` : 'In development for macOS, Windows and Linux. No public release yet.'
 const features = [
-  [Clock, 'Stay awake when it matters', 'Keep your computer running for minutes, hours or until you’re done. The screen can still turn off and lock.'],
-  [Laptop, 'Close the lid', 'Keep going with your laptop closed on compatible hardware. NeverNap checks whether it really works on yours.'],
-  [ListChecks, 'Finish the job', 'Follow a command or a running process. Normal sleep returns when it completes.'],
-  [Bot, 'Built for AI agents', 'Agents start their own sessions through MCP or the command line, within limits you set.'],
-  [BatteryMedium, 'Protect your battery', 'Sessions end when the charger is disconnected, or at the battery level you choose.'],
-  [ShieldCheck, 'Local and private', 'No account, no telemetry. Everything works offline.'],
+  ['Any length', 'From one minute to seven days, until a time you pick, or until you stop it. The screen still turns off and locks.'],
+  ['Until the work ends', 'Put NeverNap in front of a command, or point it at one that is already running. Several jobs can overlap. Your computer sleeps after the last one.'],
+  ['AI agents', 'Agents ask for time through MCP or the command line. They only see their own sessions, and you set the limit.'],
+  ['Battery', 'Sessions end when you unplug, unless you allow battery. Then they end at the level you choose.'],
+  ['Closed lid', 'Works on compatible hardware only. NeverNap measures whether your computer really stayed awake, and tells you. Never run a closed laptop in a bag.'],
+  ['If something breaks', 'A separate watchdog notices a crash or a freeze, puts your power settings back and continues the session.'],
 ] as const
-const commands = ['nevernap start --duration 8h', 'nevernap run -- claude', 'nevernap status --json']
+const repository = 'https://github.com/mouadziani/nevernap'
+const { platform } = usePlatform()
+const place = computed(() => ({ macos: 'menu bar', windows: 'taskbar', linux: 'top bar' })[platform.value])
 </script>
 
 <template>
-  <div>
-    <section class="mx-auto max-w-[1100px] px-5 pt-16 pb-20 text-center sm:pt-24">
-      <h1 class="text-[2.5rem] leading-[1.08] font-semibold tracking-[-0.035em] text-balance sm:text-6xl">Close your laptop.<br />Keep things running.</h1>
-      <p class="mx-auto mt-5 max-w-xl text-lg leading-7 text-pretty text-muted">Keep your computer awake while your AI agents, builds and downloads finish. Normal sleep returns when the work is done.</p>
-      <div class="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-4">
-        <DownloadButton />
-        <NuxtLink to="/docs" class="ns-link text-[15px]">Read the documentation</NuxtLink>
+  <div class="mx-auto max-w-[1440px] px-5 sm:px-10">
+    <section class="grid items-center gap-x-14 gap-y-10 pt-10 pb-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:pt-10 lg:pb-14" aria-labelledby="top">
+      <div>
+        <h1 id="top" class="text-[3rem] leading-[1.03] font-[600] text-balance sm:text-[4.5rem]">No naps until the work is done</h1>
+        <p class="mt-6 max-w-[30rem] text-xl leading-8 text-pretty text-muted">One switch in your {{ place }} keeps your computer awake while agents, builds and downloads finish. Then it lets it sleep.</p>
+        <p class="mt-4 text-xl font-medium">Free and open source.</p>
+        <div class="mt-8 flex flex-wrap items-center gap-3"><DownloadButton /><a :href="repository" class="ns-button h-12 px-6 text-[17px]">View on GitHub</a></div>
+        <p class="mt-5 text-sm text-muted"><template v-if="latest">Version {{ latest.version }}, for</template><template v-else>For</template> macOS, Windows and Linux. No account, no telemetry.</p>
       </div>
-      <p class="mt-5 text-sm text-muted">{{ availability }}</p>
-      <PopupDemo class="mt-14" />
-    </section>
-
-    <section id="features" class="border-t border-border">
-      <div class="mx-auto max-w-[1100px] px-5 py-20">
-        <h2 class="text-3xl font-semibold tracking-tight">Awake for the work, asleep after it</h2>
-        <ul class="mt-10 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-          <li v-for="[icon, name, text] in features" :key="name">
-            <component :is="icon" :size="20" :stroke-width="1.75" class="text-accent-text" aria-hidden="true" />
-            <h3 class="mt-3 font-medium">{{ name }}</h3>
-            <p class="mt-1 text-[15px] leading-6 text-muted">{{ text }}</p>
-          </li>
-        </ul>
-        <p class="mt-10 text-sm text-muted">Lid operation depends on your system. See <NuxtLink to="/docs#compatibility" class="ns-link">what has been tested</NuxtLink>. Never run a closed laptop in a bag.</p>
+      <div class="min-w-0">
+        <PopupDemo />
+        <p class="mt-3 text-sm text-muted">This panel is a live demo. It does not change your computer.</p>
       </div>
     </section>
 
-    <section class="border-t border-border">
-      <div class="mx-auto grid max-w-[1100px] items-center gap-10 px-5 py-20 lg:grid-cols-2">
-        <div class="min-w-0">
-          <h2 class="text-3xl font-semibold tracking-tight">Put it in front of any command</h2>
-          <p class="mt-3 max-w-md leading-7 text-muted">Input, output, signals and the exit code pass through untouched. Your computer sleeps again when the command ends, even if it fails.</p>
-          <div class="mt-6 grid gap-2"><CopyCode v-for="command in commands" :key="command" :code="command" /></div>
-          <p class="mt-5 text-[15px]"><NuxtLink to="/docs#commands" class="ns-link">All commands</NuxtLink></p>
+    <ul class="grid grid-cols-2 gap-x-8 gap-y-7 border-t border-border py-8 sm:grid-cols-3 lg:flex lg:justify-between" aria-label="Runs on">
+      <li v-for="[name, path] in systems" :key="name" class="flex items-center gap-3 text-xl font-medium text-muted"><svg viewBox="0 0 24 24" class="size-7 flex-none" fill="currentColor" aria-hidden="true"><path :d="path" /></svg>{{ name }}</li>
+    </ul>
+
+    <section id="features" class="border-t border-border py-12 sm:py-18">
+      <h2 class="title">What it does</h2>
+      <dl class="mt-8 grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+        <div v-for="[name, text] in features" :key="name">
+          <dt class="text-lg font-semibold">{{ name }}</dt>
+          <dd class="mt-2 leading-6 text-pretty text-muted">{{ text }}</dd>
         </div>
-        <div class="min-w-0 rounded-xl bg-[#171717] p-5 font-mono text-[13px] leading-6 text-[#e5e5e5] dark:border dark:border-border" role="img" aria-label="Terminal: nevernap run starts sleep protection, runs npm run build, and releases protection when the build completes.">
-          <p><span class="text-[#a3a3a3]">$</span> nevernap run -- npm run build</p>
-          <p class="text-[#4ade80]">✓ Sleep protection active</p>
-          <p class="mt-3">Building application…</p>
-          <p>Build completed successfully.</p>
-          <p class="mt-3 text-[#4ade80]">✓ Sleep protection released</p>
-        </div>
+      </dl>
+      <p class="mt-8 text-muted">See <NuxtLink to="/docs#compatibility" class="ns-link">what has been tested</NuxtLink> on each system.</p>
+    </section>
+
+    <section id="commands" class="grid items-center gap-x-20 gap-y-12 border-t border-border py-12 sm:py-18 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+      <CommandTabs class="order-last lg:order-first" />
+      <div>
+        <h2 class="title">Or stay in the terminal</h2>
+        <p class="mt-5 max-w-md text-lg leading-7 text-muted">The command and the app share the same sessions. An agent can ask for time by itself through MCP.</p>
+        <p class="mt-6 flex flex-wrap gap-x-7 gap-y-2 font-semibold text-accent-text">
+          <NuxtLink to="/docs#commands" class="flex items-center gap-1 hover:underline">All commands<ChevronRight :size="16" /></NuxtLink>
+          <NuxtLink to="/docs" class="flex items-center gap-1 hover:underline">Agents and MCP<ChevronRight :size="16" /></NuxtLink>
+        </p>
       </div>
     </section>
 
-    <section id="faq" class="border-t border-border">
-      <div class="mx-auto max-w-[720px] px-5 py-20">
-        <h2 class="text-3xl font-semibold tracking-tight">Questions</h2>
-        <div class="mt-6">
-          <details v-for="[question, answer] in faq" :key="question" class="group border-b border-border">
-            <summary class="flex list-none items-center justify-between gap-4 py-4 font-medium [&::-webkit-details-marker]:hidden">
-              {{ question }}<span class="text-xl leading-none font-normal text-muted transition-transform group-open:rotate-45" aria-hidden="true">+</span>
-            </summary>
-            <p class="pb-5 leading-7 text-pretty text-muted">{{ answer }}</p>
-          </details>
-        </div>
+    <section id="faq" class="grid gap-x-16 gap-y-8 border-t border-border py-12 sm:py-18 lg:grid-cols-2">
+      <h2 class="title self-start lg:sticky lg:top-16">Questions</h2>
+      <div class="border-t border-border">
+        <details v-for="[question, answer] in faq" :key="question" class="group border-b border-border">
+          <summary class="flex list-none items-center justify-between gap-4 py-4.5 text-[17px] font-medium [&::-webkit-details-marker]:hidden">{{ question }}<span class="text-2xl leading-none font-light text-muted transition-transform group-open:rotate-45" aria-hidden="true">+</span></summary>
+          <p class="max-w-[60ch] pb-5 leading-7 text-pretty text-muted">{{ answer }}</p>
+        </details>
       </div>
+    </section>
+
+    <section id="download" class="grid items-start gap-x-16 gap-y-10 border-t border-border py-12 sm:py-18 lg:grid-cols-2">
+      <div>
+        <h2 class="title">Download</h2>
+        <ReleaseNote class="mt-4 max-w-sm text-lg" />
+      </div>
+      <Downloads class="min-w-0" />
     </section>
   </div>
 </template>
+
+<style scoped>
+.title {
+  max-width: 14ch;
+  font-size: clamp(2rem, 3.4vw, 2.75rem);
+  line-height: 1.1;
+  font-weight: 600;
+}
+</style>

@@ -11,6 +11,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@fontsource-variable/archivo": "^6.0.0",
     "@lucide/vue": "^1.96.0",
     "@nevernap/ui": "workspace:*",
     "nuxt": "^4.7.1",

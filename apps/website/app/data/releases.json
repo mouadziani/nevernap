@@ -1,0 +1,67 @@
+[
+  {
+    "version": "0.1.0",
+    "date": "2026-12-28",
+    "changes": [
+      "Timed, unlimited and process sessions, several at the same time.",
+      "Ends sessions when the charger is disconnected, at a battery level you choose, or when your computer gets too hot.",
+      "Optional operation with the lid closed, confirmed on your own computer.",
+      "Command line tool with JSON output, and an MCP server for AI agents.",
+      "A watchdog that restores power settings after a crash."
+    ],
+    "notes_url": "https://github.com/mouadziani/nevernap/releases/tag/v0.1.0",
+    "checksums_url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.0/SHA256SUMS",
+    "files": {
+      "linux-rpm-arm64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.0/NeverNap-0.1.0-1.aarch64.rpm",
+        "size": 8300043,
+        "sha256": "5e91c097d4b880785d1c4fa983116959f89b745cfe642e2077e29a1c873d219a"
+      },
+      "linux-rpm-x64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.0/NeverNap-0.1.0-1.x86_64.rpm",
+        "size": 9655353,
+        "sha256": "7124f97dee21e87595f634dcbfdd1f5e0589a86649d213b1ffdfc2508fb1ca16"
+      },
+      "linux-appimage-arm64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.0/NeverNap_0.1.0_aarch64.AppImage",
+        "size": 84384264,
+        "sha256": "e19b59293b60c7855d5788a440f2e6983e1d809491d96363852c278751c81a32"
+      },
+      "macos-arm64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.0/NeverNap_0.1.0_aarch64.dmg",
+        "size": 5937004,
+        "sha256": "439f7f17c2c8b778562d6d06dddb3cee1fa2af8e5047ed58301437182331d152"
+      },
+      "linux-appimage-x64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.0/NeverNap_0.1.0_amd64.AppImage",
+        "size": 87566840,
+        "sha256": "c8754bf022d66c12d24d100720c944b5001892d891531bb487963a4c87ff7681"
+      },
+      "linux-deb-x64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.0/NeverNap_0.1.0_amd64.deb",
+        "size": 9649112,
+        "sha256": "e29b73e27d876a3bfe07ed484c25ebd6e7af409bdcfc3434066ff2d8c7293f57"
+      },
+      "windows-arm64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.0/NeverNap_0.1.0_arm64-setup.exe",
+        "size": 4175080,
+        "sha256": "3d70a6cf15e1d89c4ca94e5e9a5b3cf2eb3c85d041728a9be3a8889d54edf478"
+      },
+      "linux-deb-arm64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.0/NeverNap_0.1.0_arm64.deb",
+        "size": 8295916,
+        "sha256": "fbc38bc66819daa51aa0d998e081cacd7fba3e6a6fc76bb8d7ad0f0305d8d9d4"
+      },
+      "windows-x64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.0/NeverNap_0.1.0_x64-setup.exe",
+        "size": 4842349,
+        "sha256": "cd6aa8fa9e1864fb4db703eca05eecae370c1454180b18a167d7d1f8812406f2"
+      },
+      "macos-x64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.0/NeverNap_0.1.0_x64.dmg",
+        "size": 6445099,
+        "sha256": "9a920f9ff40246207e138654c61bd941f9328c824fcaf0a7ab0a6fde18fc80d0"
+      }
+    }
+  }
+]

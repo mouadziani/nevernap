@@ -70,21 +70,41 @@ test('search engines get complete metadata', async ({ page, request }) => {
 test('the demo simulates sessions', async ({ page }) => {
   await page.goto('/')
   const demo = page.locator('figure')
-  await expect(demo).toContainText('It does not change your computer.')
+  await expect(page.getByText('It does not change your computer.')).toBeVisible()
   await demo.getByText('1h', { exact: true }).click()
   await demo.getByRole('switch', { name: 'Keep Awake' }).click()
   await expect(demo.getByRole('timer')).toHaveText(/^(01:00:00|00:59:5\d)$/)
   await expect(demo.getByRole('timer')).toHaveText(/^00:59:5[0-8]$/)
+  await expect(demo.getByRole('switch', { name: 'Keep Awake' })).toBeChecked()
   await demo.getByRole('button', { name: 'add 1 hour' }).click()
   await expect(demo.getByRole('timer')).toHaveText(/^01:59:/)
   await demo.getByRole('button', { name: 'Unplug charger' }).click()
-  await expect(demo.getByText('Off, sleeps normally')).toBeVisible()
+  await expect(demo.getByText('Off, sleeps normally', { exact: true })).toBeVisible()
   await demo.getByRole('switch', { name: 'Run on battery' }).check()
   await demo.getByRole('switch', { name: 'Keep Awake' }).click()
   await demo.getByRole('switch', { name: 'Keep Awake' }).click()
   await demo.getByRole('button', { name: 'Run a build' }).click()
   await expect(demo.getByText('Until npm run build finishes')).toBeVisible()
-  await expect(demo.getByText('Off, sleeps normally')).toBeVisible({ timeout: 15_000 })
+  await expect(demo.getByText('Off, sleeps normally', { exact: true })).toBeVisible({ timeout: 15_000 })
+})
+
+test('the theme follows the system until it is changed', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.goto('/')
+  const background = () => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)
+  expect(await background()).toBe('rgb(255, 255, 255)')
+  await page.emulateMedia({ colorScheme: 'dark' })
+  expect(await background()).toBe('rgb(0, 0, 0)')
+  await page.getByRole('button', { name: 'Switch between light and dark' }).click()
+  expect(await background()).toBe('rgb(255, 255, 255)')
+  await page.reload()
+  expect(await background()).toBe('rgb(255, 255, 255)')
+})
+
+test('command examples switch', async ({ page }) => {
+  await page.goto('/')
+  await page.getByText('Follow a process', { exact: true }).click()
+  await expect(page.getByRole('region', { name: 'Commands' })).toContainText('nevernap watch --pid 18452')
 })
 
 test('questions open with the keyboard', async ({ page }) => {
@@ -99,28 +119,37 @@ test('commands can be copied', async ({ page, context, browserName }) => {
   test.skip(browserName !== 'chromium', 'Only Chromium lets tests read the clipboard')
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/')
-  await page.getByRole('button', { name: 'Copy nevernap run -- claude' }).click()
+  await page.getByRole('button', { name: 'Copy', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible()
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('nevernap run -- claude')
 })
 
 const visitors = {
-  windows: ['Mozilla/5.0 (Windows NT 10.0; Win64; x64)', 'Windows'],
-  linux: ['Mozilla/5.0 (X11; Linux x86_64)', 'Linux'],
-  macos: ['Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 'macOS'],
-  phone: ['Mozilla/5.0 (Linux; Android 15) Mobile', 'macOS'],
+  windows: ['Mozilla/5.0 (Windows NT 10.0; Win64; x64)', 'Windows', 'taskbar'],
+  linux: ['Mozilla/5.0 (X11; Linux x86_64)', 'Linux', 'top bar'],
+  macos: ['Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 'macOS', 'menu bar'],
+  phone: ['Mozilla/5.0 (Linux; Android 15) Mobile', 'macOS', 'menu bar'],
 }
-for (const [name, [userAgent, platform]] of Object.entries(visitors)) {
+for (const [name, [userAgent, platform, place]] of Object.entries(visitors)) {
   test.describe(name, () => {
     test.use({ userAgent })
-    test('downloads match the visitor and stay honest', async ({ page }) => {
-      await page.goto('/downloads')
-      await expect(page.getByRole('radio', { name: platform })).toBeChecked()
-      await expect(page.getByText('NeverNap is a desktop app.')).toHaveCount(name === 'phone' ? 1 : 0)
-      await page.getByText('Linux', { exact: true }).click()
-      await expect(page.getByText('AppImage, x64')).toBeVisible()
-      await expect(page.getByText('Not available yet').first()).toBeVisible()
-      await expect(page.locator('main a[href*="releases"]')).toHaveCount(0)
+    test('panel and downloads match the visitor', async ({ page }, info) => {
+      await page.goto('/')
+      await expect(page.getByText(`One switch in your ${place}`)).toBeVisible()
+      await expect(page.getByText('Free and open source.', { exact: true })).toBeVisible()
+      await expect(page.locator('figure')).toHaveClass(new RegExp(name === 'phone' ? 'macos' : name))
+      await page.locator('figure').screenshot({ path: `test-results/screens/${info.project.name}-panel-${name}.png` })
+      await page.getByRole('link', { name: name === 'phone' ? 'Download' : `Download for ${platform}`, exact: true }).last().click()
+      await expect(page.locator('#download')).toBeInViewport()
+      for (const path of ['/#download', '/downloads']) {
+        await page.goto(path)
+        await expect(page.getByRole('radio', { name: platform })).toBeChecked()
+        await expect(page.getByText('NeverNap is a desktop app.')).toHaveCount(name === 'phone' ? 1 : 0)
+        await page.locator('label', { hasText: 'Linux' }).click()
+        await expect(page.getByRole('list', { name: 'Downloads for Linux' }).getByText('AppImage, x64')).toBeVisible()
+        await expect(page.locator('ul a[href$=".AppImage"]')).toHaveCount(2)
+        await expect(page.getByText('Not available yet')).toHaveCount(0)
+      }
     })
   })
 }

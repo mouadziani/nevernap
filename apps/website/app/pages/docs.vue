@@ -60,8 +60,8 @@ pnpm build`
 </script>
 
 <template>
-  <div class="mx-auto max-w-[1100px] gap-14 px-5 py-16 sm:py-20 lg:grid lg:grid-cols-[11rem_minmax(0,720px)]">
-    <nav class="mb-10 lg:sticky lg:top-24 lg:mb-0 lg:self-start" aria-label="On this page">
+  <div class="mx-auto max-w-[1120px] gap-14 px-5 py-16 sm:py-20 lg:grid lg:grid-cols-[11rem_minmax(0,720px)]">
+    <nav class="mb-10 lg:sticky lg:top-10 lg:mb-0 lg:self-start" aria-label="On this page">
       <ul class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted lg:block lg:space-y-2.5">
         <li v-for="[id, label] in toc" :key="id"><a :href="`#${id}`" class="hover:text-text">{{ label }}</a></li>
       </ul>
@@ -70,7 +70,7 @@ pnpm build`
       <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight">Documentation</h1>
 
       <h2 id="start">Getting started</h2>
-      <p>Open NeverNap from your menu bar or system tray, choose how long to stay awake and press Keep Awake. Closing the window does not end the session.</p>
+      <p>Open NeverNap from your menu bar or system tray, choose how long to stay awake and turn on the switch. Closing the window does not end the session.</p>
       <p>To use the command line on macOS, open Settings, then Developer, and choose Install next to Command line tool. Linux packages install it for you. On Windows, <code>nevernap.exe</code> is in the installation folder shown in the same place.</p>
       <pre tabindex="0"><code>nevernap run -- npm run build</code></pre>
 
