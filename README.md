@@ -76,7 +76,7 @@ An agent sees only its own sessions. They last one hour by default and eight hou
 |---|---|
 | macOS | Settings, Advanced, Uninstall, then move the app to the Trash |
 | Windows | Remove NeverSnap in Windows Settings |
-| Debian, Fedora | `sudo apt remove never-snap` or `sudo dnf remove NeverSnap` |
+| Debian, Fedora | `sudo apt remove never-snap` or `sudo dnf remove never-snap` |
 | AppImage | Settings, Advanced, Uninstall, then delete the file |
 
 All of these end running sessions and restore the power settings first.
