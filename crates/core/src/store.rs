@@ -41,6 +41,10 @@ impl Store {
                id TEXT PRIMARY KEY, platform TEXT NOT NULL, operation_type TEXT NOT NULL, original_value TEXT NOT NULL,
                applied_value TEXT NOT NULL, status TEXT NOT NULL, boot_id TEXT NOT NULL, created_at TEXT NOT NULL, restored_at TEXT);",
         )?;
+        let health: String = db.query_row("PRAGMA quick_check(1)", [], |r| r.get(0))?;
+        if health != "ok" {
+            return Err(rusqlite::Error::SqliteFailure(rusqlite::ffi::Error::new(rusqlite::ffi::SQLITE_CORRUPT), Some(health)));
+        }
         Ok(Self { db })
     }
 
@@ -162,6 +166,17 @@ mod tests {
         let path = temp();
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(&path, vec![b'x'; 4096]).unwrap();
+        assert_eq!(Store::open(&path).unwrap().settings().unwrap(), Settings::default());
+        assert!(path.with_extension("db.damaged").exists());
+    }
+
+    #[test]
+    fn damage_behind_an_intact_header_is_noticed() {
+        let path = temp();
+        Store::open(&path).unwrap().save_settings(&Settings { battery_threshold: 40, ..Default::default() }).unwrap();
+        let mut bytes = std::fs::read(&path).unwrap();
+        bytes[4096..].fill(b'x');
+        std::fs::write(&path, bytes).unwrap();
         assert_eq!(Store::open(&path).unwrap().settings().unwrap(), Settings::default());
         assert!(path.with_extension("db.damaged").exists());
     }
