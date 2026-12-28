@@ -13,3 +13,4 @@ apps/desktop/src-tauri/gen/
 .env*
 *.key
 /plan.md
+/docs/
