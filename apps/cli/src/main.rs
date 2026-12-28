@@ -1,4 +1,5 @@
 mod daemon;
+mod mcp;
 mod run;
 mod watchdog;
 
@@ -86,6 +87,8 @@ enum Action {
     },
     #[command(about = "Show the version")]
     Version,
+    #[command(about = "Serve AI agents over the Model Context Protocol (stdio)")]
+    Mcp,
     #[command(hide = true)]
     Daemon,
     #[command(hide = true)]
@@ -172,6 +175,7 @@ fn execute(cli: Cli) -> Result<u8, Error> {
             return daemon::run().inspect_err(|e| daemon::log(&e.message)).map(|()| 0);
         }
         Action::Watchdog { parent, restarts } => return watchdog::run(parent, restarts).map(|()| 0),
+        Action::Mcp => return mcp::run(&executable).map(|()| 0),
         Action::Recover { shutdown } => return recover_now(shutdown).map(|()| 0),
         Action::Run { options, command } => return run::run(&client, &executable, options.into(), &command),
         Action::Version => {

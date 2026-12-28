@@ -1,5 +1,4 @@
 #!/bin/sh
-# Runs the platform tests, including the ones that take real inhibitor locks, against systemd-logind in a container.
 set -eu
 cd "$(dirname "$0")/../.."
 name="neversnap-logind-$$"
