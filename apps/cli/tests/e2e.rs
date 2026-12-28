@@ -219,6 +219,25 @@ fn whoever_replaces_a_killed_daemon_keeps_its_sessions() {
 }
 
 #[test]
+fn the_daemon_does_not_keep_handles_of_whoever_started_it() {
+    use std::os::fd::AsRawFd;
+    use std::os::unix::process::CommandExt;
+    let home = Home::new();
+    let (mut reader, writer) = std::io::pipe().unwrap();
+    let handle = writer.as_raw_fd();
+    let mut command = home.command(&["start", "--duration", "1h"]);
+    unsafe {
+        command.pre_exec(move || if libc::fcntl(handle, libc::F_SETFD, 0) == 0 { Ok(()) } else { Err(std::io::Error::last_os_error()) });
+    }
+    assert!(command.stdout(Stdio::null()).status().unwrap().success());
+    drop(writer);
+    let (sender, closed) = std::sync::mpsc::channel();
+    std::thread::spawn(move || sender.send(reader.read_to_end(&mut vec![]).is_ok()));
+    assert_eq!(closed.recv_timeout(Duration::from_secs(5)), Ok(true));
+    assert_eq!(home.sessions().len(), 1);
+}
+
+#[test]
 fn a_frozen_daemon_is_replaced() {
     let home = Home::new();
     home.start(&["--duration", "1h"]);

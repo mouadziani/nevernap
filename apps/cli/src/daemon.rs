@@ -28,9 +28,10 @@ struct Hub {
 
 pub fn run() -> Result<(), Error> {
     #[cfg(unix)]
-    unsafe {
-        libc::setsid()
-    };
+    {
+        close_inherited();
+        unsafe { libc::setsid() };
+    }
     let dir = paths::data_dir();
     paths::create_private_dir(&dir).map_err(Error::internal)?;
     let Some(_lock) = lock(&dir.join("daemon.lock"))? else { return Ok(()) };
@@ -54,6 +55,14 @@ pub fn run() -> Result<(), Error> {
     log("stopped");
     std::thread::sleep(Duration::from_millis(50));
     result
+}
+
+#[cfg(unix)]
+fn close_inherited() {
+    let open: Vec<i32> = std::fs::read_dir("/dev/fd").into_iter().flatten().flatten().filter_map(|e| e.file_name().to_str()?.parse().ok()).collect();
+    for handle in open.into_iter().filter(|handle| *handle > 2) {
+        unsafe { libc::close(handle) };
+    }
 }
 
 fn work(engine: &mut Engine<Native>, messages: &Receiver<Message>, hub: &Hub, guard: &mut Guard) {
