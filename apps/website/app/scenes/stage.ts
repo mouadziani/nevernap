@@ -11,6 +11,12 @@ export interface Stage {
 
 export function createStage(canvas: HTMLCanvasElement, still: boolean, resize: (aspect: number) => void, draw: (time: number, step: number) => boolean): Stage {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power', failIfMajorPerformanceCaveat: true })
+  const gl = renderer.getContext()
+  const info = gl.getExtension('WEBGL_debug_renderer_info')
+  if (info && /swiftshader|llvmpipe|softpipe|software|basic render/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))) {
+    renderer.dispose()
+    throw new Error('No graphics hardware')
+  }
   const scene = new Scene()
   const camera = new PerspectiveCamera(30, 1, 0.1, 80)
   let frame = 0

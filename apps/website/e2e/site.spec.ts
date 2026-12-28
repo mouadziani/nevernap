@@ -138,6 +138,19 @@ test('the timeline works without WebGL', async ({ page }) => {
   await expect(time).toHaveAttribute('aria-valuetext', '23:00, 2 jobs running, awake')
 })
 
+test('the timeline stays flat without graphics hardware', async ({ page }) => {
+  await page.addInitScript(() => {
+    const { getParameter } = WebGL2RenderingContext.prototype
+    WebGL2RenderingContext.prototype.getParameter = function (name) {
+      return name === 0x9246 ? 'ANGLE (Google, Vulkan (SwiftShader Device), SwiftShader driver)' : getParameter.call(this, name)
+    }
+  })
+  await page.goto('/')
+  await page.getByRole('slider', { name: 'Time of night' }).scrollIntoViewIfNeeded()
+  await expect(page.locator('canvas')).toBeHidden({ timeout: 15_000 })
+  await expect(page.getByRole('button', { name: 'Pause the night' })).toBeVisible()
+})
+
 test('releases are listed with their versions', async ({ page }) => {
   for (const path of ['/', '/changelog']) {
     await page.goto(path)
