@@ -1,6 +1,3 @@
-//! The session engine. It runs on one thread and owns every power hold, so concurrent requests are
-//! serialised and a hold is released only when the last session that needs it has ended.
-
 use crate::protocol::*;
 use crate::store::Store;
 use chrono::Utc;
@@ -8,37 +5,25 @@ use serde::{Deserialize, Serialize};
 use std::collections::VecDeque;
 use std::time::Duration;
 
-/// How often sessions are checked. There are no checks at all while no session is active.
 pub const TICK: Duration = Duration::from_secs(2);
 const ENDING_SOON: Duration = Duration::from_secs(300);
-/// The lid must stay closed this long without the computer sleeping to count as verified.
 const LID_PROOF: Duration = Duration::from_secs(60);
 const LID_FACT: &str = "lid_verified_on";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Clocks {
-    /// Time since boot *including* sleep. Unaffected by changes to the wall clock.
     pub elapsed: Duration,
-    /// The part of `elapsed` that the computer spent asleep.
     pub asleep: Duration,
 }
 
-/// Everything the engine needs from an operating system.
 pub trait Platform: Send {
     fn set_idle_hold(&mut self, on: bool) -> Result<(), Error>;
     fn set_display_hold(&mut self, on: bool) -> Result<(), Error>;
-    /// `(original, applied)` values to journal before the lid action changes, or `None` when the
-    /// operating system undoes the change by itself once the daemon is gone.
     fn lid_snapshot(&self) -> Result<Option<(String, String)>, Error>;
     fn lid_apply(&mut self) -> Result<(), Error>;
-    /// Re-asserts the lid hold. `false` means the change now targets the wrong place, such as an
-    /// inactive power scheme, and must be restored and applied again.
     fn lid_refresh(&mut self) -> Result<bool, Error>;
-    /// Undoes `lid_apply`, leaving values alone that someone else changed in the meantime. Idempotent.
     fn lid_restore(&mut self, original: Option<&str>) -> Result<(), Error>;
-    /// `None` when unknown, or when an external display would keep the computer awake regardless.
     fn lid_closed(&self) -> Option<bool>;
-    /// Asks the operating system whether it currently honours our idle hold.
     fn idle_hold_effective(&self) -> Result<bool, Error>;
     fn power(&self) -> Power;
     fn process_start(&self, pid: u32) -> Option<u64>;
@@ -52,7 +37,6 @@ pub trait Platform: Send {
 struct Active {
     session: Session,
     owner: Option<String>,
-    /// On the [`Clocks::elapsed`] clock.
     deadline: Option<Duration>,
     process: Option<ProcessRef>,
     owner_process: Option<ProcessRef>,
@@ -78,14 +62,12 @@ pub struct Engine<P: Platform> {
     ended: VecDeque<(Option<String>, SessionView)>,
     holds: Holds,
     was_logged_in: bool,
-    /// Clock reading from when the lid was first seen closed under a lid hold.
     lid_closed_since: Option<Clocks>,
     recovery_required: bool,
     pub watchdog: Watchdog,
     events: Vec<Event>,
 }
 
-/// Undoes every journaled power change. Used by the daemon, the watchdog and `neversnap recover`.
 pub fn recover(store: &Store, platform: &mut impl Platform) -> Result<usize, Error> {
     let mut failure = None;
     let operations = store.pending_operations()?;
@@ -101,8 +83,6 @@ pub fn recover(store: &Store, platform: &mut impl Platform) -> Result<usize, Err
 }
 
 impl<P: Platform> Engine<P> {
-    /// `resume` continues the previous daemon's sessions. Only the watchdog asks for it, right after
-    /// a crash; an ordinary start never brings old sessions back.
     pub fn new(platform: P, store: Store, resume: bool) -> Result<Self, Error> {
         let mut engine = Self {
             settings: store.settings()?,
@@ -152,7 +132,6 @@ impl<P: Platform> Engine<P> {
         std::mem::take(&mut self.events)
     }
 
-    /// Time until the next [`Engine::tick`], or `None` when nothing needs checking.
     pub fn next_tick(&self) -> Option<Duration> {
         let now = self.platform.clocks().elapsed;
         self.active.iter().map(|a| a.deadline.map_or(TICK, |d| d.saturating_sub(now).min(TICK))).min()
@@ -178,7 +157,6 @@ impl<P: Platform> Engine<P> {
                     ended.map(|(_, v)| Reply::Session(Some(Box::new(v.clone())))).ok_or(error)
                 }
             },
-            // Without an id, describe the session that lasts longest: it decides when sleep returns.
             Command::Status { id: None } => {
                 let longest = self.visible(client).max_by_key(|a| a.deadline.unwrap_or(Duration::MAX));
                 Ok(Reply::Session(longest.map(|a| Box::new(self.view(a)))))
@@ -255,7 +233,6 @@ impl<P: Platform> Engine<P> {
         self.active.iter().filter(move |a| client.source != Source::Agent || a.owner == client.owner)
     }
 
-    /// Finds a session the client may control. The user controls everything, an agent only its own.
     fn find(&self, client: &Client, id: &str) -> Result<usize, Error> {
         let index = self.active.iter().position(|a| a.session.id == id);
         let index = index.ok_or_else(|| Error::new(ErrorCode::SessionNotFound, format!("There is no active session with id {id}.")))?;
@@ -265,7 +242,6 @@ impl<P: Platform> Engine<P> {
         Ok(index)
     }
 
-    /// Resolves an optional id to the only session the client can see.
     fn find_one(&self, client: &Client, id: Option<String>) -> Result<usize, Error> {
         if let Some(id) = id {
             return self.find(client, &id);
@@ -297,7 +273,6 @@ impl<P: Platform> Engine<P> {
             if options.unlimited {
                 return Err(Error::new(ErrorCode::AgentLimitExceeded, "Agent sessions must have a duration."));
             }
-            // A process may legitimately outlast the default, so it gets the full allowance.
             let default = if options.process_id.is_some() { settings.agent_max_seconds } else { settings.agent_default_seconds };
             duration = Some(duration.unwrap_or(default));
         } else if duration.is_none() && !options.unlimited && options.process_id.is_none() {
@@ -314,7 +289,6 @@ impl<P: Platform> Engine<P> {
         let battery_threshold = options.battery_threshold.unwrap_or(settings.battery_threshold);
         check_threshold(battery_threshold)?;
         let lid = &self.capabilities.capabilities.closed_lid;
-        // The saved preference is best effort; an explicit request must be honoured or refused.
         let require_closed_lid = options.require_closed_lid.unwrap_or(settings.closed_lid && lid.supported);
         if agent {
             let denied = |what: &str| Err(Error::new(ErrorCode::PermissionDenied, format!("Ask the user to turn on {what} in NeverSnap settings first.")));
@@ -446,7 +420,6 @@ impl<P: Platform> Engine<P> {
         matches!(self.power.thermal, Thermal::Serious | Thermal::Critical)
     }
 
-    /// Ends sessions whose conditions no longer hold and re-asserts what the others need.
     pub fn tick(&mut self) {
         let clocks = self.platform.clocks();
         let previous = std::mem::replace(&mut self.power, self.platform.power());
@@ -482,7 +455,6 @@ impl<P: Platform> Engine<P> {
         if self.holds.lid {
             match self.platform.lid_refresh() {
                 Ok(true) => {}
-                // The active power scheme changed: undo the old change, then apply it to the new scheme.
                 Ok(false) => {
                     self.release_lid();
                     if self.apply_holds().is_err() {
@@ -520,10 +492,8 @@ impl<P: Platform> Engine<P> {
         }
     }
 
-    /// Watches what really happens while the lid is closed, because a successful API call proves nothing.
     fn observe_lid(&mut self, now: Clocks) {
         if self.platform.lid_closed() != Some(true) {
-            // It may have slept and been reopened between two ticks.
             if let Some(since) = self.lid_closed_since.take()
                 && now.asleep.saturating_sub(since.asleep) > TICK
             {
@@ -546,12 +516,10 @@ impl<P: Platform> Engine<P> {
             return;
         }
         lid.verified = stayed_awake;
-        // Without a saved result the proof is simply collected again next time.
         let _ = self.store.set_fact(LID_FACT, if stayed_awake { &self.capabilities.os_version } else { "" });
         self.emit(if stayed_awake { EventKind::LidVerified } else { EventKind::LidFailed }, None);
     }
 
-    /// Ends one session and keeps the result. The caller must [`Engine::settle`] afterwards.
     fn end(&mut self, index: usize, reason: EndReason) -> SessionView {
         let mut active = self.active.remove(index);
         active.session.status = match reason {
@@ -586,8 +554,6 @@ impl<P: Platform> Engine<P> {
         ended
     }
 
-    /// Brings holds and saved sessions in line after sessions were removed. Failures stay visible
-    /// through `recovery_required`; a stale row is harmless because its deadline is still checked.
     fn settle(&mut self) {
         let _ = self.apply_holds();
         let _ = self.save();
@@ -614,7 +580,6 @@ impl<P: Platform> Engine<P> {
             if let Some((original, applied)) = self.platform.lid_snapshot()? {
                 self.store.begin_operation(&self.capabilities.platform, &self.boot_id, &original, &applied)?;
             }
-            // Marked first, so that a half-applied change is undone when this session is dropped.
             self.holds.lid = true;
             self.platform.lid_apply()?;
         } else if !lid && self.holds.lid {
@@ -641,7 +606,6 @@ impl<P: Platform> Engine<P> {
         let running = active.session.ended_at.is_none();
         let remaining = active.deadline.filter(|_| running).map(|d| d.saturating_sub(self.platform.clocks().elapsed));
         let mut session = active.session.clone();
-        // Derived from the monotonic deadline, so it stays right when the wall clock is changed.
         if let Some(remaining) = remaining {
             session.expires_at = Some(Utc::now() + remaining);
         }
@@ -663,7 +627,6 @@ impl<P: Platform> Engine<P> {
     fn doctor(&mut self) -> Result<Vec<Check>, Error> {
         let mut checks = vec![];
         let mut check = |name: &str, ok: bool, detail: String| checks.push(Check { name: name.into(), ok, detail });
-        // With no session, take the hold briefly to test the real path end to end.
         let probe = !self.holds.idle;
         let effective = if probe { self.platform.set_idle_hold(true) } else { Ok(()) }.and_then(|()| self.platform.idle_hold_effective());
         if probe {
@@ -702,7 +665,6 @@ fn unsupported(what: &str, capability: &Capability) -> Error {
     Error::new(ErrorCode::UnsupportedCapability, format!("{what} is not supported. {reason}"))
 }
 
-/// The JSON name of a unit variant, for human-readable output.
 pub fn label(value: &impl Serialize) -> String {
     serde_json::to_value(value).ok().and_then(|v| v.as_str().map(|s| s.replace('_', " "))).unwrap_or_default()
 }

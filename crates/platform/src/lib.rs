@@ -1,5 +1,3 @@
-//! Native power management. Each module implements [`neversnap_core::engine::Platform`] as `Native`.
-
 #[cfg(target_os = "linux")]
 mod linux;
 #[cfg(target_os = "macos")]
@@ -16,10 +14,14 @@ pub use windows::Native;
 
 const LID_UNVERIFIED: &str = "Not yet observed on this computer. NeverSnap checks it the first time you close the lid during a session.";
 
+#[cfg(feature = "sim")]
+fn simulated_power() -> Option<neversnap_core::Power> {
+    serde_json::from_slice(&std::fs::read(std::env::var_os("NEVERSNAP_SIM_POWER")?).ok()?).ok()
+}
+
 #[cfg(unix)]
 fn clock(id: libc::clockid_t) -> std::time::Duration {
     let mut time = libc::timespec { tv_sec: 0, tv_nsec: 0 };
-    // SAFETY: valid out pointer; the clock ids used by the adapters always exist on their system.
     unsafe { libc::clock_gettime(id, &mut time) };
     std::time::Duration::new(time.tv_sec as u64, time.tv_nsec as u32)
 }
@@ -58,13 +60,11 @@ mod tests {
         child.wait().unwrap();
     }
 
-    /// Needs a real power service, so CI containers skip it: `cargo test -- --ignored`.
     #[test]
     #[ignore]
     fn the_operating_system_lists_the_hold_only_while_held() {
         let mut native = Native::new();
         native.set_idle_hold(true).unwrap();
-        // A headless computer has no display to hold, and must say so instead of pretending.
         let display = native.capabilities().capabilities.keep_display_awake.supported;
         assert_eq!(native.set_display_hold(true).is_ok(), display);
         assert!(native.idle_hold_effective().unwrap());

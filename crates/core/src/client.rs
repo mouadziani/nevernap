@@ -1,5 +1,3 @@
-//! Blocking client for the daemon, which it starts on demand.
-
 use crate::protocol::*;
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
@@ -23,7 +21,6 @@ fn open() -> std::io::Result<Stream> {
     #[cfg(unix)]
     {
         let stream = Stream::connect(endpoint)?;
-        // A frozen daemon must not freeze its clients.
         stream.set_read_timeout(Some(Duration::from_secs(20)))?;
         Ok(stream)
     }
@@ -31,14 +28,14 @@ fn open() -> std::io::Result<Stream> {
     std::fs::OpenOptions::new().read(true).write(true).open(endpoint)
 }
 
-/// Finds the `neversnap` executable installed next to the current one.
 pub fn executable() -> std::io::Result<PathBuf> {
     let current = std::env::current_exe()?;
     Ok(current.with_file_name(if cfg!(windows) { "neversnap.exe" } else { "neversnap" }))
 }
 
-/// Starts `neversnap <argument>` in the background, logging to the data directory.
-pub fn spawn_daemon(executable: &Path) -> std::io::Result<()> {
+pub const RESTARTS: &str = "NEVERSNAP_RESTARTS";
+
+pub fn spawn_daemon(executable: &Path, restarts: Option<u32>) -> std::io::Result<()> {
     use std::process::{Command, Stdio};
     let dir = crate::paths::data_dir();
     crate::paths::create_private_dir(&dir)?;
@@ -47,6 +44,10 @@ pub fn spawn_daemon(executable: &Path) -> std::io::Result<()> {
     let log = std::fs::OpenOptions::new().create(true).write(true).append(!full).truncate(full).open(path)?;
     let mut command = Command::new(executable);
     command.arg("daemon").current_dir(dir).stdin(Stdio::null()).stdout(Stdio::null()).stderr(log);
+    match restarts {
+        Some(count) => command.env(RESTARTS, count.to_string()),
+        None => command.env_remove(RESTARTS),
+    };
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
@@ -55,40 +56,47 @@ pub fn spawn_daemon(executable: &Path) -> std::io::Result<()> {
         command.creation_flags(CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW);
     }
     let mut child = command.spawn()?;
-    // Reaps the daemon if this process outlives it.
     std::thread::spawn(move || child.wait());
     Ok(())
 }
 
 impl Connection {
-    /// Connects to a daemon that is already running.
     pub fn open() -> Result<Self, Error> {
         open().map(|s| Self { reader: BufReader::new(s) }).map_err(unavailable)
     }
 
-    /// Connects, starting the daemon if needed. An idle daemon left over from another version is replaced.
     pub fn open_or_start(executable: &Path) -> Result<Self, Error> {
-        if let Ok(mut connection) = Self::open() {
-            let user = Client { source: Source::Cli, owner: None };
-            match connection.request(&user, Command::Ping)? {
-                Reply::Pong { daemon_version, active_sessions: 0 } if daemon_version != crate::VERSION => {
-                    connection.request(&user, Command::Shutdown)?;
-                    let start = Instant::now();
-                    while Self::open().is_ok() && start.elapsed() < Duration::from_secs(5) {
-                        std::thread::sleep(Duration::from_millis(20));
-                    }
-                }
-                _ => return Ok(connection),
-            }
+        if let Some(connection) = Self::open_current()? {
+            return Ok(connection);
         }
-        spawn_daemon(executable).map_err(unavailable)?;
+        let dir = crate::paths::data_dir();
+        crate::paths::create_private_dir(&dir).map_err(unavailable)?;
+        let only_one_starts = std::fs::File::create(dir.join("start.lock")).map_err(unavailable)?;
+        only_one_starts.lock().map_err(unavailable)?;
+        if let Some(connection) = Self::open_current()? {
+            return Ok(connection);
+        }
+        spawn_daemon(executable, None).map_err(unavailable)?;
         let start = Instant::now();
         loop {
             match Self::open() {
                 Ok(connection) => return Ok(connection),
-                Err(error) if start.elapsed() > Duration::from_secs(5) => return Err(error),
+                Err(error) if start.elapsed() > Duration::from_secs(8) => return Err(error),
                 Err(_) => std::thread::sleep(Duration::from_millis(10)),
             }
+        }
+    }
+
+    fn open_current() -> Result<Option<Self>, Error> {
+        let Ok(mut connection) = Self::open() else { return Ok(None) };
+        let user = Client { source: Source::Cli, owner: None };
+        match connection.request(&user, Command::Ping) {
+            Ok(Reply::Pong { daemon_version, active_sessions: 0 }) if daemon_version != crate::VERSION => {
+                connection.request(&user, Command::Shutdown)?;
+                Ok(None)
+            }
+            Ok(_) => Ok(Some(connection)),
+            Err(_) => Ok(None),
         }
     }
 
@@ -114,7 +122,6 @@ impl Connection {
         }
     }
 
-    /// Calls `handle` for every event until the daemon goes away.
     pub fn subscribe(mut self, client: &Client, mut handle: impl FnMut(Event)) -> Result<(), Error> {
         self.request(client, Command::Subscribe)?;
         #[cfg(unix)]

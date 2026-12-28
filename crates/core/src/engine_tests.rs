@@ -1,7 +1,6 @@
 use super::*;
 use std::sync::{Arc, Mutex};
 
-/// A deterministic operating system: tests move its clock and change its state.
 struct World {
     elapsed: u64,
     asleep: u64,
@@ -11,7 +10,6 @@ struct World {
     lid_closed: Option<bool>,
     idle: bool,
     display: bool,
-    /// The OS lid setting. 1 = sleep (the user's value), 0 = do nothing (ours).
     lid_setting: u32,
     lid_supported: bool,
     lid_context_valid: bool,
@@ -383,7 +381,6 @@ fn lid_change_is_restored_after_a_crash() {
     let mut f = fixture();
     f.start(StartOptions { require_closed_lid: Some(true), ..timed(3600) }).unwrap();
     assert_eq!(f.world.lock().unwrap().lid_setting, 0);
-    // The daemon disappears without cleaning up; the watchdog recovers from the journal alone.
     let mut platform = Fake(f.world.clone());
     let store = Store::open(&f.path).unwrap();
     assert_eq!(recover(&store, &mut platform).unwrap(), 1);
@@ -444,7 +441,6 @@ fn lid_support_is_verified_by_observation() {
     f.change(|w| w.elapsed += 1);
     assert!(verified(&f));
     assert!(f.events().contains(&EventKind::LidVerified));
-    // It slept anyway: the claim is withdrawn, also when the lid is open again by the next check.
     f.change(|w| (w.elapsed, w.asleep, w.lid_closed) = (w.elapsed + 500, 490, Some(false)));
     assert!(!verified(&f));
     assert!(f.events().contains(&EventKind::LidFailed));
@@ -464,7 +460,6 @@ fn unsupported_lid_is_refused_when_required_and_ignored_as_a_preference() {
 fn a_changed_power_scheme_moves_the_lid_change() {
     let mut f = fixture();
     let id = f.start(StartOptions { require_closed_lid: Some(true), ..timed(3600) }).unwrap().session.id;
-    // The new scheme has its own lid setting.
     f.change(|w| (w.lid_setting, w.lid_context_valid) = (3, false));
     assert_eq!(f.world.lock().unwrap().lid_setting, 0);
     f.stop(&USER, &id).unwrap();

@@ -1,6 +1,3 @@
-//! Platform-independent NeverSnap logic: the wire protocol, the session engine,
-//! persistence and the client used by the CLI, the MCP server and the desktop app.
-
 pub mod client;
 pub mod engine;
 pub mod paths;

@@ -1,5 +1,3 @@
-//! Types shared by the daemon and every client. The wire format is one JSON object per line.
-
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 
@@ -14,7 +12,6 @@ pub enum Source {
     Agent,
 }
 
-/// Who is asking. Agents carry an owner token and only ever see and control their own sessions.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Client {
     pub source: Source,
@@ -58,7 +55,6 @@ pub enum EndReason {
     DaemonStopped,
 }
 
-/// A process is identified by PID *and* start time, so a reused PID is never mistaken for it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ProcessRef {
     pub pid: u32,
@@ -86,7 +82,6 @@ pub struct Session {
     pub exit_code: Option<i32>,
 }
 
-/// A session together with the live facts a client needs to describe it.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SessionView {
     #[serde(flatten)]
@@ -129,7 +124,6 @@ pub struct Power {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Watchdog {
-    /// No session is active, so there is nothing to guard.
     Idle,
     Healthy,
     Unavailable,
@@ -138,7 +132,6 @@ pub enum Watchdog {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Capability {
     pub supported: bool,
-    /// True only after the real behaviour was observed on this computer, never because an API call succeeded.
     pub verified: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
@@ -182,7 +175,6 @@ macro_rules! settings {
 }
 
 settings! {
-    /// 0 means unlimited.
     default_duration_seconds: u64 = 3600,
     allow_battery: bool = false,
     battery_threshold: u8 = 20,
@@ -232,16 +224,13 @@ pub fn check_threshold(percent: u8) -> Result<(), Error> {
     if (10..=90).contains(&percent) { Ok(()) } else { Err(Error::invalid("Battery cutoff must be between 10 and 90 percent.")) }
 }
 
-/// Unset options fall back to the user's settings.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct StartOptions {
     pub name: Option<String>,
     pub duration_seconds: Option<u64>,
     pub unlimited: bool,
-    /// Keep awake until this process exits.
     pub process_id: Option<u32>,
-    /// Release the session if this process disappears, for example an agent's MCP server.
     pub owner_process_id: Option<u32>,
     pub allow_battery: Option<bool>,
     pub battery_threshold: Option<u8>,
@@ -270,12 +259,10 @@ pub enum Command {
         id: Option<String>,
         seconds: u64,
     },
-    /// Moves a process session from the launcher to the command it launched.
     Attach {
         id: String,
         process_id: u32,
     },
-    /// Ends a process session and records how the command finished.
     Finish {
         id: String,
         exit_code: Option<i32>,
@@ -288,11 +275,8 @@ pub enum Command {
         values: serde_json::Map<String, serde_json::Value>,
     },
     Doctor,
-    /// Restores every power setting NeverSnap still owns. Refused while sessions are active.
     Restore,
-    /// Streams an [`Event`] per line after the first response.
     Subscribe,
-    /// Ends all sessions, restores settings and exits.
     Shutdown,
 }
 
@@ -307,11 +291,7 @@ pub struct Request {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Reply {
-    Pong {
-        daemon_version: String,
-        active_sessions: usize,
-    },
-    /// `null` when nothing is active.
+    Pong { daemon_version: String, active_sessions: usize },
     Session(Option<Box<SessionView>>),
     Sessions(Vec<SessionView>),
     Power(Power),
@@ -319,9 +299,7 @@ pub enum Reply {
     State(Box<State>),
     Settings(Box<Settings>),
     Doctor(Vec<Check>),
-    Restored {
-        operations: usize,
-    },
+    Restored { operations: usize },
     Done {},
 }
 
@@ -354,7 +332,6 @@ pub enum EventKind {
     LidFailed,
     RecoveryCompleted,
     RecoveryFailed,
-    /// Sessions, settings or power changed.
     Changed,
 }
 
@@ -363,7 +340,6 @@ pub struct Event {
     pub kind: EventKind,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub session: Option<SessionView>,
-    /// The last session ended, so normal sleep is back.
     #[serde(default)]
     pub sleep_restored: bool,
 }
@@ -428,7 +404,6 @@ impl std::fmt::Display for Error {
 }
 impl std::error::Error for Error {}
 
-/// `{"version":1,"success":true,"session":{…}}` or `{"version":1,"success":false,"error":{…}}`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Response {
     pub version: u32,
@@ -449,7 +424,6 @@ impl From<Result<Reply, Error>> for Response {
     }
 }
 
-/// Parses `90s`, `30m`, `8h`, `2d` and combinations such as `1h30m`.
 pub fn parse_duration(text: &str) -> Result<u64, String> {
     let error = || format!("'{text}' is not a duration. Use a value such as 30m, 8h or 1h30m.");
     let (mut total, mut digits) = (0u64, String::new());
@@ -476,7 +450,6 @@ pub fn parse_duration(text: &str) -> Result<u64, String> {
     Ok(total)
 }
 
-/// `7h 42m`, `42m 10s`, `9s`.
 pub fn format_duration(seconds: u64) -> String {
     let parts = [(seconds / 86400, "d"), (seconds % 86400 / 3600, "h"), (seconds % 3600 / 60, "m"), (seconds % 60, "s")];
     let text: Vec<_> = parts.iter().filter(|(n, _)| *n > 0).take(2).map(|(n, unit)| format!("{n}{unit}")).collect();

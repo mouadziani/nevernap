@@ -1,6 +1,3 @@
-//! Linux: logind inhibitor locks plus the session inhibitors of GNOME and KDE, and sysfs for battery and heat.
-//! Every hold here is tied to a file descriptor or a D-Bus connection, so the system drops it when the daemon dies.
-
 use neversnap_core::engine::{Clocks, Platform};
 use neversnap_core::*;
 use std::fs;
@@ -10,7 +7,6 @@ use zbus::zvariant::OwnedFd;
 
 const APP: &str = "NeverSnap";
 const WHY: &str = "A NeverSnap session is active";
-/// GNOME session manager inhibitor flags.
 const GNOME_SUSPEND: u32 = 4;
 const GNOME_IDLE: u32 = 8;
 
@@ -18,7 +14,6 @@ const GNOME_IDLE: u32 = 8;
 pub struct Native {
     idle: Option<OwnedFd>,
     lid: Option<OwnedFd>,
-    /// Closing a connection releases the desktop inhibitors taken through it.
     desktop_idle: Option<Connection>,
     desktop_display: Option<Connection>,
 }
@@ -33,7 +28,6 @@ fn inhibit(what: &str) -> Result<OwnedFd, Error> {
     reply.map_err(|e| Error::new(ErrorCode::PermissionDenied, format!("systemd-logind refused the {what} lock: {e}")))
 }
 
-/// Desktops run their own idle timers. Unsupported ones are skipped: the logind lock is the baseline.
 fn desktop_inhibit(display: bool) -> Option<Connection> {
     let bus = Connection::session().ok()?;
     let flags = if display { GNOME_SUSPEND | GNOME_IDLE } else { GNOME_SUSPEND };
@@ -106,7 +100,6 @@ fn power(root: &str, thermal: Thermal) -> Power {
     let (mut levels, mut charging, mut discharging, mut mains) = (vec![], false, false, None);
     for supply in entries(root) {
         let get = |file: &str| read(supply.join(file));
-        // Batteries of mice and headsets say "Device".
         if get("scope").as_deref() == Some("Device") {
             continue;
         }
@@ -141,7 +134,6 @@ fn power(root: &str, thermal: Thermal) -> Power {
     }
 }
 
-/// Start time from `/proc/<pid>/stat`. The command name may contain spaces and parentheses.
 fn start_time(stat: &str) -> Option<u64> {
     let fields: Vec<_> = stat.rsplit_once(')')?.1.split_whitespace().collect();
     if matches!(*fields.first()?, "Z" | "X") { None } else { fields.get(19)?.parse().ok() }
@@ -204,6 +196,10 @@ impl Platform for Native {
     }
 
     fn power(&self) -> Power {
+        #[cfg(feature = "sim")]
+        if let Some(power) = super::simulated_power() {
+            return power;
+        }
         power("/sys/class/power_supply", thermal("/sys/class/thermal"))
     }
 
@@ -213,7 +209,6 @@ impl Platform for Native {
 
     fn logged_in(&self) -> bool {
         let Some(id) = std::env::var("XDG_SESSION_ID").ok().filter(|id| id.chars().all(|c| c.is_ascii_alphanumeric())) else { return true };
-        // logind removes the file, or marks the session as closing while our process keeps it alive.
         read(format!("/run/systemd/sessions/{id}")).is_some_and(|state| !state.lines().any(|l| l == "STATE=closing"))
     }
 

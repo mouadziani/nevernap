@@ -1,5 +1,3 @@
-//! SQLite persistence: settings, the sessions of the running daemon, and the recovery journal.
-
 use crate::protocol::{Error, Settings};
 use chrono::Utc;
 use rusqlite::{Connection, OptionalExtension, params};
@@ -9,7 +7,6 @@ pub struct Store {
     db: Connection,
 }
 
-/// A persistent power change that has not been undone yet.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Operation {
     pub id: String,
@@ -25,7 +22,6 @@ impl Store {
         }
         match Self::init(path) {
             Ok(store) => Ok(store),
-            // A damaged database must not stop the app. Keep the file for diagnosis and start clean.
             Err(rusqlite::Error::SqliteFailure(e, _)) if matches!(e.code, rusqlite::ErrorCode::NotADatabase | rusqlite::ErrorCode::DatabaseCorrupt) => {
                 std::fs::rename(path, path.with_extension("db.damaged")).map_err(Error::internal)?;
                 Self::init(path).map_err(Error::internal)
@@ -37,7 +33,6 @@ impl Store {
     fn init(path: &Path) -> rusqlite::Result<Self> {
         let db = Connection::open(path)?;
         db.busy_timeout(std::time::Duration::from_secs(5))?;
-        // FULL: a journal entry must be on disk before the change it describes is made.
         db.execute_batch(
             "PRAGMA synchronous = FULL;
              CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL);
@@ -55,7 +50,6 @@ impl Store {
         let mut values = serde_json::to_value(Settings::default()).map_err(Error::internal)?;
         for row in rows {
             let (key, value) = row.map_err(Error::internal)?;
-            // Skip keys written by other versions instead of failing to start.
             if let (Some(slot), Ok(value)) = (values.get_mut(&key), serde_json::from_str(&value)) {
                 let previous = std::mem::replace(slot, value);
                 if serde_json::from_value::<Settings>(values.clone()).is_err() {
@@ -79,7 +73,6 @@ impl Store {
         tx.commit().map_err(Error::internal)
     }
 
-    /// Facts about this computer, such as an observed closed-lid result. Kept apart from user settings.
     pub fn fact(&self, key: &str) -> Result<Option<String>> {
         self.db.query_row("SELECT value FROM settings WHERE key = ?1", [format!("fact.{key}")], |r| r.get(0)).optional().map_err(Error::internal)
     }
@@ -91,7 +84,6 @@ impl Store {
             .map_err(Error::internal)
     }
 
-    /// Replaces the saved sessions. Ended sessions are not kept: there is no history.
     pub fn save_sessions<'a>(&mut self, boot_id: &str, sessions: impl Iterator<Item = (&'a str, String)>) -> Result<()> {
         let tx = self.db.transaction().map_err(Error::internal)?;
         tx.execute("DELETE FROM sessions", []).map_err(Error::internal)?;
@@ -117,7 +109,6 @@ impl Store {
             .map_err(Error::internal)
     }
 
-    /// Operations still to be undone, newest first so that stacked changes unwind in order.
     pub fn pending_operations(&self) -> Result<Vec<Operation>> {
         let mut query =
             self.db.prepare("SELECT id, original_value FROM recovery_operations WHERE status <> 'restored' ORDER BY rowid DESC").map_err(Error::internal)?;

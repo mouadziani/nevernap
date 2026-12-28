@@ -1,5 +1,3 @@
-//! Windows: power requests, the lid-close action of the active power scheme, and power status.
-
 use neversnap_core::engine::{Clocks, Platform};
 use neversnap_core::*;
 use serde::{Deserialize, Serialize};
@@ -24,7 +22,6 @@ const LID_UNKNOWN: u8 = 2;
 
 static LID: AtomicU8 = AtomicU8::new(LID_UNKNOWN);
 
-/// The lid actions of one power scheme before NeverSnap touched them.
 #[derive(Serialize, Deserialize, PartialEq)]
 struct LidAction {
     scheme: String,
@@ -36,11 +33,9 @@ pub struct Native {
     request: HANDLE,
     idle: bool,
     display: bool,
-    /// Scheme that currently carries our lid action.
     scheme: Option<u128>,
 }
 
-// SAFETY: a power request handle may be used from any thread.
 unsafe impl Send for Native {}
 
 fn wide(text: &str) -> Vec<u16> {
@@ -62,7 +57,6 @@ fn number(guid: &GUID) -> u128 {
 
 fn active_scheme() -> Result<u128, Error> {
     let mut scheme: *mut GUID = std::ptr::null_mut();
-    // SAFETY: on success Windows hands over one GUID that must be freed with LocalFree.
     unsafe {
         check(PowerGetActiveScheme(std::ptr::null_mut(), &mut scheme), "Reading the active power plan")?;
         let value = number(&*scheme);
@@ -74,7 +68,6 @@ fn active_scheme() -> Result<u128, Error> {
 fn lid_action(scheme: u128) -> Result<(u32, u32), Error> {
     let scheme = GUID::from_u128(scheme);
     let (mut ac, mut dc) = (0, 0);
-    // SAFETY: all pointers are valid for the duration of the calls.
     unsafe {
         check(PowerReadACValueIndex(std::ptr::null_mut(), &scheme, &BUTTONS, &LID_ACTION, &mut ac), "Reading the lid action")?;
         check(PowerReadDCValueIndex(std::ptr::null_mut(), &scheme, &BUTTONS, &LID_ACTION, &mut dc), "Reading the lid action")?;
@@ -84,7 +77,6 @@ fn lid_action(scheme: u128) -> Result<(u32, u32), Error> {
 
 fn set_lid_action(scheme: u128, ac: Option<u32>, dc: Option<u32>) -> Result<(), Error> {
     let guid = GUID::from_u128(scheme);
-    // SAFETY: all pointers are valid for the duration of the calls.
     unsafe {
         if let Some(value) = ac {
             check(PowerWriteACValueIndex(std::ptr::null_mut(), &guid, &BUTTONS, &LID_ACTION, value), "Changing the lid action")?;
@@ -92,7 +84,6 @@ fn set_lid_action(scheme: u128, ac: Option<u32>, dc: Option<u32>) -> Result<(), 
         if let Some(value) = dc {
             check(PowerWriteDCValueIndex(std::ptr::null_mut(), &guid, &BUTTONS, &LID_ACTION, value), "Changing the lid action")?;
         }
-        // Edits take effect when the scheme is activated. Never activate one the user is not using.
         if active_scheme()? == scheme {
             check(PowerSetActiveScheme(std::ptr::null_mut(), &guid), "Applying the lid action")?;
         }
@@ -100,10 +91,8 @@ fn set_lid_action(scheme: u128, ac: Option<u32>, dc: Option<u32>) -> Result<(), 
     Ok(())
 }
 
-/// The change survives a reboot, so Windows is asked to run the recovery at the next sign-in.
 fn set_recovery_at_login(on: bool) -> Result<(), Error> {
     let (key, name) = (wide(RUN_ONCE), wide("NeverSnapRecover"));
-    // SAFETY: strings are null-terminated and the size matches the data.
     unsafe {
         if on {
             let exe = neversnap_core::client::executable().map_err(Error::internal)?;
@@ -111,7 +100,6 @@ fn set_recovery_at_login(on: bool) -> Result<(), Error> {
             let size = (command.len() * 2) as u32;
             check(RegSetKeyValueW(HKEY_CURRENT_USER, key.as_ptr(), name.as_ptr(), REG_SZ, command.as_ptr().cast(), size), "Registering recovery")
         } else {
-            // Already gone is fine: Windows removes the entry when it runs it.
             RegDeleteKeyValueW(HKEY_CURRENT_USER, key.as_ptr(), name.as_ptr());
             Ok(())
         }
@@ -122,7 +110,6 @@ fn registry_value(path: &str, name: &str, text: bool) -> Option<String> {
     let (path, name, mut buffer) = (wide(path), wide(name), [0u16; 128]);
     let mut size = size_of_val(&buffer) as u32;
     let flags = if text { RRF_RT_REG_SZ } else { RRF_RT_REG_DWORD };
-    // SAFETY: `size` describes `buffer`.
     let status = unsafe { RegGetValueW(HKEY_LOCAL_MACHINE, path.as_ptr(), name.as_ptr(), flags, std::ptr::null_mut(), buffer.as_mut_ptr().cast(), &mut size) };
     if status != 0 {
         return None;
@@ -134,7 +121,6 @@ fn registry_value(path: &str, name: &str, text: bool) -> Option<String> {
 }
 
 unsafe extern "system" fn on_lid_change(_context: *const c_void, _kind: u32, setting: *const c_void) -> u32 {
-    // SAFETY: Windows passes a valid POWERBROADCAST_SETTING; the lid setting carries one DWORD, 0 = closed.
     let setting = unsafe { &*setting.cast::<POWERBROADCAST_SETTING>() };
     LID.store(setting.Data[0], Ordering::Relaxed);
     0
@@ -146,14 +132,12 @@ impl Native {
         WATCH_LID.call_once(|| {
             let mut parameters = DEVICE_NOTIFY_SUBSCRIBE_PARAMETERS { Callback: Some(on_lid_change), Context: std::ptr::null_mut() };
             let mut handle = std::ptr::null_mut();
-            // SAFETY: Windows copies the parameters; the callback is static. Without it the lid state stays unknown.
             unsafe { PowerSettingRegisterNotification(&LID_STATE, DEVICE_NOTIFY_CALLBACK, (&raw mut parameters).cast(), &mut handle) };
         });
         Self { request: INVALID_HANDLE_VALUE, idle: false, display: false, scheme: None }
     }
 
     fn hold(&mut self, kind: POWER_REQUEST_TYPE, on: bool) -> Result<(), Error> {
-        // SAFETY: the reason string outlives the create call, which copies it.
         unsafe {
             if self.request == INVALID_HANDLE_VALUE {
                 let mut reason = wide("A NeverSnap session is active");
@@ -180,7 +164,6 @@ impl Default for Native {
 impl Drop for Native {
     fn drop(&mut self) {
         if self.request != INVALID_HANDLE_VALUE {
-            // SAFETY: owned handle, closed once.
             unsafe { CloseHandle(self.request) };
         }
     }
@@ -225,9 +208,7 @@ impl Platform for Native {
         let Some(original) = original else { return Ok(()) };
         let original: LidAction = serde_json::from_str(original).map_err(Error::internal)?;
         let scheme = u128::from_str_radix(&original.scheme, 16).map_err(Error::internal)?;
-        // A deleted power plan has nothing left to restore.
         if let Ok((ac, dc)) = lid_action(scheme) {
-            // Anything other than our value was chosen by the user during the session and stays.
             set_lid_action(scheme, (ac == DO_NOTHING).then_some(original.ac), (dc == DO_NOTHING).then_some(original.dc))?;
         }
         self.scheme = None;
@@ -244,7 +225,6 @@ impl Platform for Native {
 
     fn idle_hold_effective(&self) -> Result<bool, Error> {
         let mut state = 0u32;
-        // SAFETY: SystemExecutionState writes one ULONG.
         let status = unsafe { CallNtPowerInformation(SystemExecutionState, std::ptr::null(), 0, (&raw mut state).cast(), size_of::<u32>() as u32) };
         if status != 0 {
             return Err(Error::internal(format!("Reading the execution state failed (0x{status:08x})")));
@@ -253,7 +233,10 @@ impl Platform for Native {
     }
 
     fn power(&self) -> Power {
-        // SAFETY: plain out structure.
+        #[cfg(feature = "sim")]
+        if let Some(power) = super::simulated_power() {
+            return power;
+        }
         let status = unsafe {
             let mut status: SYSTEM_POWER_STATUS = std::mem::zeroed();
             if GetSystemPowerStatus(&mut status) == 0 {
@@ -279,7 +262,6 @@ impl Platform for Native {
     }
 
     fn process_start(&self, pid: u32) -> Option<u64> {
-        // SAFETY: the handle is checked and closed; out pointers are valid.
         unsafe {
             let process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
             if process.is_null() {
@@ -288,20 +270,17 @@ impl Platform for Native {
             let (mut created, mut exited, mut kernel, mut user) = std::mem::zeroed();
             let known = GetProcessTimes(process, &mut created, &mut exited, &mut kernel, &mut user) != 0;
             CloseHandle(process);
-            // A handle elsewhere keeps finished processes around; those have an exit time.
             let running = exited.dwLowDateTime == 0 && exited.dwHighDateTime == 0;
             (known && running).then_some((u64::from(created.dwHighDateTime) << 32) | u64::from(created.dwLowDateTime))
         }
     }
 
     fn logged_in(&self) -> bool {
-        // Windows ends every process of the user at sign-out, this one included.
         true
     }
 
     fn clocks(&self) -> Clocks {
         let mut awake = 0;
-        // SAFETY: valid out pointer.
         let elapsed = Duration::from_millis(unsafe {
             QueryUnbiasedInterruptTime(&mut awake);
             GetTickCount64()
@@ -316,9 +295,7 @@ impl Platform for Native {
     fn capabilities(&self) -> Capabilities {
         let version = r"SOFTWARE\Microsoft\Windows NT\CurrentVersion";
         let build = registry_value(version, "CurrentBuildNumber", true).unwrap_or_default();
-        // The registry still calls Windows 11 "Windows 10"; the build number is what distinguishes them.
         let name = if build.parse::<u32>().is_ok_and(|b| b >= 22000) { "Windows 11" } else { "Windows 10" };
-        // SAFETY: plain out structure and static GUIDs.
         let (lid_present, by_policy) = unsafe {
             let mut system: SYSTEM_POWER_CAPABILITIES = std::mem::zeroed();
             let present = GetPwrCapabilities(&mut system) && system.LidPresent;

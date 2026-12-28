@@ -1,5 +1,3 @@
-//! macOS: IOKit power assertions, the clamshell switch of the power root domain, and IOPowerSources.
-
 use core_foundation::array::{CFArray, CFArrayRef};
 use core_foundation::base::{CFType, CFTypeRef, TCFType};
 use core_foundation::boolean::CFBoolean;
@@ -14,7 +12,6 @@ type AssertionId = u32;
 type Port = u32;
 
 const ASSERTION_LEVEL_ON: u32 = 255;
-/// `kPMSetClamshellSleepState` from IOKit/pwr_mgt/IOPMLibDefs.h. Its neighbours shut the computer down: do not guess.
 const SET_CLAMSHELL_SLEEP_STATE: u32 = 12;
 
 #[link(name = "IOKit", kind = "framework")]
@@ -58,7 +55,6 @@ fn set_assertion(slot: &mut Option<AssertionId>, on: bool, kind: &'static str) -
         (true, None) => {
             let (kind, name) = (CFString::from_static_string(kind), CFString::from_static_string("NeverSnap session"));
             let mut id = 0;
-            // SAFETY: both strings outlive the call and `id` is a valid out pointer.
             check(
                 unsafe { IOPMAssertionCreateWithName(kind.as_concrete_TypeRef(), ASSERTION_LEVEL_ON, name.as_concrete_TypeRef(), &mut id) },
                 "Creating the power assertion",
@@ -67,7 +63,6 @@ fn set_assertion(slot: &mut Option<AssertionId>, on: bool, kind: &'static str) -
         }
         (false, Some(id)) => {
             *slot = None;
-            // SAFETY: `id` came from a successful create and is released once.
             check(unsafe { IOPMAssertionRelease(id) }, "Releasing the power assertion")?;
         }
         _ => {}
@@ -75,10 +70,7 @@ fn set_assertion(slot: &mut Option<AssertionId>, on: bool, kind: &'static str) -
     Ok(())
 }
 
-/// The kernel accepts this without privileges, but offers no way to read the result back: the
-/// registry only refreshes on a real lid event. That is why the engine verifies by observation.
 fn set_clamshell_sleep_disabled(disabled: bool) -> Result<(), Error> {
-    // SAFETY: plain IOKit calls; the connection is closed before returning.
     unsafe {
         let connection = IOPMFindPowerManagement(0);
         if connection == 0 {
@@ -91,10 +83,8 @@ fn set_clamshell_sleep_disabled(disabled: bool) -> Result<(), Error> {
     }
 }
 
-/// `Some(true)` when closed, `None` on Macs without a lid.
 fn clamshell_closed() -> Option<bool> {
     let key = CFString::from_static_string("AppleClamshellState");
-    // SAFETY: `IOServiceMatching` returns a dictionary consumed by the lookup; the property follows the create rule.
     unsafe {
         let service = IOServiceGetMatchingService(0, IOServiceMatching(c"IOPMrootDomain".as_ptr()));
         if service == 0 {
@@ -111,14 +101,12 @@ fn clamshell_closed() -> Option<bool> {
 
 fn external_display() -> bool {
     let (mut displays, mut count) = ([0; 16], 0);
-    // SAFETY: the buffer length matches `max`.
     unsafe { CGGetOnlineDisplayList(16, displays.as_mut_ptr(), &mut count) == 0 && displays.iter().take(count as usize).any(|d| CGDisplayIsBuiltin(*d) == 0) }
 }
 
 fn sysctl(name: &CStr) -> String {
     let mut buffer = [0u8; 256];
     let mut size = buffer.len();
-    // SAFETY: `size` describes `buffer`.
     let status = unsafe { libc::sysctlbyname(name.as_ptr(), buffer.as_mut_ptr().cast(), &mut size, std::ptr::null_mut(), 0) };
     if status != 0 {
         return String::new();
@@ -142,7 +130,6 @@ impl Platform for Native {
     }
 
     fn lid_snapshot(&self) -> Result<Option<(String, String)>, Error> {
-        // The switch lives in the kernel and outlives the daemon, so it must be journaled.
         Ok(Some(("0".into(), "1".into())))
     }
 
@@ -153,7 +140,6 @@ impl Platform for Native {
     }
 
     fn lid_refresh(&mut self) -> Result<bool, Error> {
-        // powerd shares this switch and clears it, for example when a display is unplugged.
         set_clamshell_sleep_disabled(true).map(|()| true)
     }
 
@@ -172,12 +158,10 @@ impl Platform for Native {
 
     fn idle_hold_effective(&self) -> Result<bool, Error> {
         let mut processes = std::ptr::null();
-        // SAFETY: valid out pointer; the returned dictionary follows the create rule.
         check(unsafe { IOPMCopyAssertionsByProcess(&mut processes) }, "Reading power assertions")?;
         if processes.is_null() {
             return Ok(false);
         }
-        // SAFETY: documented as pid -> array of assertion dictionaries.
         let processes: CFDictionary<CFNumber, CFArray<CFDictionary<CFString, CFType>>> = unsafe { TCFType::wrap_under_create_rule(processes) };
         let Some(assertions) = processes.find(CFNumber::from(std::process::id() as i32)) else { return Ok(false) };
         let (kind, wanted) = (CFString::from_static_string("AssertType"), CFString::from_static_string("PreventUserIdleSystemSleep"));
@@ -185,8 +169,11 @@ impl Platform for Native {
     }
 
     fn power(&self) -> Power {
+        #[cfg(feature = "sim")]
+        if let Some(power) = super::simulated_power() {
+            return power;
+        }
         let mut power = Power { source: PowerSource::Unknown, battery_present: false, percentage: None, charging: None, thermal: thermal() };
-        // SAFETY: `info` and `list` follow the create rule; descriptions are borrowed from `info`.
         unsafe {
             let info = IOPSCopyPowerSourcesInfo();
             if info.is_null() {
@@ -197,7 +184,6 @@ impl Platform for Native {
             if !source.is_null() {
                 power.source = match CFString::wrap_under_get_rule(source).to_string().as_str() {
                     "AC Power" => PowerSource::Ac,
-                    // A UPS is a battery too: it runs out.
                     "Battery Power" | "UPS Power" => PowerSource::Battery,
                     _ => PowerSource::Unknown,
                 };
@@ -228,7 +214,6 @@ impl Platform for Native {
     }
 
     fn process_start(&self, pid: u32) -> Option<u64> {
-        // SAFETY: a zeroed proc_bsdinfo is valid and `size` describes it.
         unsafe {
             let mut info: libc::proc_bsdinfo = std::mem::zeroed();
             let size = size_of::<libc::proc_bsdinfo>() as i32;
@@ -238,7 +223,6 @@ impl Platform for Native {
     }
 
     fn logged_in(&self) -> bool {
-        // SAFETY: follows the create rule; null means there is no graphical session.
         unsafe {
             let session = CGSessionCopyCurrentDictionary();
             if session.is_null() {
