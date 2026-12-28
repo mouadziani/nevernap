@@ -2,6 +2,7 @@
 
 mod commands;
 mod daemon;
+mod permission;
 mod popup;
 mod tray;
 
@@ -35,6 +36,9 @@ fn main() {
             commands::check_for_update,
             commands::install_update,
             commands::quit,
+            permission::notification_permission,
+            permission::request_notifications,
+            permission::open_notification_settings,
             popup::resize_popup,
             popup::hide_popup,
         ])

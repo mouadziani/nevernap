@@ -10,6 +10,7 @@ body {
   -webkit-user-select: none;
 }
 input,
+input,
 .selectable {
   user-select: text;
   -webkit-user-select: text;

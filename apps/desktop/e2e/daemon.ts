@@ -10,6 +10,8 @@ const exe = resolve(import.meta.dirname, '../../../target/debug/nevernap')
 export class Daemon {
   home = mkdtempSync('/tmp/ns-ui-')
   calls: [string, unknown][] = []
+  permission = 'granted'
+  failing = ''
 
   cli(...args: string[]) {
     return JSON.parse(execFileSync(exe, [...args, '--json'], { env: { ...process.env, NEVERNAP_HOME: this.home, NEVERNAP_SIM_POWER: join(this.home, 'power.json') }, encoding: 'utf8' }))
@@ -26,9 +28,9 @@ export class Daemon {
   }
 
   request(command: object): Promise<unknown> {
-    return new Promise((done, fail) => {
-      const socket = this.open().on('error', fail)
-      createInterface(socket).once('line', (line) => {
+    return new Promise((done) => {
+      const socket = this.open().on('error', () => done({ failure: { message: 'Not available' } }))
+      createInterface(socket).on('error', () => {}).once('line', (line) => {
         socket.end()
         const { error, version, success, ...reply } = JSON.parse(line)
         void version
@@ -41,7 +43,7 @@ export class Daemon {
 
   follow(changed: () => void): Socket {
     const socket = this.open().on('error', () => {})
-    createInterface(socket).on('line', changed)
+    createInterface(socket).on('error', () => {}).on('line', changed)
     socket.write('{"version":1,"client":{"source":"desktop"},"op":"subscribe"}\n')
     return socket
   }
@@ -57,10 +59,13 @@ export const test = base.extend<{ daemon: Daemon }>({
     const daemon = new Daemon()
     daemon.power('ac', 87)
     daemon.cli('config', 'set', 'onboarded', 'true')
-    await page.exposeFunction('nativeCall', async (command: string, args: { command?: object }) => {
+    await page.exposeFunction('nativeCall', async (command: string, args: { command?: { op: string } }) => {
+      if (daemon.failing && [command, args.command?.op].includes(daemon.failing)) return { failure: { message: 'Something went wrong.' } }
       if (command === 'request') return daemon.request(args.command!)
       daemon.calls.push([command, args])
       if (command === 'opens_at_login') return false
+      if (command === 'notification_permission') return daemon.permission
+      if (command === 'request_notifications') return (daemon.permission = 'granted')
       if (command === 'system_info') return { cli_path: '/Applications/NeverNap.app/Contents/MacOS/nevernap', cli_link: '/Users/me/.local/bin/nevernap', cli_linked: false, updates_available_in_build: false }
       return null
     })

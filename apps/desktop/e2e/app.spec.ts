@@ -1,5 +1,11 @@
 import AxeBuilder from '@axe-core/playwright'
+import type { Page } from '@playwright/test'
 import { expect, test } from './daemon'
+
+async function choose(page: Page, label: string, option: string) {
+  await page.getByRole('combobox', { name: label }).click()
+  await page.getByRole('option', { name: option, exact: true }).click()
+}
 
 test('start, extend and stop a session', async ({ page, daemon }) => {
   await page.goto('/')
@@ -38,36 +44,149 @@ test('custom durations are validated', async ({ page, daemon }) => {
   await page.goto('/')
   await page.getByText('Custom', { exact: true }).click()
   const start = page.getByRole('switch', { name: 'Keep Awake' })
-  await page.getByLabel('Hours').fill('0')
+  await page.getByRole('spinbutton', { name: 'Hours' }).fill('0')
   await expect(page.getByText('Choose at least one minute.')).toBeVisible()
-  await expect(start).toBeDisabled()
-  await page.getByLabel('Days').fill('8')
+  await expect(start).toHaveAttribute('aria-disabled', 'true')
+  await start.click({ force: true })
+  await expect(page.getByRole('spinbutton', { name: 'Days' })).toBeFocused()
+  expect(daemon.cli('list').sessions).toEqual([])
+  await page.getByRole('spinbutton', { name: 'Days' }).fill('8')
   await expect(page.getByText('The longest session is 7 days.')).toBeVisible()
-  await page.getByLabel('Days').fill('1')
-  await page.getByLabel('Minutes').fill('5')
-  await page.getByRole('button', { name: 'Set an end time' }).click()
-  await page.getByLabel('Ends at').fill('2020-01-01T10:00')
-  await expect(page.getByText('Choose a time in the future.')).toBeVisible()
-  await page.getByRole('button', { name: 'Set a length' }).click()
+  await page.getByRole('spinbutton', { name: 'Days' }).fill('1')
+  await page.getByRole('spinbutton', { name: 'Minutes' }).fill('5')
   await start.click()
   await expect(page.getByRole('timer')).toBeVisible()
   expect(daemon.cli('list').sessions[0].duration_seconds).toBe(86700)
 })
 
-test('battery rules are explained before and after starting', async ({ page, daemon }) => {
+test.describe('in one time zone', () => {
+  test.use({ timezoneId: 'UTC', locale: 'en-US' })
+
+  test('a session can end at a chosen day and time', async ({ page, daemon }) => {
+    await page.clock.install({ time: new Date('2026-12-28T10:07:00Z') })
+    await page.goto('/')
+    await page.getByText('Custom', { exact: true }).click()
+    await page.getByText('End time', { exact: true }).click()
+    const day = (number: string) => page.getByRole('radiogroup', { name: 'Day', exact: true }).getByText(number, { exact: true })
+    await expect(page.getByText('today at 12:15 PM')).toBeVisible()
+    await day('29').click()
+    await page.getByRole('spinbutton', { name: 'Hour' }).fill('9')
+    await page.getByRole('spinbutton', { name: 'Minute' }).fill('30')
+    await page.getByText('AM', { exact: true }).click()
+    await expect(page.getByText('tomorrow at 09:30 AM')).toBeVisible()
+    await page.getByRole('button', { name: 'More, Minute' }).click()
+    await expect(page.getByRole('spinbutton', { name: 'Minute' })).toHaveValue('35')
+    await page.clock.fastForward(10 * 60_000)
+    await expect(page.getByText('tomorrow at 09:35 AM')).toBeVisible()
+    await day('28').click()
+    await expect(page.getByText('Choose a time in the future.')).toBeVisible()
+    await day('4').click()
+    await expect(page.getByText('Choose a time in the future.')).toBeHidden()
+    await page.getByText('PM', { exact: true }).click()
+    await expect(page.getByText('The longest session is 7 days.')).toBeVisible()
+    await day('29').click()
+    await page.getByRole('switch', { name: 'Keep Awake' }).click()
+    await expect.poll(() => daemon.cli('list').sessions.length).toBe(1)
+    const seconds = daemon.cli('list').sessions[0].duration_seconds
+    expect(Math.abs(seconds - (35 * 3600 + 18 * 60))).toBeLessThan(120)
+  })
+
+  test('the end time stays sensible', async ({ page, daemon }) => {
+    expect(daemon.cli('list').sessions).toEqual([])
+    await page.clock.install({ time: new Date('2026-12-28T08:50:00Z') })
+    await page.goto('/')
+    await page.clock.fastForward(8 * 3600_000)
+    await page.getByText('Custom', { exact: true }).click()
+    await page.getByText('End time', { exact: true }).click()
+    await expect(page.getByText('today at 07:00 PM')).toBeVisible()
+    const hour = page.getByRole('spinbutton', { name: 'Hour' })
+    await hour.fill('21')
+    await hour.blur()
+    await expect(hour).toHaveValue('9')
+    await expect(page.getByText('today at 09:00 PM')).toBeVisible()
+    for (let n = 0; n < 3; n++) await page.getByRole('button', { name: 'More, Hour' }).click()
+    await expect(page.getByText('tomorrow at 12:00 AM')).toBeVisible()
+    await hour.fill('12')
+    await page.getByText('PM', { exact: true }).click()
+    await expect(page.getByText('tomorrow at 12:00 PM')).toBeVisible()
+  })
+})
+
+test('on battery the switch says why it is locked and offers a way on', async ({ page, daemon }) => {
   daemon.power('battery', 64)
   await page.goto('/')
-  await expect(page.getByText('Connect your charger, or turn on Run on battery.')).toBeVisible()
-  await expect(page.getByRole('switch', { name: 'Keep Awake' })).toBeDisabled()
+  const keepAwake = page.getByRole('switch', { name: 'Keep Awake' })
+  await expect(page.getByText('You’re on battery')).toBeVisible()
+  await expect(keepAwake).toHaveAttribute('aria-disabled', 'true')
+  await expect(keepAwake).toHaveAccessibleDescription(/Plug in your charger, or keep going on battery until 20%/)
+  await keepAwake.click({ force: true })
+  await expect(page.getByRole('button', { name: 'Turn On Anyway' })).toBeFocused()
+  expect(daemon.cli('list').sessions).toEqual([])
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('timer')).toBeVisible()
+  await expect(page.getByText('You’re on battery')).toBeHidden()
+  expect(daemon.cli('list').sessions).toMatchObject([{ allow_battery: true, battery_threshold: 20 }])
+  daemon.power('battery', 20)
+  await expect(page.getByText('Off, sleeps normally')).toBeVisible()
+  await expect(page.getByText('Battery is at 20%')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Turn On Anyway' })).toBeHidden()
   await page.getByRole('switch', { name: 'Run on battery' }).check()
-  await page.getByLabel('Stop at').fill('70')
+  await page.getByLabel('Stop at').fill('10')
+  await expect(page.getByText('Battery is at 20%')).toBeHidden()
+  await keepAwake.click()
+  await expect(page.getByRole('timer')).toBeVisible()
+})
+
+test('turning on anyway counts once', async ({ page, daemon }) => {
+  daemon.power('battery', 64)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Turn On Anyway' }).press('Enter')
+  await expect(page.getByRole('timer')).toBeVisible()
+  await expect(page.getByRole('switch', { name: 'Keep Awake' })).toBeFocused()
   await page.getByRole('switch', { name: 'Keep Awake' }).click()
-  await expect(page.getByRole('alert')).toHaveText('The battery is at or below the 70% cutoff.')
-  await page.getByLabel('Stop at').fill('30')
+  await expect(page.getByText('You’re on battery')).toBeVisible()
+  await expect(page.getByRole('switch', { name: 'Run on battery' })).not.toBeChecked()
+})
+
+test('the panel follows a new default length', async ({ page, daemon }) => {
+  await page.goto('/')
+  await expect(page.getByRole('radio', { name: '1h', exact: true })).toBeChecked()
+  daemon.cli('config', 'set', 'default_duration_seconds', '28800')
+  await expect(page.getByRole('radio', { name: '8h', exact: true })).toBeChecked()
+})
+
+test('typing in a number field replaces it', async ({ page, daemon }) => {
+  await page.goto('/')
+  expect(daemon.cli('list').sessions).toEqual([])
+  await page.getByText('Custom', { exact: true }).click()
+  const hours = page.getByRole('spinbutton', { name: 'Hours' })
+  for (const digit of ['5', '7']) {
+    await hours.click()
+    await page.keyboard.press(digit)
+    await expect(hours).toHaveValue(digit)
+  }
+  await page.getByRole('spinbutton', { name: 'Minutes' }).fill('90')
+  await expect(page.getByText('8h 30m')).toBeVisible()
+  await hours.fill('')
+  await hours.blur()
+  await expect(hours).toHaveValue('0')
+})
+
+test('plugging in unlocks the switch', async ({ page, daemon }) => {
+  daemon.power('battery', 64)
+  await page.goto('/')
+  await expect(page.getByText('You’re on battery')).toBeVisible()
+  daemon.power('ac', 64)
+  await expect(page.getByText('You’re on battery')).toBeHidden()
   await page.getByRole('switch', { name: 'Keep Awake' }).click()
   await expect(page.getByRole('timer')).toBeVisible()
-  daemon.power('battery', 30)
-  await expect(page.getByText('Off, sleeps normally')).toBeVisible()
+})
+
+test('a hot computer says so', async ({ page, daemon }) => {
+  daemon.power('ac', 80, 'serious')
+  await page.goto('/')
+  await expect(page.getByText('Your computer is too hot')).toBeVisible()
+  await expect(page.getByRole('switch', { name: 'Keep Awake' })).toHaveAttribute('aria-disabled', 'true')
 })
 
 test('the popup works with the keyboard alone', async ({ page, daemon }) => {
@@ -110,6 +229,7 @@ test('onboarding appears once', async ({ page, daemon }) => {
   await page.getByRole('button', { name: 'Get Started' }).click()
   await expect(page.getByRole('switch', { name: 'Keep Awake' })).toBeVisible()
   expect(daemon.calls).toContainEqual(['set_open_at_login', { enabled: false }])
+  await expect.poll(() => daemon.calls.map(([command]) => command)).toContain('request_notifications')
   await page.reload()
   await expect(page.getByRole('switch', { name: 'Keep Awake' })).toBeVisible()
 })
@@ -119,13 +239,13 @@ test.describe('settings', () => {
 
   test('changes are saved', async ({ page, daemon }) => {
     await page.goto('/?settings=general')
-    await page.getByLabel('Appearance').selectOption('dark')
+    await choose(page, 'Appearance', 'Dark')
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
-    await page.getByLabel('Default session length').selectOption('0')
+    await choose(page, 'Default session length', 'Until I stop it')
     await page.getByRole('button', { name: 'Power' }).click()
     await page.getByLabel('Battery cutoff').fill('45')
     await page.getByRole('button', { name: 'Developer' }).click()
-    await page.getByLabel('Longest agent session').selectOption('14400')
+    await choose(page, 'Longest agent session', '4h')
     await expect(page.getByLabel('MCP configuration')).toContainText('"mcp"')
     await expect.poll(() => daemon.cli('config').settings).toMatchObject({ theme: 'dark', default_duration_seconds: 0, battery_threshold: 45, agent_max_seconds: 14400 })
     await page.getByRole('button', { name: 'Advanced' }).click()
@@ -135,6 +255,100 @@ test.describe('settings', () => {
     await page.getByRole('button', { name: 'Reset', exact: true }).click()
     await expect(page.getByText('Preferences reset.')).toBeVisible()
     expect(daemon.cli('config').settings).toMatchObject({ theme: 'system', battery_threshold: 20, onboarded: true })
+  })
+
+  test('dropdowns work with the keyboard', async ({ page, daemon }) => {
+    await page.goto('/?settings=general')
+    const length = page.getByRole('combobox', { name: 'Default session length' })
+    await length.focus()
+    await page.keyboard.press('ArrowDown')
+    await expect(page.getByRole('option', { name: '1h', exact: true })).toHaveAttribute('aria-selected', 'true')
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('Enter')
+    await expect(length).toHaveText('2h')
+    await expect(length).toBeFocused()
+    await expect.poll(() => daemon.cli('config').settings.default_duration_seconds).toBe(7200)
+    await page.keyboard.press('Enter')
+    await page.keyboard.press('u')
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('listbox')).toBeHidden()
+    await expect(length).toHaveText('2h')
+    await length.click()
+    const box = (await page.getByRole('listbox').boundingBox())!
+    expect(box.y).toBeGreaterThanOrEqual(0)
+    expect(box.y + box.height).toBeLessThanOrEqual(540)
+    await page.getByRole('heading', { level: 1 }).click()
+    await expect(page.getByRole('listbox')).toBeHidden()
+  })
+
+  test('a refused change is taken back and explained', async ({ page, daemon }) => {
+    await page.goto('/?settings=power')
+    const battery = page.getByRole('switch', { name: 'Run on battery' })
+    daemon.failing = 'configure'
+    await battery.click()
+    await expect(page.getByRole('alert')).toHaveText('Something went wrong.')
+    await expect(battery).not.toBeChecked()
+    await page.getByLabel('Battery cutoff').fill('70')
+    await expect(page.getByLabel('Battery cutoff')).toHaveValue('20')
+    daemon.failing = ''
+    await battery.click()
+    await expect(battery).toBeChecked()
+    await expect(page.getByRole('alert')).toBeHidden()
+    daemon.permission = 'undecided'
+    daemon.failing = 'request_notifications'
+    await page.goto('/?settings=notifications')
+    await page.getByRole('button', { name: 'Allow…' }).click()
+    await expect(page.getByRole('alert')).toHaveText('Something went wrong.')
+  })
+
+  test('messages stay in view and confirmations follow the keyboard', async ({ page, daemon }) => {
+    expect(daemon.cli('list').sessions).toEqual([])
+    await page.goto('/?settings=advanced')
+    await page.getByRole('button', { name: 'Run Checks' }).click()
+    await page.getByRole('button', { name: 'Restore Power Settings' }).click()
+    await page.getByRole('main').evaluate((main) => main.scrollTo(0, 9999))
+    await expect(page.getByRole('status').filter({ hasText: 'Nothing to restore.' })).toBeInViewport({ ratio: 1 })
+    await page.getByRole('button', { name: 'Uninstall…' }).press('Enter')
+    await expect(page.getByRole('button', { name: 'Cancel' })).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('button', { name: 'Uninstall…' })).toBeFocused()
+  })
+
+  test('dropdowns open at the edge and never save an outdated choice', async ({ page, daemon }) => {
+    await page.setViewportSize({ width: 560, height: 400 })
+    await page.goto('/?settings=developer')
+    const longest = page.getByRole('combobox', { name: 'Longest agent session' })
+    await longest.evaluate((button) => {
+      const main = button.closest('main')!
+      main.scrollTop += button.getBoundingClientRect().top - innerHeight + 18
+    })
+    const box = (await longest.boundingBox())!
+    await page.mouse.click(box.x + 20, Math.min(396, box.y + 5))
+    await expect(page.getByRole('listbox')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await page.goto('/?settings=general')
+    const length = page.getByRole('combobox', { name: 'Default session length' })
+    await length.click()
+    await expect(page.getByRole('listbox')).toBeVisible()
+    daemon.cli('config', 'set', 'default_duration_seconds', '3630')
+    await expect(page.getByRole('listbox')).toBeHidden()
+    await expect(length).toHaveText('1h 30s')
+    await length.click()
+    await page.keyboard.press('1')
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press(' ')
+    await expect(page.getByRole('listbox')).toBeHidden()
+  })
+
+  test('missing notification permission can be fixed', async ({ page, daemon }) => {
+    daemon.permission = 'undecided'
+    await page.goto('/?settings=notifications')
+    await page.getByRole('button', { name: 'Allow…' }).click()
+    await expect(page.getByText('Notifications are not allowed yet')).toBeHidden()
+    daemon.permission = 'denied'
+    await page.reload()
+    await page.getByRole('button', { name: 'Open System Settings' }).click()
+    await expect.poll(() => daemon.calls.map(([command]) => command)).toContain('open_notification_settings')
   })
 })
 
@@ -150,11 +364,20 @@ for (const scheme of ['light', 'dark'] as const) {
       expect(await page.locator('.ns-tile').evaluateAll((tiles) => tiles.every((t) => t.getBoundingClientRect().right <= innerWidth - 9)), `${name} tiles stay inside`).toBe(true)
       await page.screenshot({ path: `test-results/screens/${info.project.name}-${scheme}-${name}.png` })
     }
+    daemon.permission = 'denied'
     await page.goto('/')
     await page.getByRole('switch', { name: 'Run on battery' }).check()
     await check('inactive')
     await page.getByText('Custom', { exact: true }).click()
     await check('custom')
+    await page.getByText('End time', { exact: true }).click()
+    await check('end-time')
+    daemon.power('battery', 64)
+    await page.getByRole('switch', { name: 'Run on battery' }).uncheck()
+    await expect(page.getByText('You’re on battery')).toBeVisible()
+    await check('battery')
+    daemon.power('ac', 87)
+    await expect(page.getByText('You’re on battery')).toBeHidden()
     daemon.cli('start', '--duration', '8h', '--name', 'Claude Code')
     await expect(page.getByRole('timer')).toBeVisible()
     await check('active')
@@ -171,6 +394,9 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.getByRole('heading', { level: 1 }).waitFor()
       if (section === 'advanced') await page.getByRole('button', { name: 'Run Checks' }).click()
       await check(`settings-${section}`)
+      if (section !== 'general') continue
+      await page.getByRole('combobox', { name: 'Default session length' }).click()
+      await check('settings-dropdown')
     }
   })
 }

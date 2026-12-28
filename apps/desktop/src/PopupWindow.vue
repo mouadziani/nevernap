@@ -11,11 +11,14 @@ const openAtLogin = ref(true)
 const observer = new ResizeObserver(() => root.value && invoke('resize_popup', { height: Math.ceil(root.value.getBoundingClientRect().height) }))
 const hide = (event: KeyboardEvent) => event.key === 'Escape' && invoke('hide_popup')
 
+let watching: ReturnType<typeof setInterval> | undefined
 onMounted(() => {
+  watching = setInterval(() => !document.hidden && !app.busy && !app.state?.sessions.length && app.refresh(), 2000)
   observer.observe(root.value!)
   window.addEventListener('keydown', hide)
 })
 onUnmounted(() => {
+  clearInterval(watching)
   observer.disconnect()
   window.removeEventListener('keydown', hide)
 })
@@ -37,6 +40,7 @@ function menu(action: MenuAction) {
 async function finishOnboarding() {
   await run('set_open_at_login', { enabled: openAtLogin.value })
   await app.send({ op: 'configure', values: { onboarded: true } })
+  void run('request_notifications')
 }
 </script>
 
@@ -46,7 +50,7 @@ async function finishOnboarding() {
       <span class="grid size-11 place-items-center rounded-[13px] bg-accent text-on-accent"><Logo class="size-7" awake /></span>
       <h1 class="mt-4 text-[17px] leading-6 font-semibold tracking-tight">No naps until the work is done</h1>
       <p class="mt-1.5 text-muted">NeverNap lives in your {{ app.state.capabilities.platform === 'macos' ? 'menu bar' : 'system tray' }}. Click the icon, choose a length and flip the switch.</p>
-      <p class="mt-2 text-muted">The screen can still turn off and lock. When time is up, your computer sleeps as usual.</p>
+      <p class="mt-2 text-muted">The screen can still turn off and lock. When time is up, your computer sleeps as usual<template v-if="app.state.capabilities.platform === 'macos'">. macOS will ask if NeverNap may tell you</template>.</p>
       <div class="ns-tile mt-4 py-1.5"><Switch v-model="openAtLogin" label="Open at sign-in" /></div>
       <p v-if="app.error" role="alert" class="mt-2 text-danger">{{ app.error }}</p>
       <button type="button" class="ns-button ns-button-primary mt-4 h-8 w-full" :disabled="app.busy" @click="finishOnboarding">Get Started</button>
