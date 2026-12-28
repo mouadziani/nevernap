@@ -50,6 +50,14 @@ test('no errors, no third parties and no broken links', async ({ context, reques
   expect((await request.get('/nothing-here')).status()).toBe(404)
 })
 
+test('pages stay visible when a data request fails', async ({ page }) => {
+  await page.route('**/_payload.json*', (route) => route.abort())
+  for (const path of pages) {
+    await page.goto(path, { waitUntil: 'networkidle' })
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  }
+})
+
 test('search engines get complete metadata', async ({ page, request }) => {
   const titles = new Set<string>()
   for (const path of pages) {

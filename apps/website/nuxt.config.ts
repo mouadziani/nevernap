@@ -6,6 +6,7 @@ export default defineNuxtConfig({
   css: ['~/assets/style.css'],
   vite: { plugins: [tailwindcss()] },
   features: { inlineStyles: true },
+  experimental: { payloadExtraction: false },
   app: {
     head: {
       htmlAttrs: { lang: 'en' },
