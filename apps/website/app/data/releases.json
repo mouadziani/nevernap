@@ -1,5 +1,130 @@
 [
   {
+    "version": "0.1.4",
+    "date": "2026-12-28",
+    "changes": [
+      "NeverNap checks for updates once a day, and shows a dot on its icon and an Update button when there is one. You can turn this off in Settings, About.",
+      "Check for Updates in the menu and in Settings, About, where updates can be installed.",
+      "The panel on the Mac stays readable over bright windows."
+    ],
+    "notes_url": "https://github.com/mouadziani/nevernap/releases/tag/v0.1.4",
+    "checksums_url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.4/SHA256SUMS",
+    "files": {
+      "linux-rpm-arm64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.4/NeverNap-0.1.4-1.aarch64.rpm",
+        "size": 8334661,
+        "sha256": "eafac8cb2cdff54da73a7b051b99fd25288d91422c8a63471d1d6cbfcdd17ee3"
+      },
+      "linux-rpm-x64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.4/NeverNap-0.1.4-1.x86_64.rpm",
+        "size": 9686171,
+        "sha256": "9c68a50e9b22d0c278c22394a512a18511a2a0bba2236783e3f170ecb3a23585"
+      },
+      "linux-appimage-arm64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.4/NeverNap_0.1.4_aarch64.AppImage",
+        "size": 84404744,
+        "sha256": "34fd8d8edb517384c03c4349901ea4d4b8eec6d01fa1f05503315be89ebf1a2a"
+      },
+      "macos-arm64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.4/NeverNap_0.1.4_aarch64.dmg",
+        "size": 5972966,
+        "sha256": "fa0a27de7a8bf4fc435b43562f44cd9c6ede8af6dc4a7f57bf1f4462a59b092d"
+      },
+      "linux-appimage-x64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.4/NeverNap_0.1.4_amd64.AppImage",
+        "size": 87599608,
+        "sha256": "6af615a8f53fdd7d4806d44b95c993ee154e3348d5dae54aff70f6ebe037fe1c"
+      },
+      "linux-deb-x64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.4/NeverNap_0.1.4_amd64.deb",
+        "size": 9680750,
+        "sha256": "55233c7e07bd7e8a60ccba288a1d7c7677555b3a6897a1e076c476ea9e2b5a72"
+      },
+      "windows-arm64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.4/NeverNap_0.1.4_arm64-setup.exe",
+        "size": 4196316,
+        "sha256": "a53a4b5d99bc5ca894faf59b1258129cb8e746490b970a2bc40c4e389475b50d"
+      },
+      "linux-deb-arm64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.4/NeverNap_0.1.4_arm64.deb",
+        "size": 8328474,
+        "sha256": "13b8af7f26062929737ed3e4002fc8a37daf46830eea95ccc7bca728875f6519"
+      },
+      "windows-x64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.4/NeverNap_0.1.4_x64-setup.exe",
+        "size": 4865962,
+        "sha256": "ffda372ebf257c665f55b70ea8c2dfa667b08fde30faac337711e38ca2d73676"
+      },
+      "macos-x64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.4/NeverNap_0.1.4_x64.dmg",
+        "size": 6486497,
+        "sha256": "47572d18cd5089bde7b5308c93a82be52dd169f9435459d55fde959ad9483ba6"
+      }
+    }
+  },
+  {
+    "version": "0.1.3",
+    "date": "2026-12-28",
+    "changes": [
+      "A Donate button in the panel and in Settings, About.",
+      "A clear message when a part of the app is missing."
+    ],
+    "notes_url": "https://github.com/mouadziani/nevernap/releases/tag/v0.1.3",
+    "checksums_url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.3/SHA256SUMS",
+    "files": {
+      "linux-rpm-arm64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.3/NeverNap-0.1.3-1.aarch64.rpm",
+        "size": 8312117,
+        "sha256": "ca3f41e3b184c324997ecb3d6ea07fdc4a72740a74759bdd961a85f8e28ce31d"
+      },
+      "linux-rpm-x64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.3/NeverNap-0.1.3-1.x86_64.rpm",
+        "size": 9665102,
+        "sha256": "12a17829aecde11b90196cd8a0009347088f60025bd74186900a35d1773a93c3"
+      },
+      "linux-appimage-arm64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.3/NeverNap_0.1.3_aarch64.AppImage",
+        "size": 84396552,
+        "sha256": "5de9b9311a158790789349c9fa1a0cecf242c838c58fcdd2938683b1ebecf5a7"
+      },
+      "macos-arm64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.3/NeverNap_0.1.3_aarch64.dmg",
+        "size": 5952021,
+        "sha256": "b22a34a77bc74ca788eae499bef7f7ef17f7636d5c1d472e9e3d950647d2a63f"
+      },
+      "linux-appimage-x64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.3/NeverNap_0.1.3_amd64.AppImage",
+        "size": 87579128,
+        "sha256": "f013e2317ee650253b007a8d6b4add988252d0fae42f5917d5034a09e3dc4e89"
+      },
+      "linux-deb-x64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.3/NeverNap_0.1.3_amd64.deb",
+        "size": 9658858,
+        "sha256": "f9a28e693a5ed93ca26c503841b79d592a5a3532cc1b35cb25ba1355d0b4b859"
+      },
+      "windows-arm64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.3/NeverNap_0.1.3_arm64-setup.exe",
+        "size": 4184336,
+        "sha256": "2398cf3912619ee6095e33e9cccc48f3a57d77e0ceb70e4acce62bd1481d535b"
+      },
+      "linux-deb-arm64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.3/NeverNap_0.1.3_arm64.deb",
+        "size": 8306200,
+        "sha256": "e7407568783cf6d59a49b526a9b0887b94424fbc6054e6693afd24bf5b6a8970"
+      },
+      "windows-x64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.3/NeverNap_0.1.3_x64-setup.exe",
+        "size": 4856696,
+        "sha256": "67c1ecb8668913c00c2297f2bae6ca3283876e7b59bf9ebb40e3f3d3959e5cc9"
+      },
+      "macos-x64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.3/NeverNap_0.1.3_x64.dmg",
+        "size": 6466073,
+        "sha256": "1aab5d99ba186ee6370e712525d8ea6cc2183c44db5baf2d6e788e6cb39bd646"
+      }
+    }
+  },
+  {
     "version": "0.1.2",
     "date": "2026-12-28",
     "changes": [
