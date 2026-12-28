@@ -2,12 +2,26 @@
   <img src="assets/icon.svg" width="96" alt="NeverNap logo">
   <h1>NeverNap</h1>
   <p>Keeps your computer awake while your work is running, then lets it sleep.<br>Free and open source, for macOS, Windows and Linux.</p>
-  <p><a href="https://github.com/mouadziani/nevernap/releases/latest"><b>Download</b></a></p>
+  <p><a href="#download"><b>Download</b></a> · <a href="https://nevernap.app/docs"><b>Documentation</b></a> · <a href="https://nevernap.app"><b>Website</b></a></p>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/screenshot-dark.png">
     <img src="assets/screenshot-light.png" alt="The NeverNap panel: choosing a length, choosing an end time, and two running sessions">
   </picture>
 </div>
+
+## Download
+
+| System | Installer |
+| --- | --- |
+| **macOS** | [Apple silicon](https://github.com/mouadziani/nevernap/releases/download/v0.1.2/NeverNap_0.1.2_aarch64.dmg) · [Intel](https://github.com/mouadziani/nevernap/releases/download/v0.1.2/NeverNap_0.1.2_x64.dmg) |
+| **Windows** | [x64](https://github.com/mouadziani/nevernap/releases/download/v0.1.2/NeverNap_0.1.2_x64-setup.exe) · [ARM64](https://github.com/mouadziani/nevernap/releases/download/v0.1.2/NeverNap_0.1.2_arm64-setup.exe) |
+| **Debian, Ubuntu** | [x64](https://github.com/mouadziani/nevernap/releases/download/v0.1.2/NeverNap_0.1.2_amd64.deb) · [ARM64](https://github.com/mouadziani/nevernap/releases/download/v0.1.2/NeverNap_0.1.2_arm64.deb) |
+| **Fedora** | [x64](https://github.com/mouadziani/nevernap/releases/download/v0.1.2/NeverNap-0.1.2-1.x86_64.rpm) · [ARM64](https://github.com/mouadziani/nevernap/releases/download/v0.1.2/NeverNap-0.1.2-1.aarch64.rpm) |
+| **Other Linux** | [AppImage x64](https://github.com/mouadziani/nevernap/releases/download/v0.1.2/NeverNap_0.1.2_amd64.AppImage) · [AppImage ARM64](https://github.com/mouadziani/nevernap/releases/download/v0.1.2/NeverNap_0.1.2_aarch64.AppImage) |
+
+The installers are not signed with a paid certificate yet. On macOS, open the app once, then choose **Open Anyway** in System Settings, Privacy & Security. On Windows, choose **More info**, then **Run anyway**.
+
+[All releases and checksums](https://github.com/mouadziani/nevernap/releases)
 
 ## Features
 
@@ -26,7 +40,7 @@ nevernap status
 nevernap stop
 ```
 
-Run `nevernap --help` for the rest.
+Run `nevernap --help` for the rest, or read [all commands](https://nevernap.app/docs#commands).
 
 ## AI agents
 
@@ -34,6 +48,8 @@ Run `nevernap --help` for the rest.
 claude mcp add nevernap -- nevernap mcp
 codex mcp add nevernap -- nevernap mcp
 ```
+
+For Cursor and other agents, see the [setup guide](https://nevernap.app/docs#agents).
 
 ## Build it yourself
 
