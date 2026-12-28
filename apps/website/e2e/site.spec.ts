@@ -50,6 +50,37 @@ test('no errors, no third parties and no broken links', async ({ context, reques
   expect((await request.get('/nothing-here')).status()).toBe(404)
 })
 
+test('analytics waits for consent and can be withdrawn', async ({ page, context }) => {
+  const google: string[] = []
+  await context.route('https://www.googletagmanager.com/**', (route) => {
+    google.push(route.request().url())
+    return route.fulfill({ contentType: 'text/javascript', body: "document.cookie='_ga=test; path=/'" })
+  })
+  const bar = page.getByRole('region', { name: 'Cookies' })
+  await page.goto('/')
+  await bar.getByRole('button', { name: 'Decline' }).click()
+  await expect(bar).toBeHidden()
+  await page.reload({ waitUntil: 'networkidle' })
+  await expect(bar).toBeHidden()
+  expect(google).toEqual([])
+
+  await page.getByRole('button', { name: 'Cookies' }).click()
+  await bar.getByRole('button', { name: 'Accept' }).click()
+  await expect.poll(() => context.cookies()).toHaveLength(1)
+  expect(google).toEqual(['https://www.googletagmanager.com/gtag/js?id=G-Y4DBH7T6PL'])
+  expect(await page.evaluate(() => (window as unknown as { dataLayer: IArguments[] }).dataLayer.map((entry) => entry[0]))).toEqual(['js', 'config'])
+  await page.reload()
+  await expect.poll(() => google.length).toBe(2)
+  await expect(bar).toBeHidden()
+
+  await page.getByRole('button', { name: 'Cookies' }).click()
+  await bar.getByRole('button', { name: 'Decline' }).click()
+  expect(await context.cookies()).toEqual([])
+  expect(await page.evaluate(() => Reflect.get(window, 'ga-disable-G-Y4DBH7T6PL'))).toBe(true)
+  await page.reload({ waitUntil: 'networkidle' })
+  expect(google).toHaveLength(2)
+})
+
 test('pages work without waiting for a data request', async ({ page }) => {
   await page.route('**/_payload.json*', () => {})
   await page.emulateMedia({ colorScheme: 'light' })

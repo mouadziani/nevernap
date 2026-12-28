@@ -56,6 +56,7 @@ function toggleTheme() {
         <NuxtLink to="/privacy" class="hover:text-text">Privacy</NuxtLink>
         <a :href="repository" class="hover:text-text">GitHub</a>
         <a :href="donate" class="hover:text-text">Donate</a>
+        <Analytics />
       </div>
     </footer>
   </div>
