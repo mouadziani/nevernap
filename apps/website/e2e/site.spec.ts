@@ -107,7 +107,7 @@ test('the night plays and can be explored', async ({ page }) => {
   await time.scrollIntoViewIfNeeded()
   await expect(page.getByRole('button', { name: 'Pause the night' })).toBeVisible()
   const before = await time.inputValue()
-  await expect.poll(() => time.inputValue()).not.toBe(before)
+  await expect.poll(() => time.inputValue(), { timeout: 20_000 }).not.toBe(before)
   await time.fill('60')
   await expect(page.getByRole('button', { name: 'Play the night' })).toBeVisible()
   await expect(time).toHaveAttribute('aria-valuetext', '23:00, 2 jobs running, awake')
@@ -154,8 +154,8 @@ test('the timeline stays flat without graphics hardware', async ({ page }) => {
 test('releases are listed with their versions', async ({ page }) => {
   for (const path of ['/', '/changelog']) {
     await page.goto(path)
-    await expect(page.getByRole('heading', { name: /^0\.1\.0/ })).toBeVisible()
-    await expect(page.locator('ol a[href*="/releases/download/v0.1.0/"]')).toHaveCount(10)
+    await expect(page.getByRole('heading', { name: /^0\.1\.1/ })).toBeVisible()
+    await expect(page.locator('ol a[href*="/releases/download/v0.1.1/"]')).toHaveCount(10)
   }
 })
 

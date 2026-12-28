@@ -1,5 +1,71 @@
 [
   {
+    "version": "0.1.1",
+    "date": "2026-12-28",
+    "changes": [
+      "A new date and time picker, and new dropdowns in the settings.",
+      "When NeverNap cannot be turned on, it tells you why. On battery, you can turn it on once anyway.",
+      "Asks for notification permission on macOS.",
+      "The window follows the theme you choose in the app.",
+      "Sessions continue reliably after a crash.",
+      "Now under the MIT License."
+    ],
+    "notes_url": "https://github.com/mouadziani/nevernap/releases/tag/v0.1.1",
+    "checksums_url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.1/SHA256SUMS",
+    "files": {
+      "linux-rpm-arm64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.1/NeverNap-0.1.1-1.aarch64.rpm",
+        "size": 8312500,
+        "sha256": "ed09b78f2f71a5d6d886447d3f9c760e679b5f6e25474cbd7eae2becd96e4f86"
+      },
+      "linux-rpm-x64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.1/NeverNap-0.1.1-1.x86_64.rpm",
+        "size": 9665256,
+        "sha256": "6d26113faea8e87a6749034f70fbd94e53d84547a599d98ef02aa7b424831df9"
+      },
+      "linux-appimage-arm64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.1/NeverNap_0.1.1_aarch64.AppImage",
+        "size": 84392456,
+        "sha256": "2652f7a3c2f4bc209534630d298fda646c23c0802fe0703699dc0eeb3eb7e973"
+      },
+      "macos-arm64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.1/NeverNap_0.1.1_aarch64.dmg",
+        "size": 5951436,
+        "sha256": "30cb8d9eb4bc67ae3cc1dec2798eaf76b5e25adb3d171029a317fa67641e232a"
+      },
+      "linux-appimage-x64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.1/NeverNap_0.1.1_amd64.AppImage",
+        "size": 87579128,
+        "sha256": "78acbcb84f27138a497e1a6a74924513dbc782f635ccf0dfef16e65d5cc51b91"
+      },
+      "linux-deb-x64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.1/NeverNap_0.1.1_amd64.deb",
+        "size": 9658918,
+        "sha256": "6a6c0ac72a6b9ca0d5ae70ccaae4761e3f30a4038002c8c4a08eceb71e003a26"
+      },
+      "windows-arm64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.1/NeverNap_0.1.1_arm64-setup.exe",
+        "size": 4184475,
+        "sha256": "cfe2e2e9753450b627a39f559899022097e96d0d09fac2f06bd4302c36ae048f"
+      },
+      "linux-deb-arm64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.1/NeverNap_0.1.1_arm64.deb",
+        "size": 8306640,
+        "sha256": "82a8b8894050ebc392699dc77990113c4c304af355936b79dc0defc35304f3da"
+      },
+      "windows-x64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.1/NeverNap_0.1.1_x64-setup.exe",
+        "size": 4854963,
+        "sha256": "5241f492a6104ed5e26cd630ae0e6cb401fab916ac080d92a775e1d5ab9b73d1"
+      },
+      "macos-x64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.1/NeverNap_0.1.1_x64.dmg",
+        "size": 6465704,
+        "sha256": "5d125dcc9b83cf6f86bcb65f404e342bcab1da75cb8ad31ebc7215c8148ad4ef"
+      }
+    }
+  },
+  {
     "version": "0.1.0",
     "date": "2026-12-28",
     "changes": [
