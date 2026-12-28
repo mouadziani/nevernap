@@ -27,11 +27,17 @@ export const useApp = defineStore('app', () => {
   const error = ref('')
   const busy = ref(false)
   const settings = computed(() => state.value?.settings)
+  const situation = (s?: AppState) => s && [s.power.source, ...s.sessions.map((session) => session.id)].join()
+  let offline = false
 
   async function refresh() {
     try {
-      state.value = (await invoke<{ state: AppState }>('request', { command: { op: 'state' } })).state
+      const next = (await invoke<{ state: AppState }>('request', { command: { op: 'state' } })).state
+      if (offline || (!busy.value && situation(state.value) !== situation(next))) error.value = ''
+      offline = false
+      state.value = next
     } catch (e) {
+      offline = true
       error.value = message(e)
     }
   }

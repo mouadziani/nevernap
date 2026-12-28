@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Battery, BatteryCharging, Ellipsis, Laptop, Monitor, Plug, Settings as SettingsIcon, X } from '@lucide/vue'
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { Battery, BatteryCharging, Ellipsis, Laptop, Lock, Monitor, Plug, Settings as SettingsIcon, TriangleAlert, X } from '@lucide/vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, useId, watch } from 'vue'
 import DurationPicker from './DurationPicker.vue'
 import Logo from './Logo.vue'
 import Menu from './Menu.vue'
@@ -11,12 +11,12 @@ import type { AppState, MenuAction, Session, StartOptions } from './types'
 const props = defineProps<{ state: AppState; busy?: boolean; error?: string; menu?: MenuAction[] }>()
 const emit = defineEmits<{ start: [options: StartOptions]; stop: [id?: string]; extend: [id: string, seconds: number]; menu: [action: MenuAction] }>()
 
-const settings = props.state.settings
-const duration = ref<CustomDuration | 'unlimited'>({ seconds: settings.default_duration_seconds || 3600 })
-const allowBattery = ref(settings.allow_battery)
-const threshold = ref(settings.battery_threshold)
-const closedLid = ref(settings.closed_lid)
-const display = ref(settings.keep_display_awake)
+const settings = computed(() => props.state.settings)
+const duration = ref<CustomDuration | 'unlimited'>({ seconds: settings.value.default_duration_seconds || 3600 })
+const allowBattery = ref(settings.value.allow_battery)
+const threshold = ref(settings.value.battery_threshold)
+const closedLid = ref(settings.value.closed_lid)
+const display = ref(settings.value.keep_display_awake)
 
 watch(
   () => props.state.settings,
@@ -69,20 +69,50 @@ const left = computed(() => {
   const total = main.value?.duration_seconds
   return total && main.value!.remaining_seconds !== null ? Math.min(100, (remaining(main.value!) / total) * 100) : 100
 })
-const needsPower = computed(() => power.value.source === 'battery' && !allowBattery.value)
-const blocked = computed(() => props.busy || needsPower.value || (duration.value !== 'unlimited' && 'error' in duration.value))
+const invalid = computed(() => duration.value !== 'unlimited' && 'error' in duration.value)
+const problem = computed<{ title: string; text: string; battery?: boolean } | undefined>(() => {
+  if (main.value) return undefined
+  const { source, percentage, thermal } = power.value
+  if (settings.value.thermal_protection && (thermal === 'serious' || thermal === 'critical')) return { title: 'Your computer is too hot', text: 'Let it cool down, then turn NeverNap on.' }
+  if (source !== 'battery') return undefined
+  if (percentage !== null && percentage <= threshold.value) return { title: `Battery is at ${percentage}%`, text: `Plug in your charger${allowBattery.value && percentage > 10 ? `, or lower “Stop at” below ${percentage}%` : ''}.` }
+  if (allowBattery.value) return undefined
+  return { title: 'You’re on battery', text: `Plug in your charger, or keep going on battery until ${threshold.value}%.`, battery: true }
+})
+const blocked = computed(() => invalid.value || !!problem.value)
+const notice = useId()
+const lengthError = useId()
+const root = ref<HTMLElement>()
+const nudging = ref(false)
+
+async function nudge() {
+  nudging.value = false
+  await nextTick()
+  nudging.value = true
+  root.value?.querySelector<HTMLElement>(invalid.value ? '[aria-invalid]' : `[id="${notice}"] button`)?.focus()
+}
+
+watch(
+  () => !!main.value,
+  async () => {
+    const inside = root.value?.contains(document.activeElement)
+    await nextTick()
+    if (inside && !root.value?.contains(document.activeElement)) root.value?.querySelector<HTMLElement>('.ns-switch.large')?.focus()
+  },
+)
 
 function detail(session: Session): string {
   if (session.remaining_seconds !== null) return `${short(remaining(session))} left`
   return session.session_type === 'process' ? 'Until it finishes' : 'Until stopped'
 }
 
-function start() {
+function start(onBattery = allowBattery.value) {
   const length = duration.value === 'unlimited' ? { unlimited: true } : 'seconds' in duration.value ? { duration_seconds: duration.value.seconds } : undefined
-  if (!length || blocked.value) return
+  if (props.busy) return
+  if (!length || invalid.value || (problem.value && !(problem.value.battery && onBattery))) return nudge()
   emit('start', {
     ...length,
-    allow_battery: allowBattery.value,
+    allow_battery: onBattery,
     battery_threshold: threshold.value,
     require_closed_lid: closedLid.value && capabilities.value.closed_lid.supported,
     keep_display_awake: display.value && capabilities.value.keep_display_awake.supported,
@@ -98,6 +128,7 @@ const extensions = [
 ] as const
 
 function toggle() {
+  if (props.busy) return
   if (!main.value) return start()
   if (props.state.sessions.length > 1) emit('stop')
   else emit('stop', main.value.id)
@@ -105,17 +136,26 @@ function toggle() {
 </script>
 
 <template>
-  <section class="ns-panel relative font-sans text-[13px] leading-[18px] text-text" aria-label="NeverNap">
-    <form class="grid grid-cols-[minmax(0,1fr)] gap-2" @submit.prevent="start">
-      <button v-if="!main" type="submit" hidden :disabled="blocked"></button>
+  <section ref="root" class="ns-panel relative font-sans text-[13px] leading-[18px] text-text" aria-label="NeverNap">
+    <form class="grid grid-cols-[minmax(0,1fr)] gap-2" @submit.prevent="start()">
+      <button v-if="!main" type="submit" hidden></button>
       <header class="ns-tile flex items-center gap-2.5">
         <span class="grid size-9 flex-none place-items-center rounded-full transition-colors duration-300" :class="main ? 'bg-accent text-on-accent' : 'bg-(--ns-well)'"><Logo class="size-5" :awake="!!main" /></span>
         <div class="min-w-0 flex-1">
           <p class="font-semibold">NeverNap</p>
           <p role="status" class="truncate text-xs text-muted">{{ status }}</p>
         </div>
-        <button type="button" role="switch" class="ns-switch large" aria-label="Keep Awake" :aria-checked="!!main" :disabled="main ? busy : blocked" @click="toggle"></button>
+        <button type="button" role="switch" class="ns-switch large" aria-label="Keep Awake" :aria-checked="!!main" :aria-disabled="blocked && !main" :aria-describedby="[problem && notice, !main && invalid && lengthError].filter(Boolean).join(' ') || undefined" @click="toggle"><Lock v-if="blocked && !main" :size="12" :stroke-width="2.5" aria-hidden="true" /></button>
       </header>
+
+      <div v-if="problem" :id="notice" role="status" class="ns-notice" :class="nudging && 'nudge'" @animationend="nudging = false">
+        <TriangleAlert :size="16" class="mt-px flex-none text-accent-text" aria-hidden="true" />
+        <div class="min-w-0 flex-1">
+          <p class="font-semibold">{{ problem.title }}</p>
+          <p class="text-xs leading-4">{{ problem.text }}</p>
+          <button v-if="problem.battery" type="button" class="ns-button mt-2" :disabled="invalid" @click="start(true)">Turn On Anyway</button>
+        </div>
+      </div>
 
       <div v-if="main" class="ns-tile">
         <template v-if="main.remaining_seconds !== null">
@@ -141,8 +181,8 @@ function toggle() {
 
       <template v-if="!main">
         <div class="ns-tile pb-2">
-          <p class="flex items-baseline gap-2" aria-live="polite"><span class="ns-figure">{{ planned.length }}</span><span class="min-w-0 truncate text-muted">{{ planned.end }}</span></p>
-          <DurationPicker v-model="duration" class="mt-3" :initial="settings.default_duration_seconds" />
+          <p class="flex flex-wrap items-baseline gap-x-2 gap-y-1"><span class="ns-figure whitespace-nowrap">{{ planned.length }}</span><span class="text-muted">{{ planned.end }}</span></p>
+          <DurationPicker :key="settings.default_duration_seconds" v-model="duration" :error-id="lengthError" class="mt-3" :class="nudging && invalid && 'nudge'" :now="today ?? new Date()" @animationend="nudging = false" :initial="settings.default_duration_seconds" />
         </div>
 
         <div class="ns-tile py-1.5">
@@ -150,7 +190,7 @@ function toggle() {
             <Switch v-model="allowBattery" label="Run on battery"><Battery :size="16" :stroke-width="1.75" /></Switch>
             <label v-if="allowBattery" class="flex min-h-8 items-center gap-3 pl-6.5 text-muted">
               Stop at
-              <input v-model.number="threshold" type="range" min="10" max="90" step="5" class="min-w-0 flex-1 accent-accent" />
+              <input v-model.number="threshold" type="range" min="10" max="90" step="5" class="ns-range min-w-0 flex-1" :style="{ '--fill': `${(threshold - 10) / 0.8}%` }" />
               <output class="w-8 text-right text-text tabular-nums">{{ threshold }}%</output>
             </label>
           </template>
@@ -164,8 +204,7 @@ function toggle() {
         </div>
       </template>
 
-      <p v-if="error" role="alert" class="px-3 text-danger">{{ error }}</p>
-      <p v-else-if="!main && needsPower" class="px-3 text-muted">Connect your charger, or turn on Run on battery.</p>
+      <p v-if="error && !problem" role="alert" class="px-3 text-danger">{{ error }}</p>
     </form>
 
     <footer class="mt-2.5 flex items-center gap-1.5 pl-3 text-xs text-muted">
@@ -176,3 +215,25 @@ function toggle() {
     </footer>
   </section>
 </template>
+
+<style>
+.ns-notice {
+  display: flex;
+  gap: 0.625rem;
+  padding: 0.625rem 0.75rem 0.75rem;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--ns-accent) 20%, var(--ns-tile));
+}
+.nudge {
+  animation: nudge 0.32s ease;
+}
+@keyframes nudge {
+  25%,
+  75% {
+    transform: translateX(-4px);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+}
+</style>
