@@ -84,7 +84,7 @@ const extensions = [
   <section class="relative bg-bg font-sans text-[13px] leading-5 text-text" aria-label="NeverSnap">
     <header class="flex items-center gap-2 px-4 pt-3">
       <Logo class="size-5" />
-      <h1 class="font-semibold">NeverSnap</h1>
+      <p class="font-semibold">NeverSnap</p>
       <p role="status" class="ml-1 flex items-center gap-1.5 text-xs" :class="main ? 'text-accent-text' : 'text-muted'">
         <span class="size-1.5 rounded-full" :class="main ? 'bg-accent' : 'bg-control'"></span>{{ main ? 'Active' : 'Off' }}
       </p>
@@ -141,8 +141,7 @@ const extensions = [
         {{ source }}<template v-if="power.percentage !== null">, {{ power.percentage }}%</template>
       </p>
 
-      <h2 class="mt-5 mb-2 text-xs text-muted">Keep awake for</h2>
-      <DurationPicker v-model="duration" :initial="settings.default_duration_seconds" />
+      <DurationPicker class="mt-5" v-model="duration" :initial="settings.default_duration_seconds" />
 
       <div class="mt-4">
         <Switch v-if="capabilities.battery_monitoring.supported" v-model="allowBattery" label="Run on battery" />

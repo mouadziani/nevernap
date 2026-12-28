@@ -1,0 +1,27 @@
+{
+  "name": "neversnap-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev",
+    "generate": "nuxt generate",
+    "preview": "node scripts/serve.mjs",
+    "postinstall": "nuxt prepare",
+    "typecheck": "nuxt typecheck",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@lucide/vue": "^1.96.0",
+    "@neversnap/ui": "workspace:*",
+    "nuxt": "^4.7.1",
+    "vue": "^3.5.48"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0.0",
+    "vue-tsc": "^3.4.5"
+  }
+}

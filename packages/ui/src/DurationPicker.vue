@@ -36,7 +36,7 @@ watch(
 
 <template>
   <fieldset>
-    <legend class="sr-only">Duration</legend>
+    <legend class="mb-2 text-xs text-muted">Keep awake for</legend>
     <div class="grid grid-cols-5 gap-1 text-[13px]">
       <label v-for="[label, seconds] in presets" :key="label" class="choice">
         <input v-model="choice" type="radio" :name="group" :value="seconds" class="sr-only" />{{ label }}

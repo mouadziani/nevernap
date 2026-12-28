@@ -16,6 +16,7 @@ export default typescript.config(
       'vue/html-indent': 'off',
       'vue/require-default-prop': 'off',
       'vue/attributes-order': 'off',
+      'vue/multiline-html-element-content-newline': 'off',
     },
   },
 )
