@@ -1,0 +1,37 @@
+name: Website
+
+on:
+  push:
+    branches: [main]
+    paths: ['apps/website/**', 'packages/ui/**', 'pnpm-lock.yaml', '.github/workflows/website.yml']
+  pull_request:
+    paths: ['apps/website/**', 'packages/ui/**', 'pnpm-lock.yaml', '.github/workflows/website.yml']
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Deploy to Cloudflare Pages
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile --filter neversnap-website...
+      - run: pnpm --filter neversnap-website typecheck
+      - run: pnpm website:build
+      - run: pnpm --filter neversnap-website exec playwright install --with-deps chromium webkit
+      - run: pnpm --filter neversnap-website e2e
+      - if: github.event_name == 'workflow_dispatch' && inputs.deploy
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy apps/website/.output/public --project-name=neversnap

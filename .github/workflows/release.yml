@@ -1,0 +1,101 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      draft_release:
+        description: Attach the installers to a draft release
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: cargo test --locked -p neversnap-core -p neversnap-platform -p neversnap-cli --features neversnap-cli/sim
+
+  build:
+    needs: test
+    strategy:
+      matrix:
+        include:
+          - { os: macos-latest, target: aarch64-apple-darwin }
+          - { os: macos-latest, target: x86_64-apple-darwin }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc }
+          - { os: windows-latest, target: aarch64-pc-windows-msvc }
+          - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu }
+          - { os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: pnpm }
+      - run: rustup target add ${{ matrix.target }}
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev xdg-utils
+      - run: pnpm install --frozen-lockfile
+      - name: Prepare signing
+        shell: bash
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          NEVERSNAP_UPDATE_PUBKEY: ${{ vars.NEVERSNAP_UPDATE_PUBKEY }}
+        run: |
+          config='{}'
+          if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ] && [ -n "$NEVERSNAP_UPDATE_PUBKEY" ]; then
+            config='{"bundle":{"createUpdaterArtifacts":true}}'
+            echo "NEVERSNAP_UPDATE_URL=https://github.com/$GITHUB_REPOSITORY/releases/latest/download/latest.json" >> "$GITHUB_ENV"
+          else
+            unset TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD NEVERSNAP_UPDATE_PUBKEY
+          fi
+          echo "$config" > apps/desktop/src-tauri/tauri.release.conf.json
+          for name in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD NEVERSNAP_UPDATE_PUBKEY; do
+            if [ -n "${!name:-}" ]; then { echo "$name<<END_OF_VALUE"; echo "${!name}"; echo END_OF_VALUE; } >> "$GITHUB_ENV"; fi
+          done
+      - run: pnpm --filter neversnap-desktop bundle --config src-tauri/tauri.release.conf.json --target ${{ matrix.target }}
+      - name: Collect
+        shell: bash
+        run: |
+          mkdir out
+          cd target/${{ matrix.target }}/release/bundle
+          find . -type f \( -name '*.dmg' -o -name '*-setup.exe*' -o -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage*' \) -exec cp {} "$GITHUB_WORKSPACE/out/" \;
+          arch=$([ "${{ matrix.target }}" = aarch64-apple-darwin ] && echo aarch64 || echo x64)
+          for file in macos/*.app.tar.gz macos/*.app.tar.gz.sig; do
+            if [ -f "$file" ]; then cp "$file" "$GITHUB_WORKSPACE/out/$(basename "$file" | sed "s/\.app/_$arch.app/")"; fi
+          done
+      - uses: actions/upload-artifact@v7
+        with: { name: '${{ matrix.target }}', path: out, if-no-files-found: error }
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { path: release, merge-multiple: true }
+      - run: |
+          version=$(node -p "require('./apps/desktop/src-tauri/tauri.conf.json').version")
+          echo "version=$version" >> "$GITHUB_ENV"
+          node scripts/release-manifest.mjs release "$version" "$GITHUB_REPOSITORY"
+      - uses: actions/upload-artifact@v7
+        with: { name: release, path: release }
+      - if: inputs.draft_release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v$version" release/* --draft --title "NeverSnap $version" --generate-notes
