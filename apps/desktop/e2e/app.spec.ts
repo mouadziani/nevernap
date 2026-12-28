@@ -222,6 +222,19 @@ for (const colorScheme of ['light', 'dark'] as const) {
   })
 }
 
+test('donations open from the panel and from About', async ({ page, daemon }) => {
+  const opened = () => daemon.calls.filter(([command]) => command === 'open_link')
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Donate' }).click()
+  await expect.poll(opened).toEqual([['open_link', { page: 'donate' }]])
+  await page.screenshot({ path: 'test-results/screens/donate.png' })
+  await page.goto('/?settings=about')
+  await page.getByRole('button', { name: 'Donate' }).click()
+  await expect.poll(opened).toHaveLength(2)
+  await page.setViewportSize({ width: 700, height: 540 })
+  await page.screenshot({ path: 'test-results/screens/donate-about.png' })
+})
+
 test('onboarding appears once', async ({ page, daemon }) => {
   daemon.cli('config', 'set', 'onboarded', 'false')
   await page.goto('/')

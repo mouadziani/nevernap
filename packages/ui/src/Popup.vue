@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Battery, BatteryCharging, Ellipsis, Laptop, Lock, Monitor, Plug, Settings as SettingsIcon, TriangleAlert, X } from '@lucide/vue'
+import { Battery, BatteryCharging, Ellipsis, Heart, Laptop, Lock, Monitor, Plug, Settings as SettingsIcon, TriangleAlert, X } from '@lucide/vue'
 import { computed, nextTick, onMounted, onUnmounted, ref, useId, watch } from 'vue'
 import DurationPicker from './DurationPicker.vue'
 import Logo from './Logo.vue'
@@ -119,7 +119,7 @@ function start(onBattery = allowBattery.value) {
   })
 }
 
-const labels: Record<MenuAction, string> = { settings: 'Settings…', diagnostics: 'Diagnostics…', 'stop-all': 'Stop all and quit', quit: 'Quit' }
+const labels: Record<MenuAction, string> = { donate: 'Donate', settings: 'Settings…', diagnostics: 'Diagnostics…', 'stop-all': 'Stop all and quit', quit: 'Quit' }
 const actions = computed(() => (props.menu ?? (['settings', 'diagnostics', 'stop-all', 'quit'] as const)).map((action) => [labels[action], action] as const))
 const extensions = [
   ['+30m', '+30m, add 30 minutes', 1800],
@@ -210,6 +210,7 @@ function toggle() {
     <footer class="mt-2.5 flex items-center gap-1.5 pl-3 text-xs text-muted">
       <component :is="power.charging ? BatteryCharging : power.source === 'battery' ? Battery : Plug" :size="15" :stroke-width="1.75" aria-hidden="true" />
       <span class="mr-auto">{{ source }}<template v-if="power.percentage !== null">, {{ power.percentage }}%</template></span>
+      <button v-if="!menu || menu.includes('donate')" type="button" class="ns-icon-button mr-0.5" aria-label="Donate" title="Donate" @click="emit('menu', 'donate')"><Heart :size="15" :stroke-width="1.75" /></button>
       <button v-if="!menu || menu.includes('settings')" type="button" class="ns-icon-button" aria-label="Settings" @click="emit('menu', 'settings')"><SettingsIcon :size="15" :stroke-width="1.75" /></button>
       <Menu class="ml-0.5" label="More actions" trigger-class="ns-icon-button" placement="right-0 bottom-8" :items="actions" @select="emit('menu', $event as MenuAction)"><Ellipsis :size="15" /></Menu>
     </footer>

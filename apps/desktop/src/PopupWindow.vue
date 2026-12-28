@@ -32,6 +32,7 @@ async function run(command: string, args?: Record<string, unknown>) {
 }
 
 function menu(action: MenuAction) {
+  if (action === 'donate') return run('open_link', { page: 'donate' })
   if (action === 'settings') return run('open_settings', { section: 'general' })
   if (action === 'diagnostics') return run('open_settings', { section: 'advanced' })
   return run('quit', { stopSessions: action === 'stop-all' })

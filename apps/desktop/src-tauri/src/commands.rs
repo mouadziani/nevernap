@@ -101,6 +101,7 @@ pub fn open_link(app: AppHandle, page: &str) -> Result<(), Error> {
     let url = match page {
         "home" => "https://nevernap.app",
         "docs" => "https://nevernap.app/docs",
+        "donate" => "https://paypal.me/mouadziani",
         _ => return Err(Error::invalid("Unknown page.")),
     };
     app.opener().open_url(url, None::<&str>).map_err(Error::internal)

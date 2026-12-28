@@ -278,6 +278,7 @@ async function confirm() {
         <div class="mt-4 flex gap-2">
           <button type="button" class="ns-button" @click="run('open_link', { page: 'home' })">Website</button>
           <button type="button" class="ns-button" @click="run('open_link', { page: 'docs' })">Documentation</button>
+          <button type="button" class="ns-button" @click="run('open_link', { page: 'donate' })">Donate</button>
         </div>
         <h2 class="mt-5 mb-2 font-semibold">Updates</h2>
         <template v-if="info?.updates_available_in_build">
