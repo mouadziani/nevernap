@@ -57,7 +57,7 @@ jobs:
         run: |
           config='{}'
           if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ] && [ -n "$NEVERNAP_UPDATE_PUBKEY" ]; then
-            config='{"bundle":{"createUpdaterArtifacts":true}}'
+            config='{"bundle":{"createUpdaterArtifacts":true},"plugins":{"updater":{"pubkey":"'"$NEVERNAP_UPDATE_PUBKEY"'"}}}'
             echo "NEVERNAP_UPDATE_URL=https://github.com/$GITHUB_REPOSITORY/releases/latest/download/latest.json" >> "$GITHUB_ENV"
           else
             unset TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD NEVERNAP_UPDATE_PUBKEY
