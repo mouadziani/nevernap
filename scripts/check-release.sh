@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 version=${1:?version}
-mkdir -p check
+mkdir -p check shots
 download() { gh release download "v$version" --pattern "$1" --dir check --clobber; }
-shot() { sleep 12; mkdir -p shots; "$@"; }
 
 case "$(uname -s)-$(uname -m)" in
   Darwin-*)
@@ -30,8 +29,8 @@ case "$(uname -s)-$(uname -m)" in
     Xvfb :99 -screen 0 1280x800x24 >/dev/null 2>&1 &
     sleep 2
     openbox >/dev/null 2>&1 &
-    launch() { nohup dbus-run-session /usr/bin/nevernap-desktop >app.log 2>&1 & }
-    capture() { import -window root shots/app.png; }
+    launch() { nohup dbus-run-session /usr/bin/nevernap-desktop >shots/app.log 2>&1 </dev/null & }
+    capture() { timeout 30 import -window root shots/app.png; }
     blocked() { systemd-inhibit --list --no-pager | grep -i nevernap; }
     running() { pgrep -fl nevernap-desktop; }
     ;;
@@ -42,7 +41,7 @@ case "$(uname -s)-$(uname -m)" in
     folder="$(cygpath "$LOCALAPPDATA")/NeverNap"
     ls "$folder"
     cli="$folder/nevernap.exe"
-    launch() { powershell -Command "Start-Process '$(cygpath -w "$folder/nevernap-desktop.exe")'"; }
+    launch() { powershell -Command "(New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 2; Start-Process '$(cygpath -w "$folder/nevernap-desktop.exe")'"; }
     capture() { powershell -Command "Add-Type -AssemblyName System.Windows.Forms,System.Drawing; \$b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; \$i=New-Object System.Drawing.Bitmap \$b.Width,\$b.Height; [System.Drawing.Graphics]::FromImage(\$i).CopyFromScreen(0,0,0,0,\$i.Size); \$i.Save('shots/app.png')"; }
     blocked() { powershell -Command "powercfg /requests" | tee requests.txt; grep -i nevernap requests.txt; }
     running() { tasklist | grep -i nevernap-desktop; }
@@ -56,8 +55,9 @@ grep -F "$version" version.txt
 "$cli" status
 blocked
 launch
-shot capture
+sleep 12
 running
+capture
 "$cli" run -- "$cli" version
 "$cli" stop --all
 sleep 3

@@ -6,6 +6,9 @@ on:
       version:
         description: Published version to install and run
         required: true
+      systems:
+        description: Machines to use
+        default: '["macos-latest", "macos-15-intel", "windows-latest", "windows-11-arm", "ubuntu-latest"]'
 
 permissions:
   contents: read
@@ -15,9 +18,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, macos-15-intel, windows-latest, windows-11-arm, ubuntu-latest]
+        os: ${{ fromJSON(inputs.systems) }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v7
       - run: scripts/check-release.sh "$VERSION"
