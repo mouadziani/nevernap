@@ -89,6 +89,11 @@ const place = computed(() => ({ macos: 'menu bar', windows: 'taskbar', linux: 't
       </div>
       <Downloads class="min-w-0" />
     </section>
+
+    <section id="releases" class="border-t border-border py-12 sm:py-18">
+      <h2 class="title">Releases</h2>
+      <Releases class="mt-8" />
+    </section>
   </div>
 </template>
 

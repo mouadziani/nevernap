@@ -101,6 +101,14 @@ test('the theme follows the system until it is changed', async ({ page }) => {
   expect(await background()).toBe('rgb(255, 255, 255)')
 })
 
+test('releases are listed with their versions', async ({ page }) => {
+  for (const path of ['/', '/changelog']) {
+    await page.goto(path)
+    await expect(page.getByRole('heading', { name: /^0\.1\.0/ })).toBeVisible()
+    await expect(page.locator('ol a[href*="/releases/download/v0.1.0/"]')).toHaveCount(10)
+  }
+})
+
 test('command examples switch', async ({ page }) => {
   await page.goto('/')
   await page.getByText('Follow a process', { exact: true }).click()
