@@ -1,23 +1,23 @@
-# NeverSnap
+# NeverNap
 
 > A desktop utility for macOS, Windows and Linux that keeps a computer awake while work is running and lets it sleep again afterwards. Local, no account, no telemetry.
 
-There is no public release yet. Closed-lid operation is implemented but not yet confirmed on hardware; `neversnap capabilities --json` reports what the current computer supports.
+There is no public release yet. Closed-lid operation is implemented but not yet confirmed on hardware; `nevernap capabilities --json` reports what the current computer supports.
 
 ## For agents
 
-- Keep awake while a command runs: `neversnap run -- <command>`. The exit code is that of the command.
-- Start a session: `neversnap start --duration 2h --agent <your-name> --json`
-- Stop it: `neversnap stop --id <id> --agent <your-name> --json`
-- Status: `neversnap status --json`
-- MCP server over stdio: `neversnap mcp`, with the tools start_session, stop_session, get_status, list_sessions, extend_session, get_battery, get_capabilities.
+- Keep awake while a command runs: `nevernap run -- <command>`. The exit code is that of the command.
+- Start a session: `nevernap start --duration 2h --agent <your-name> --json`
+- Stop it: `nevernap stop --id <id> --agent <your-name> --json`
+- Status: `nevernap status --json`
+- MCP server over stdio: `nevernap mcp`, with the tools start_session, stop_session, get_status, list_sessions, extend_session, get_battery, get_capabilities.
 - Agent sessions last 1 hour by default and 8 hours at most. The user can change both.
 - Exit codes: 0 success, 1 internal, 2 invalid arguments, 3 unsupported, 4 power, permission or limit, 5 missing or foreign session, 6 service unavailable, 7 recovery required.
 - If a request is refused because of battery, lid or time limits, tell the user. Do not use sudo or change power settings another way.
 
 ## Pages
 
-- [Documentation](https://neversnap.app/docs)
-- [Downloads](https://neversnap.app/downloads)
-- [Privacy](https://neversnap.app/privacy)
-- [Changelog](https://neversnap.app/changelog)
+- [Documentation](https://nevernap.app/docs)
+- [Downloads](https://nevernap.app/downloads)
+- [Privacy](https://nevernap.app/privacy)
+- [Changelog](https://nevernap.app/changelog)

@@ -1,5 +1,5 @@
 [package]
-name = "neversnap-platform"
+name = "nevernap-platform"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -9,7 +9,7 @@ publish.workspace = true
 sim = []
 
 [dependencies]
-neversnap-core.workspace = true
+nevernap-core.workspace = true
 serde_json.workspace = true
 
 [target.'cfg(unix)'.dependencies]

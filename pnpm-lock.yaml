@@ -203,7 +203,7 @@ importers:
 
   apps/desktop:
     dependencies:
-      '@neversnap/ui':
+      '@nevernap/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       '@tauri-apps/api':
@@ -252,7 +252,7 @@ importers:
       '@lucide/vue':
         specifier: ^1.96.0
         version: 1.96.0(vue@3.5.48(typescript@6.0.3))
-      '@neversnap/ui':
+      '@nevernap/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       nuxt:

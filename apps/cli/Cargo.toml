@@ -1,5 +1,5 @@
 [package]
-name = "neversnap-cli"
+name = "nevernap-cli"
 description = "Keep your computer awake while your work is running"
 version.workspace = true
 edition.workspace = true
@@ -7,11 +7,11 @@ license.workspace = true
 publish.workspace = true
 
 [features]
-sim = ["neversnap-platform/sim"]
+sim = ["nevernap-platform/sim"]
 
 [dependencies]
-neversnap-core.workspace = true
-neversnap-platform.workspace = true
+nevernap-core.workspace = true
+nevernap-platform.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 clap = { version = "4", features = ["derive", "env"] }
@@ -25,7 +25,7 @@ libc = "0.2"
 windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Authorization", "Win32_System_Threading"] }
 
 [[bin]]
-name = "neversnap"
+name = "nevernap"
 path = "src/main.rs"
 
 [[test]]

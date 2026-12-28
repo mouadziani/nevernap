@@ -1,5 +1,5 @@
-use neversnap_core::engine::{Clocks, Platform};
-use neversnap_core::*;
+use nevernap_core::engine::{Clocks, Platform};
+use nevernap_core::*;
 use serde::{Deserialize, Serialize};
 use std::ffi::c_void;
 use std::sync::atomic::{AtomicU8, Ordering};
@@ -92,10 +92,10 @@ fn set_lid_action(scheme: u128, ac: Option<u32>, dc: Option<u32>) -> Result<(), 
 }
 
 fn set_recovery_at_login(on: bool) -> Result<(), Error> {
-    let (key, name) = (wide(RUN_ONCE), wide("NeverSnapRecover"));
+    let (key, name) = (wide(RUN_ONCE), wide("NeverNapRecover"));
     unsafe {
         if on {
-            let exe = neversnap_core::client::executable().map_err(Error::internal)?;
+            let exe = nevernap_core::client::executable().map_err(Error::internal)?;
             let command = wide(&format!("\"{}\" recover", exe.display()));
             let size = (command.len() * 2) as u32;
             check(RegSetKeyValueW(HKEY_CURRENT_USER, key.as_ptr(), name.as_ptr(), REG_SZ, command.as_ptr().cast(), size), "Registering recovery")
@@ -140,7 +140,7 @@ impl Native {
     fn hold(&mut self, kind: POWER_REQUEST_TYPE, on: bool) -> Result<(), Error> {
         unsafe {
             if self.request == INVALID_HANDLE_VALUE {
-                let mut reason = wide("A NeverSnap session is active");
+                let mut reason = wide("A NeverNap session is active");
                 let mut context: REASON_CONTEXT = std::mem::zeroed();
                 context.Flags = POWER_REQUEST_CONTEXT_SIMPLE_STRING;
                 context.Reason.SimpleReasonString = reason.as_mut_ptr();

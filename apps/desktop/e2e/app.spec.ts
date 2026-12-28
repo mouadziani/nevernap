@@ -92,7 +92,7 @@ test('the popup works with the keyboard alone', async ({ page, daemon }) => {
 test('onboarding appears once', async ({ page, daemon }) => {
   daemon.cli('config', 'set', 'onboarded', 'false')
   await page.goto('/')
-  await page.getByRole('switch', { name: 'Open NeverSnap when you sign in' }).uncheck()
+  await page.getByRole('switch', { name: 'Open NeverNap when you sign in' }).uncheck()
   await page.getByRole('button', { name: 'Get Started' }).click()
   await expect(page.getByRole('button', { name: 'Keep Awake' })).toBeVisible()
   expect(daemon.calls).toContainEqual(['set_open_at_login', { enabled: false }])

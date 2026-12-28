@@ -1,5 +1,5 @@
-use neversnap_core::client::Connection;
-use neversnap_core::*;
+use nevernap_core::client::Connection;
+use nevernap_core::*;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::io::{BufRead, Write};
@@ -61,7 +61,7 @@ impl Server<'_> {
     }
 
     fn dispatch(&mut self, method: &str, params: &Value) -> Result<Value, Fault> {
-        let info = json!({"name": "neversnap", "title": "NeverSnap", "version": VERSION});
+        let info = json!({"name": "nevernap", "title": "NeverNap", "version": VERSION});
         if method == "initialize" {
             self.initialized = true;
             let requested = params["protocolVersion"].as_str().unwrap_or_default();

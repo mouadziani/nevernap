@@ -1,6 +1,6 @@
 use crate::{App, tray};
-use neversnap_core::client::{Connection, executable};
-use neversnap_core::*;
+use nevernap_core::client::{Connection, executable};
+use nevernap_core::*;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::time::Duration;
@@ -23,11 +23,11 @@ pub fn program() -> Result<PathBuf, Error> {
 }
 
 fn keep_copy(bundled: &Path, dir: &Path) -> std::io::Result<PathBuf> {
-    let copy = dir.join("neversnap");
+    let copy = dir.join("nevernap");
     let current = std::fs::read(&copy).is_ok_and(|have| std::fs::read(bundled).is_ok_and(|want| have == want));
     if !current {
         paths::create_private_dir(dir)?;
-        let partial = dir.join("neversnap.new");
+        let partial = dir.join("nevernap.new");
         std::fs::copy(bundled, &partial)?;
         std::fs::rename(partial, &copy)?;
     }
@@ -152,7 +152,7 @@ mod tests {
 
     #[test]
     fn the_kept_copy_follows_the_bundled_program() {
-        let dir = std::env::temp_dir().join(format!("neversnap-copy-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("nevernap-copy-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let bundled = dir.join("bundled");
         for content in ["one", "one", "two"] {

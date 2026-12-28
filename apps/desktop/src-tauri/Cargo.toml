@@ -1,5 +1,5 @@
 [package]
-name = "neversnap-desktop"
+name = "nevernap-desktop"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -9,7 +9,7 @@ publish.workspace = true
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-neversnap-core.workspace = true
+nevernap-core.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 tauri = { version = "2", features = ["tray-icon", "image-png", "macos-private-api"] }

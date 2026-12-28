@@ -13,7 +13,7 @@ pub struct Connection {
 }
 
 fn unavailable(detail: impl std::fmt::Display) -> Error {
-    Error::new(ErrorCode::DaemonUnavailable, format!("The NeverSnap background service is not available: {detail}"))
+    Error::new(ErrorCode::DaemonUnavailable, format!("The NeverNap background service is not available: {detail}"))
 }
 
 fn open() -> std::io::Result<Stream> {
@@ -30,10 +30,10 @@ fn open() -> std::io::Result<Stream> {
 
 pub fn executable() -> std::io::Result<PathBuf> {
     let current = std::env::current_exe()?;
-    Ok(current.with_file_name(if cfg!(windows) { "neversnap.exe" } else { "neversnap" }))
+    Ok(current.with_file_name(if cfg!(windows) { "nevernap.exe" } else { "nevernap" }))
 }
 
-pub const RESTARTS: &str = "NEVERSNAP_RESTARTS";
+pub const RESTARTS: &str = "NEVERNAP_RESTARTS";
 
 pub fn spawn_daemon(executable: &Path, restarts: Option<u32>) -> std::io::Result<()> {
     use std::process::{Command, Stdio};

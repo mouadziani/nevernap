@@ -30,9 +30,9 @@ jobs:
       - run: mkdir -p apps/desktop/dist
         shell: bash
       - run: cargo fmt --check
-      - run: cargo clippy --locked --workspace --all-targets --features neversnap-cli/sim -- -D warnings
-      - run: cargo test --locked --workspace --features neversnap-cli/sim
-      - run: cargo test --locked -p neversnap-platform -- --ignored
+      - run: cargo clippy --locked --workspace --all-targets --features nevernap-cli/sim -- -D warnings
+      - run: cargo test --locked --workspace --features nevernap-cli/sim
+      - run: cargo test --locked -p nevernap-platform -- --ignored
 
   interface:
     runs-on: macos-latest
@@ -47,9 +47,9 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: node --test scripts/*.test.mjs
-      - run: pnpm --filter neversnap-desktop exec playwright install chromium webkit
-      - run: cargo build --locked -p neversnap-cli --features sim
-      - run: pnpm --filter neversnap-desktop e2e
+      - run: pnpm --filter nevernap-desktop exec playwright install chromium webkit
+      - run: cargo build --locked -p nevernap-cli --features sim
+      - run: pnpm --filter nevernap-desktop e2e
       - if: failure()
         uses: actions/upload-artifact@v7
         with: { name: interface-results, path: apps/desktop/test-results }

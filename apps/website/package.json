@@ -1,5 +1,5 @@
 {
-  "name": "neversnap-website",
+  "name": "nevernap-website",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@lucide/vue": "^1.96.0",
-    "@neversnap/ui": "workspace:*",
+    "@nevernap/ui": "workspace:*",
     "nuxt": "^4.7.1",
     "vue": "^3.5.48"
   },

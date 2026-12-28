@@ -1,10 +1,10 @@
-# NeverSnap
+# NeverNap
 
 Keep your computer awake while your work is running. A small menu bar app and command line tool for macOS, Windows and Linux, with an MCP server for AI agents.
 
 ```sh
-neversnap run -- npm run build
-neversnap start --duration 8h
+nevernap run -- npm run build
+nevernap start --duration 8h
 ```
 
 - Timed, unlimited and process sessions, as many at once as you like
@@ -23,18 +23,18 @@ You need Rust, Node.js 22 or later, pnpm and the [Tauri prerequisites](https://v
 | Install dependencies | `pnpm install` |
 | Run the desktop app | `pnpm dev` |
 | Run the website | `pnpm website` |
-| Run the service in the foreground | `cargo run -p neversnap-cli -- daemon` |
-| Run a command line command | `cargo run -p neversnap-cli -- status` |
-| Check formatting and code | `cargo fmt --check && cargo clippy --workspace --all-targets --features neversnap-cli/sim -- -D warnings` |
+| Run the service in the foreground | `cargo run -p nevernap-cli -- daemon` |
+| Run a command line command | `cargo run -p nevernap-cli -- status` |
+| Check formatting and code | `cargo fmt --check && cargo clippy --workspace --all-targets --features nevernap-cli/sim -- -D warnings` |
 | Check the front end | `pnpm lint && pnpm typecheck` |
-| Rust tests, including real processes | `cargo test --workspace --features neversnap-cli/sim` |
-| Tests that take a real sleep hold | `cargo test -p neversnap-platform -- --ignored` |
+| Rust tests, including real processes | `cargo test --workspace --features nevernap-cli/sim` |
+| Tests that take a real sleep hold | `cargo test -p nevernap-platform -- --ignored` |
 | Linux tests with systemd-logind (Docker) | `sh tests/integration/linux-logind.sh` |
 | Front-end unit tests | `pnpm test` |
-| Browser tests for app and website | `cargo build -p neversnap-cli --features sim && pnpm website:build && pnpm e2e` |
+| Browser tests for app and website | `cargo build -p nevernap-cli --features sim && pnpm website:build && pnpm e2e` |
 | Release script test | `node --test scripts/*.test.mjs` |
 
-Browser tests need `pnpm exec playwright install chromium webkit` once. `NEVERSNAP_HOME=/some/folder` keeps a development service apart from an installed one.
+Browser tests need `pnpm exec playwright install chromium webkit` once. `NEVERNAP_HOME=/some/folder` keeps a development service apart from an installed one.
 
 ## Building
 
@@ -52,20 +52,20 @@ Installers are placed in `target/release/bundle`, or in `target/<target>/release
 
 | Command | Purpose |
 |---|---|
-| `neversnap start --duration 8h` or `--unlimited` | Start a session |
-| `neversnap run -- <command>` | Keep awake while a command runs, and return its exit code |
-| `neversnap watch --pid <pid>` | Keep awake until a process exits |
-| `neversnap status`, `list`, `extend --by 2h`, `stop` | Manage sessions |
-| `neversnap doctor --restore` | Restore a power setting by hand |
-| `neversnap config` | Read or change settings |
+| `nevernap start --duration 8h` or `--unlimited` | Start a session |
+| `nevernap run -- <command>` | Keep awake while a command runs, and return its exit code |
+| `nevernap watch --pid <pid>` | Keep awake until a process exits |
+| `nevernap status`, `list`, `extend --by 2h`, `stop` | Manage sessions |
+| `nevernap doctor --restore` | Restore a power setting by hand |
+| `nevernap config` | Read or change settings |
 
 Every command explains itself with `--help`. Add `--json` for machine-readable output.
 
 ## AI agents
 
 ```sh
-claude mcp add neversnap -- neversnap mcp
-codex mcp add neversnap -- neversnap mcp
+claude mcp add nevernap -- nevernap mcp
+codex mcp add nevernap -- nevernap mcp
 ```
 
 An agent sees only its own sessions. They last one hour by default and eight hours at most, and end when the agent disconnects.
@@ -75,8 +75,8 @@ An agent sees only its own sessions. They last one hour by default and eight hou
 | System | Steps |
 |---|---|
 | macOS | Settings, Advanced, Uninstall, then move the app to the Trash |
-| Windows | Remove NeverSnap in Windows Settings |
-| Debian, Fedora | `sudo apt remove never-snap` or `sudo dnf remove never-snap` |
+| Windows | Remove NeverNap in Windows Settings |
+| Debian, Fedora | `sudo apt remove never-nap` or `sudo dnf remove never-nap` |
 | AppImage | Settings, Advanced, Uninstall, then delete the file |
 
 All of these end running sessions and restore the power settings first.

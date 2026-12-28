@@ -9,8 +9,8 @@ license = "UNLICENSED"
 publish = false
 
 [workspace.dependencies]
-neversnap-core = { path = "crates/core" }
-neversnap-platform = { path = "crates/platform" }
+nevernap-core = { path = "crates/core" }
+nevernap-platform = { path = "crates/platform" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 

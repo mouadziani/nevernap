@@ -5,7 +5,7 @@ mod daemon;
 mod popup;
 mod tray;
 
-use neversnap_core::{Command, Reply, State};
+use nevernap_core::{Command, Reply, State};
 use std::sync::Mutex;
 use tauri::{Manager, RunEvent, WindowEvent};
 
@@ -69,7 +69,7 @@ fn main() {
             Ok(())
         })
         .build(tauri::generate_context!())
-        .expect("NeverSnap could not start");
+        .expect("NeverNap could not start");
     app.run(|_app, event| match event {
         RunEvent::ExitRequested { api, code: None, .. } => api.prevent_exit(),
         #[cfg(target_os = "macos")]

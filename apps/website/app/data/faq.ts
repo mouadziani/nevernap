@@ -2,21 +2,21 @@ import { compatibility } from './compatibility'
 import { released } from './downloads'
 
 export const faq = [
-  ['What is NeverSnap?', 'NeverSnap is a lightweight desktop utility that keeps your computer awake while important tasks are running, and lets it sleep again when they are done.'],
-  ['How does NeverSnap work?', 'It asks your operating system, through its own power management interface, not to sleep. When your session ends, that request is withdrawn and normal sleep returns.'],
-  ['Can I close my laptop while NeverSnap is running?', 'It depends on your operating system, hardware and power setup. NeverSnap shows whether your computer offers it, and confirms it the first time you close the lid during a session. If your computer went to sleep anyway, it tells you. Never run a closed laptop in a bag.'],
-  ['Does NeverSnap work on battery?', 'Only if you allow it. By default, sessions end when the charger is disconnected. If you turn on battery operation, protection ends at a level you choose, 20% by default.'],
+  ['What is NeverNap?', 'NeverNap is a lightweight desktop utility that keeps your computer awake while important tasks are running, and lets it sleep again when they are done.'],
+  ['How does NeverNap work?', 'It asks your operating system, through its own power management interface, not to sleep. When your session ends, that request is withdrawn and normal sleep returns.'],
+  ['Can I close my laptop while NeverNap is running?', 'It depends on your operating system, hardware and power setup. NeverNap shows whether your computer offers it, and confirms it the first time you close the lid during a session. If your computer went to sleep anyway, it tells you. Never run a closed laptop in a bag.'],
+  ['Does NeverNap work on battery?', 'Only if you allow it. By default, sessions end when the charger is disconnected. If you turn on battery operation, protection ends at a level you choose, 20% by default.'],
   ['Can I turn my screen off?', 'Yes. Keeping the computer awake and keeping the display on are separate. The screen turns off and locks as usual unless you choose otherwise.'],
-  ['Does NeverSnap work with Claude Code and Codex?', 'Yes. Agents can use the MCP server or the command line. Each agent only controls its own sessions, within limits you set.'],
-  ['Does NeverSnap require an internet connection?', 'No. Everything works offline. The only network request is the optional update check, which is off by default.'],
+  ['Does NeverNap work with Claude Code and Codex?', 'Yes. Agents can use the MCP server or the command line. Each agent only controls its own sessions, within limits you set.'],
+  ['Does NeverNap require an internet connection?', 'No. Everything works offline. The only network request is the optional update check, which is off by default.'],
   ['Do I need an account?', 'No.'],
   ['What happens when a task finishes?', 'A session that follows a process ends when that process exits. If no other session is active, your computer can sleep again.'],
-  ['What happens if NeverSnap crashes?', 'Your operating system withdraws the sleep request by itself. A separate watchdog process also restores any changed lid setting and continues your session.'],
-  ['Does NeverSnap collect personal information?', 'No. There is no telemetry, no account and no session history. Settings and active sessions are stored on your computer only.'],
-  ['How do I uninstall NeverSnap?', 'Open Settings, then Advanced, and choose Uninstall. Sessions end, power settings are restored and NeverSnap’s data is deleted. On macOS, then move the app to the Trash. On Linux, remove the package with your package manager.'],
+  ['What happens if NeverNap crashes?', 'Your operating system withdraws the sleep request by itself. A separate watchdog process also restores any changed lid setting and continues your session.'],
+  ['Does NeverNap collect personal information?', 'No. There is no telemetry, no account and no session history. Settings and active sessions are stored on your computer only.'],
+  ['How do I uninstall NeverNap?', 'Open Settings, then Advanced, and choose Uninstall. Sessions end, power settings are restored and NeverNap’s data is deleted. On macOS, then move the app to the Trash. On Linux, remove the package with your package manager.'],
   [
     'Which operating systems are supported?',
     `${compatibility.map((c) => `${c.system} ${c.versions}`).join('; ')}. ${released.length ? '' : 'There is no public release yet. '}The documentation lists what has been tested so far.`,
   ],
-  ['Is NeverSnap free?', 'Pricing has not been announced yet.'],
+  ['Is NeverNap free?', 'Pricing has not been announced yet.'],
 ] as const

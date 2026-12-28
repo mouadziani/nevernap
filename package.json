@@ -1,13 +1,13 @@
 {
-  "name": "neversnap-workspace",
+  "name": "nevernap-workspace",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.31.0",
   "scripts": {
-    "dev": "pnpm --filter neversnap-desktop tauri dev",
-    "build": "pnpm --filter neversnap-desktop bundle",
-    "website": "pnpm --filter neversnap-website dev",
-    "website:build": "pnpm --filter neversnap-website generate",
+    "dev": "pnpm --filter nevernap-desktop tauri dev",
+    "build": "pnpm --filter nevernap-desktop bundle",
+    "website": "pnpm --filter nevernap-website dev",
+    "website:build": "pnpm --filter nevernap-website generate",
     "lint": "eslint .",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",

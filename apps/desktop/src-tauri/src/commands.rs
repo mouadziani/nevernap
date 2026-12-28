@@ -1,5 +1,5 @@
 use crate::{App, daemon, popup};
-use neversnap_core::*;
+use nevernap_core::*;
 use serde::Serialize;
 use std::path::PathBuf;
 use std::time::Duration;
@@ -8,8 +8,8 @@ use tauri_plugin_autostart::ManagerExt;
 use tauri_plugin_opener::OpenerExt;
 use tauri_plugin_updater::{Update, UpdaterExt};
 
-const UPDATE_KEY: Option<&str> = option_env!("NEVERSNAP_UPDATE_PUBKEY");
-const UPDATE_URL: Option<&str> = option_env!("NEVERSNAP_UPDATE_URL");
+const UPDATE_KEY: Option<&str> = option_env!("NEVERNAP_UPDATE_PUBKEY");
+const UPDATE_URL: Option<&str> = option_env!("NEVERNAP_UPDATE_URL");
 
 #[tauri::command(async)]
 pub fn request(command: Command) -> Result<Reply, Error> {
@@ -34,7 +34,7 @@ fn cli_link() -> Option<PathBuf> {
     if cfg!(windows) || installed_by_package {
         return None;
     }
-    std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".local/bin/neversnap"))
+    std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".local/bin/nevernap"))
 }
 
 fn is_ours(link: &std::path::Path) -> bool {
@@ -65,9 +65,9 @@ pub fn install_cli() -> Result<(), Error> {
             std::fs::create_dir_all(dir).map_err(Error::internal)?;
         }
         if std::fs::symlink_metadata(&link).is_ok() {
-            let stale = std::fs::read_link(&link).is_ok_and(|t| t.file_name().is_some_and(|n| n == "neversnap"));
+            let stale = std::fs::read_link(&link).is_ok_and(|t| t.file_name().is_some_and(|n| n == "nevernap"));
             if !stale {
-                return Err(Error::invalid(format!("{} already exists and was not created by NeverSnap.", link.display())));
+                return Err(Error::invalid(format!("{} already exists and was not created by NeverNap.", link.display())));
             }
             std::fs::remove_file(&link).map_err(Error::internal)?;
         }
@@ -99,8 +99,8 @@ pub fn uninstall(app: AppHandle) -> Result<(), Error> {
 #[tauri::command]
 pub fn open_link(app: AppHandle, page: &str) -> Result<(), Error> {
     let url = match page {
-        "home" => "https://neversnap.app",
-        "docs" => "https://neversnap.app/docs",
+        "home" => "https://nevernap.app",
+        "docs" => "https://nevernap.app/docs",
         _ => return Err(Error::invalid("Unknown page.")),
     };
     app.opener().open_url(url, None::<&str>).map_err(Error::internal)
@@ -117,7 +117,7 @@ pub fn open_settings(app: AppHandle, section: String) {
     }
     let section: String = section.chars().filter(char::is_ascii_alphabetic).collect();
     let window = WebviewWindowBuilder::new(&app, "settings", WebviewUrl::App(format!("index.html?settings={section}").into()))
-        .title("NeverSnap Settings")
+        .title("NeverNap Settings")
         .inner_size(700.0, 540.0)
         .min_inner_size(560.0, 400.0)
         .center()
@@ -191,7 +191,7 @@ pub fn check_for_updates_regularly(app: AppHandle) {
             std::thread::sleep(Duration::from_secs(60));
             let wanted = app.state::<App>().state.lock().unwrap().as_ref().is_some_and(|s| s.settings.check_updates);
             if wanted && let Ok(Some(update)) = tauri::async_runtime::block_on(find_update(&app)) {
-                daemon::announce(&app, "Update available", &format!("NeverSnap {} is ready to install in Settings.", update.version));
+                daemon::announce(&app, "Update available", &format!("NeverNap {} is ready to install in Settings.", update.version));
             }
             std::thread::sleep(Duration::from_secs(24 * 3600));
         }

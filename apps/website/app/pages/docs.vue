@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { compatibility } from '~/data/compatibility'
 
-const title = 'NeverSnap Documentation'
-const description = 'Install NeverSnap, use the command line, and connect Claude Code, Codex, Cursor and other agents.'
+const title = 'NeverNap Documentation'
+const description = 'Install NeverNap, use the command line, and connect Claude Code, Codex, Cursor and other agents.'
 useSeoMeta({ title, description, ogTitle: title, ogDescription: description })
 
 const commands = [
@@ -44,11 +44,11 @@ const failure = `{"version":1,"success":false,"error":{"code":"AC_POWER_REQUIRED
  "message":"Connect your charger or enable battery operation.","retryable":true}}`
 const mcpJson = `{
   "mcpServers": {
-    "neversnap": { "type": "stdio", "command": "neversnap", "args": ["mcp"] }
+    "nevernap": { "type": "stdio", "command": "nevernap", "args": ["mcp"] }
   }
 }`
-const codexToml = `[mcp_servers.neversnap]
-command = "neversnap"
+const codexToml = `[mcp_servers.nevernap]
+command = "nevernap"
 args = ["mcp"]`
 const instructions = `Before work that takes more than a few minutes, call start_session with a
 duration that covers it. Call stop_session when the work is done. If a request
@@ -70,9 +70,9 @@ pnpm build`
       <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight">Documentation</h1>
 
       <h2 id="start">Getting started</h2>
-      <p>Open NeverSnap from your menu bar or system tray, choose how long to stay awake and press Keep Awake. Closing the window does not end the session.</p>
-      <p>To use the command line on macOS, open Settings, then Developer, and choose Install next to Command line tool. Linux packages install it for you. On Windows, <code>neversnap.exe</code> is in the installation folder shown in the same place.</p>
-      <pre tabindex="0"><code>neversnap run -- npm run build</code></pre>
+      <p>Open NeverNap from your menu bar or system tray, choose how long to stay awake and press Keep Awake. Closing the window does not end the session.</p>
+      <p>To use the command line on macOS, open Settings, then Developer, and choose Install next to Command line tool. Linux packages install it for you. On Windows, <code>nevernap.exe</code> is in the installation folder shown in the same place.</p>
+      <pre tabindex="0"><code>nevernap run -- npm run build</code></pre>
 
       <h2 id="commands">Commands</h2>
       <div class="table-scroll" tabindex="0"><table>
@@ -86,7 +86,7 @@ pnpm build`
       </table></div>
       <p>Without these options, your settings apply. Sessions need a charger unless you allow battery operation.</p>
       <h3>How run behaves</h3>
-      <p>Protection starts before the command does. If your computer cannot be kept awake, the command is not started. Input, output and signals pass through, and the exit code is that of your command. NeverSnap’s own messages go to standard error.</p>
+      <p>Protection starts before the command does. If your computer cannot be kept awake, the command is not started. Input, output and signals pass through, and the exit code is that of your command. NeverNap’s own messages go to standard error.</p>
 
       <h2 id="json">JSON</h2>
       <p>Add <code>--json</code> to any control command to get one object on standard output.</p>
@@ -100,22 +100,22 @@ pnpm build`
       </table></div>
 
       <h2 id="agents">AI agents</h2>
-      <p>The simplest way needs no setup: <code>neversnap run -- claude</code> keeps your computer awake for as long as the agent runs. To let an agent decide by itself, connect it to the MCP server.</p>
+      <p>The simplest way needs no setup: <code>nevernap run -- claude</code> keeps your computer awake for as long as the agent runs. To let an agent decide by itself, connect it to the MCP server.</p>
       <h3>Claude Code</h3>
-      <pre tabindex="0"><code>claude mcp add neversnap -- neversnap mcp</code></pre>
+      <pre tabindex="0"><code>claude mcp add nevernap -- nevernap mcp</code></pre>
       <h3>Codex</h3>
-      <pre tabindex="0"><code>codex mcp add neversnap -- neversnap mcp</code></pre>
+      <pre tabindex="0"><code>codex mcp add nevernap -- nevernap mcp</code></pre>
       <p>Or in <code>~/.codex/config.toml</code>:</p>
       <pre tabindex="0"><code>{{ codexToml }}</code></pre>
       <h3>Gemini CLI</h3>
-      <pre tabindex="0"><code>gemini mcp add neversnap neversnap mcp</code></pre>
+      <pre tabindex="0"><code>gemini mcp add nevernap nevernap mcp</code></pre>
       <h3>OpenCode</h3>
-      <pre tabindex="0"><code>opencode mcp add neversnap -- neversnap mcp</code></pre>
+      <pre tabindex="0"><code>opencode mcp add nevernap -- nevernap mcp</code></pre>
       <h3>Cursor and other clients</h3>
       <p>Cursor reads <code>~/.cursor/mcp.json</code>. Most other clients accept the same format.</p>
       <pre tabindex="0"><code>{{ mcpJson }}</code></pre>
       <h3>Aider and other command line agents</h3>
-      <pre tabindex="0"><code>neversnap run -- aider</code></pre>
+      <pre tabindex="0"><code>nevernap run -- aider</code></pre>
       <h3>Tools</h3>
       <p><code>start_session</code>, <code>stop_session</code>, <code>get_status</code>, <code>list_sessions</code>, <code>extend_session</code>, <code>get_battery</code> and <code>get_capabilities</code>.</p>
       <h3>Limits</h3>
@@ -125,20 +125,20 @@ pnpm build`
         <li>An agent cannot change settings, run commands, or use battery and lid operation unless you turned them on.</li>
         <li>Its sessions end when the agent disconnects.</li>
       </ul>
-      <p>Agents that use the command line get the same limits with <code>--agent &lt;name&gt;</code> or the <code>NEVERSNAP_AGENT</code> variable. These limits guard against mistakes. They are not a security boundary against programs that already run as you.</p>
+      <p>Agents that use the command line get the same limits with <code>--agent &lt;name&gt;</code> or the <code>NEVERNAP_AGENT</code> variable. These limits guard against mistakes. They are not a security boundary against programs that already run as you.</p>
       <h3>Instructions for your agent</h3>
       <p>Add this to <code>CLAUDE.md</code>, <code>AGENTS.md</code> or similar:</p>
       <pre tabindex="0"><code>{{ instructions }}</code></pre>
 
       <h2 id="lid">Closed lid</h2>
-      <p>Closing the lid is a separate instruction to sleep, and some computers follow it no matter what. When you use lid operation for the first time, close the lid for a minute. NeverSnap measures whether your computer slept and tells you the result.</p>
+      <p>Closing the lid is a separate instruction to sleep, and some computers follow it no matter what. When you use lid operation for the first time, close the lid for a minute. NeverNap measures whether your computer slept and tells you the result.</p>
       <p>Keep a closed laptop on a hard surface with free air around it. Never run it in a bag. Sessions end when the operating system reports serious heat, on systems that report it.</p>
 
       <h2 id="recovery">Recovery</h2>
-      <p>Sleep prevention belongs to a running process, so your operating system withdraws it if NeverSnap stops for any reason. The lid setting on macOS and Windows can outlast the app. NeverSnap writes down the original value first, and a separate watchdog restores it within 35 seconds if the background service crashes or freezes. If you changed the setting yourself in the meantime, your choice stays.</p>
+      <p>Sleep prevention belongs to a running process, so your operating system withdraws it if NeverNap stops for any reason. The lid setting on macOS and Windows can outlast the app. NeverNap writes down the original value first, and a separate watchdog restores it within 35 seconds if the background service crashes or freezes. If you changed the setting yourself in the meantime, your choice stays.</p>
       <p>To check or repair by hand:</p>
-      <pre tabindex="0"><code>neversnap doctor
-neversnap doctor --restore</code></pre>
+      <pre tabindex="0"><code>nevernap doctor
+nevernap doctor --restore</code></pre>
 
       <h2 id="compatibility">Compatibility</h2>
       <div class="table-scroll" tabindex="0"><table>

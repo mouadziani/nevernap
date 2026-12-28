@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://neversnap.app/sitemap.xml
+Sitemap: https://nevernap.app/sitemap.xml

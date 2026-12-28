@@ -1,12 +1,12 @@
-use neversnap_core::engine::{Clocks, Platform};
-use neversnap_core::*;
+use nevernap_core::engine::{Clocks, Platform};
+use nevernap_core::*;
 use std::fs;
 use std::path::{Path, PathBuf};
 use zbus::blocking::Connection;
 use zbus::zvariant::OwnedFd;
 
-const APP: &str = "NeverSnap";
-const WHY: &str = "A NeverSnap session is active";
+const APP: &str = "NeverNap";
+const WHY: &str = "A NeverNap session is active";
 const GNOME_SUSPEND: u32 = 4;
 const GNOME_IDLE: u32 = 8;
 
@@ -223,10 +223,10 @@ impl Platform for Native {
 
     fn capabilities(&self) -> Capabilities {
         let logind = Path::new("/run/systemd/seats").exists();
-        let idle = if logind { Capability::supported("") } else { Capability::unsupported("NeverSnap needs systemd-logind.") };
+        let idle = if logind { Capability::supported("") } else { Capability::unsupported("NeverNap needs systemd-logind.") };
         let lid = match (lid_state(), logind) {
             (Some(_), true) => Capability::supported(super::LID_UNVERIFIED),
-            (Some(_), false) => Capability::unsupported("NeverSnap needs systemd-logind."),
+            (Some(_), false) => Capability::unsupported("NeverNap needs systemd-logind."),
             (None, _) => Capability::unsupported("This computer has no lid."),
         };
         let power = self.power();

@@ -81,10 +81,10 @@ const extensions = [
 </script>
 
 <template>
-  <section class="relative bg-bg font-sans text-[13px] leading-5 text-text" aria-label="NeverSnap">
+  <section class="relative bg-bg font-sans text-[13px] leading-5 text-text" aria-label="NeverNap">
     <header class="flex items-center gap-2 px-4 pt-3">
       <Logo class="size-5" />
-      <p class="font-semibold">NeverSnap</p>
+      <p class="font-semibold">NeverNap</p>
       <p role="status" class="ml-1 flex items-center gap-1.5 text-xs" :class="main ? 'text-accent-text' : 'text-muted'">
         <span class="size-1.5 rounded-full" :class="main ? 'bg-accent' : 'bg-control'"></span>{{ main ? 'Active' : 'Off' }}
       </p>

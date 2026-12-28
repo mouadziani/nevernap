@@ -1,36 +1,36 @@
 use std::path::PathBuf;
 
 pub fn data_dir() -> PathBuf {
-    if let Some(dir) = std::env::var_os("NEVERSNAP_HOME") {
+    if let Some(dir) = std::env::var_os("NEVERNAP_HOME") {
         return dir.into();
     }
     let home = PathBuf::from(std::env::var_os("HOME").unwrap_or_default());
     if cfg!(target_os = "macos") {
-        home.join("Library/Application Support/NeverSnap")
+        home.join("Library/Application Support/NeverNap")
     } else if cfg!(windows) {
-        PathBuf::from(std::env::var_os("LOCALAPPDATA").unwrap_or_default()).join("NeverSnap")
+        PathBuf::from(std::env::var_os("LOCALAPPDATA").unwrap_or_default()).join("NeverNap")
     } else {
-        std::env::var_os("XDG_DATA_HOME").map_or_else(|| home.join(".local/share"), PathBuf::from).join("neversnap")
+        std::env::var_os("XDG_DATA_HOME").map_or_else(|| home.join(".local/share"), PathBuf::from).join("nevernap")
     }
 }
 
 pub fn database() -> PathBuf {
-    data_dir().join("neversnap.db")
+    data_dir().join("nevernap.db")
 }
 
 pub fn endpoint() -> PathBuf {
     #[cfg(windows)]
     {
         let hash = data_dir().to_string_lossy().bytes().fold(0xcbf2_9ce4_8422_2325_u64, |h, b| (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3));
-        PathBuf::from(format!(r"\\.\pipe\neversnap-{hash:016x}"))
+        PathBuf::from(format!(r"\\.\pipe\nevernap-{hash:016x}"))
     }
     #[cfg(unix)]
     {
         if cfg!(target_os = "linux")
-            && std::env::var_os("NEVERSNAP_HOME").is_none()
+            && std::env::var_os("NEVERNAP_HOME").is_none()
             && let Some(dir) = std::env::var_os("XDG_RUNTIME_DIR")
         {
-            return PathBuf::from(dir).join("neversnap/daemon.sock");
+            return PathBuf::from(dir).join("nevernap/daemon.sock");
         }
         data_dir().join("daemon.sock")
     }

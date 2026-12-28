@@ -5,14 +5,14 @@ import { createConnection, type Socket } from 'node:net'
 import { join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 
-const exe = resolve(import.meta.dirname, '../../../target/debug/neversnap')
+const exe = resolve(import.meta.dirname, '../../../target/debug/nevernap')
 
 export class Daemon {
   home = mkdtempSync('/tmp/ns-ui-')
   calls: [string, unknown][] = []
 
   cli(...args: string[]) {
-    return JSON.parse(execFileSync(exe, [...args, '--json'], { env: { ...process.env, NEVERSNAP_HOME: this.home, NEVERSNAP_SIM_POWER: join(this.home, 'power.json') }, encoding: 'utf8' }))
+    return JSON.parse(execFileSync(exe, [...args, '--json'], { env: { ...process.env, NEVERNAP_HOME: this.home, NEVERNAP_SIM_POWER: join(this.home, 'power.json') }, encoding: 'utf8' }))
   }
 
   power(source: 'ac' | 'battery', percentage: number | null, thermal = 'normal') {
@@ -47,7 +47,7 @@ export class Daemon {
   }
 
   stop() {
-    execFileSync(exe, ['recover', '--shutdown'], { env: { ...process.env, NEVERSNAP_HOME: this.home } })
+    execFileSync(exe, ['recover', '--shutdown'], { env: { ...process.env, NEVERNAP_HOME: this.home } })
     rmSync(this.home, { recursive: true })
   }
 }
@@ -61,7 +61,7 @@ export const test = base.extend<{ daemon: Daemon }>({
       if (command === 'request') return daemon.request(args.command!)
       daemon.calls.push([command, args])
       if (command === 'opens_at_login') return false
-      if (command === 'system_info') return { cli_path: '/Applications/NeverSnap.app/Contents/MacOS/neversnap', cli_link: '/Users/me/.local/bin/neversnap', cli_linked: false, updates_available_in_build: false }
+      if (command === 'system_info') return { cli_path: '/Applications/NeverNap.app/Contents/MacOS/nevernap', cli_link: '/Users/me/.local/bin/nevernap', cli_linked: false, updates_available_in_build: false }
       return null
     })
     await page.addInitScript(() => {

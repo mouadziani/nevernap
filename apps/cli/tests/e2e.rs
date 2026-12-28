@@ -8,7 +8,7 @@ use std::path::PathBuf;
 use std::process::{Child, Command, Output, Stdio};
 use std::time::{Duration, Instant};
 
-const EXE: &str = env!("CARGO_BIN_EXE_neversnap");
+const EXE: &str = env!("CARGO_BIN_EXE_nevernap");
 
 struct Home(PathBuf);
 
@@ -27,7 +27,7 @@ impl Home {
     }
     fn command(&self, args: &[&str]) -> Command {
         let mut command = Command::new(EXE);
-        command.args(args).env("NEVERSNAP_HOME", &self.0).env("NEVERSNAP_SIM_POWER", self.0.join("power.json")).env_remove("NEVERSNAP_AGENT");
+        command.args(args).env("NEVERNAP_HOME", &self.0).env("NEVERNAP_SIM_POWER", self.0.join("power.json")).env_remove("NEVERNAP_AGENT");
         command
     }
     fn output(&self, args: &[&str]) -> Output {

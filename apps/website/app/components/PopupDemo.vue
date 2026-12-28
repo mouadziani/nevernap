@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Popup, type AppState, type Session, type StartOptions } from '@neversnap/ui'
+import { Popup, type AppState, type Session, type StartOptions } from '@nevernap/ui'
 
 const yes = { supported: true, verified: false }
 const plugged = ref(true)

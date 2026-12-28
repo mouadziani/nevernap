@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Logo, Popup, Switch, type MenuAction } from '@neversnap/ui'
+import { Logo, Popup, Switch, type MenuAction } from '@nevernap/ui'
 import { invoke } from '@tauri-apps/api/core'
 import { onMounted, onUnmounted, ref } from 'vue'
 import { message, useApp } from './store'
@@ -45,8 +45,8 @@ async function finishOnboarding() {
       <Logo class="size-9" />
       <h1 class="mt-3 text-xl leading-7 font-semibold tracking-tight">Your computer sleeps when the work is done</h1>
       <p class="mt-2 text-muted">Start a session and your computer stays awake for as long as you choose. The screen can still turn off and lock.</p>
-      <p class="mt-2 text-muted">NeverSnap lives in your {{ app.state.capabilities.platform === 'macos' ? 'menu bar' : 'system tray' }}. Sessions keep running when you close this window.</p>
-      <div class="mt-4 border-t border-border pt-2"><Switch v-model="openAtLogin" label="Open NeverSnap when you sign in" /></div>
+      <p class="mt-2 text-muted">NeverNap lives in your {{ app.state.capabilities.platform === 'macos' ? 'menu bar' : 'system tray' }}. Sessions keep running when you close this window.</p>
+      <div class="mt-4 border-t border-border pt-2"><Switch v-model="openAtLogin" label="Open NeverNap when you sign in" /></div>
       <p v-if="app.error" role="alert" class="mt-2 text-danger">{{ app.error }}</p>
       <button type="button" class="ns-button ns-button-primary mt-3 h-9 w-full" :disabled="app.busy" @click="finishOnboarding">Get Started</button>
     </section>

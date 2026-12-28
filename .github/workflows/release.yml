@@ -19,7 +19,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
-      - run: cargo test --locked -p neversnap-core -p neversnap-platform -p neversnap-cli --features neversnap-cli/sim
+      - run: cargo test --locked -p nevernap-core -p nevernap-platform -p nevernap-cli --features nevernap-cli/sim
 
   build:
     needs: test
@@ -53,20 +53,20 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-          NEVERSNAP_UPDATE_PUBKEY: ${{ vars.NEVERSNAP_UPDATE_PUBKEY }}
+          NEVERNAP_UPDATE_PUBKEY: ${{ vars.NEVERNAP_UPDATE_PUBKEY }}
         run: |
           config='{}'
-          if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ] && [ -n "$NEVERSNAP_UPDATE_PUBKEY" ]; then
+          if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ] && [ -n "$NEVERNAP_UPDATE_PUBKEY" ]; then
             config='{"bundle":{"createUpdaterArtifacts":true}}'
-            echo "NEVERSNAP_UPDATE_URL=https://github.com/$GITHUB_REPOSITORY/releases/latest/download/latest.json" >> "$GITHUB_ENV"
+            echo "NEVERNAP_UPDATE_URL=https://github.com/$GITHUB_REPOSITORY/releases/latest/download/latest.json" >> "$GITHUB_ENV"
           else
-            unset TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD NEVERSNAP_UPDATE_PUBKEY
+            unset TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD NEVERNAP_UPDATE_PUBKEY
           fi
           echo "$config" > apps/desktop/src-tauri/tauri.release.conf.json
-          for name in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD NEVERSNAP_UPDATE_PUBKEY; do
+          for name in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD NEVERNAP_UPDATE_PUBKEY; do
             if [ -n "${!name:-}" ]; then { echo "$name<<END_OF_VALUE"; echo "${!name}"; echo END_OF_VALUE; } >> "$GITHUB_ENV"; fi
           done
-      - run: pnpm --filter neversnap-desktop bundle --config src-tauri/tauri.release.conf.json --target ${{ matrix.target }}
+      - run: pnpm --filter nevernap-desktop bundle --config src-tauri/tauri.release.conf.json --target ${{ matrix.target }}
       - name: Collect
         shell: bash
         run: |
@@ -98,4 +98,4 @@ jobs:
       - if: inputs.draft_release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "v$version" release/* --draft --title "NeverSnap $version" --generate-notes
+        run: gh release create "v$version" release/* --draft --title "NeverNap $version" --generate-notes

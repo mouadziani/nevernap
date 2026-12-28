@@ -1,9 +1,9 @@
 use crate::watchdog::Guard;
-use neversnap_core::client::RESTARTS;
-use neversnap_core::engine::Engine;
-use neversnap_core::store::Store;
-use neversnap_core::*;
-use neversnap_platform::Native;
+use nevernap_core::client::RESTARTS;
+use nevernap_core::engine::Engine;
+use nevernap_core::store::Store;
+use nevernap_core::*;
+use nevernap_platform::Native;
 use std::fs::File;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -121,7 +121,7 @@ fn lock(path: &std::path::Path) -> Result<Option<File>, Error> {
             return Ok(None);
         }
         if start.elapsed() > Duration::from_secs(3) {
-            return Err(Error::new(ErrorCode::SessionConflict, "Another NeverSnap background service does not respond."));
+            return Err(Error::new(ErrorCode::SessionConflict, "Another NeverNap background service does not respond."));
         }
         std::thread::sleep(Duration::from_millis(20));
     }

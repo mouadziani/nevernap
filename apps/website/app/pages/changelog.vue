@@ -1,6 +1,6 @@
 <script setup lang="ts">
-const title = 'NeverSnap Changelog'
-const description = 'What is new in NeverSnap.'
+const title = 'NeverNap Changelog'
+const description = 'What is new in NeverNap.'
 useSeoMeta({ title, description, ogTitle: title, ogDescription: description })
 </script>
 

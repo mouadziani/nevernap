@@ -1,4 +1,4 @@
-import type { AppState, Settings, StartOptions } from '@neversnap/ui'
+import type { AppState, Settings, StartOptions } from '@nevernap/ui'
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 import { defineStore } from 'pinia'

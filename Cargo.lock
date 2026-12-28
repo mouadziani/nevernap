@@ -2298,13 +2298,13 @@ dependencies = [
 ]
 
 [[package]]
-name = "neversnap-cli"
+name = "nevernap-cli"
 version = "0.1.0"
 dependencies = [
  "clap",
  "libc",
- "neversnap-core",
- "neversnap-platform",
+ "nevernap-core",
+ "nevernap-platform",
  "serde",
  "serde_json",
  "tokio",
@@ -2313,7 +2313,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "neversnap-core"
+name = "nevernap-core"
 version = "0.1.0"
 dependencies = [
  "chrono",
@@ -2324,10 +2324,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "neversnap-desktop"
+name = "nevernap-desktop"
 version = "0.1.0"
 dependencies = [
- "neversnap-core",
+ "nevernap-core",
  "serde",
  "serde_json",
  "tauri",
@@ -2340,12 +2340,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "neversnap-platform"
+name = "nevernap-platform"
 version = "0.1.0"
 dependencies = [
  "core-foundation",
  "libc",
- "neversnap-core",
+ "nevernap-core",
  "objc2-foundation",
  "serde",
  "serde_json",

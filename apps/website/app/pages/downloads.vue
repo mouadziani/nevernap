@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { checksumsUrl, detect, megabytes, notesUrl, platforms, version, type Platform } from '~/data/downloads'
 
-const title = 'Download NeverSnap'
-const description = 'NeverSnap for macOS, Windows and Linux.'
+const title = 'Download NeverNap'
+const description = 'NeverNap for macOS, Windows and Linux.'
 useSeoMeta({ title, description, ogTitle: title, ogDescription: description })
 
 const selected = ref<Platform>('macos')
@@ -18,12 +18,12 @@ onMounted(() => {
 
 <template>
   <div class="mx-auto max-w-[720px] px-5 py-16 sm:py-20">
-    <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight">Download NeverSnap</h1>
+    <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight">Download NeverNap</h1>
     <p class="mt-3 leading-7 text-muted">
       <template v-if="version">Version {{ version }}. <a v-if="notesUrl" :href="notesUrl" class="ns-link">Release notes</a></template>
       <template v-else>There is no public release yet. Until then you can <NuxtLink to="/docs#build" class="ns-link">build it from source</NuxtLink>.</template>
     </p>
-    <p v-if="mobile" class="mt-3 rounded-lg bg-subtle px-4 py-3 text-[15px]">NeverSnap is a desktop app. Open this page on your computer to install it.</p>
+    <p v-if="mobile" class="mt-3 rounded-lg bg-subtle px-4 py-3 text-[15px]">NeverNap is a desktop app. Open this page on your computer to install it.</p>
 
     <fieldset class="mt-10">
       <legend class="sr-only">Operating system</legend>

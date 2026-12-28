@@ -3,14 +3,14 @@ import { BatteryMedium, Bot, Clock, Laptop, ListChecks, ShieldCheck } from '@luc
 import { faq } from '~/data/faq'
 import { platforms, released } from '~/data/downloads'
 
-const title = 'NeverSnap: Keep Your Computer Awake'
+const title = 'NeverNap: Keep Your Computer Awake'
 const description = 'Keep your Mac, Windows or Linux computer awake while AI agents, builds, downloads and background tasks are running.'
 useSeoMeta({ title, description, ogTitle: title, ogDescription: description })
 useHead({
   script: [
     {
       type: 'application/ld+json',
-      innerHTML: JSON.stringify({ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'NeverSnap', url: 'https://neversnap.app', description, applicationCategory: 'UtilitiesApplication', operatingSystem: 'macOS, Windows, Linux' }),
+      innerHTML: JSON.stringify({ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'NeverNap', url: 'https://nevernap.app', description, applicationCategory: 'UtilitiesApplication', operatingSystem: 'macOS, Windows, Linux' }),
     },
   ],
 })
@@ -18,13 +18,13 @@ useHead({
 const availability = released.length ? `Available for ${released.map((p) => platforms[p].name).join(', ')}.` : 'In development for macOS, Windows and Linux. No public release yet.'
 const features = [
   [Clock, 'Stay awake when it matters', 'Keep your computer running for minutes, hours or until you’re done. The screen can still turn off and lock.'],
-  [Laptop, 'Close the lid', 'Keep going with your laptop closed on compatible hardware. NeverSnap checks whether it really works on yours.'],
+  [Laptop, 'Close the lid', 'Keep going with your laptop closed on compatible hardware. NeverNap checks whether it really works on yours.'],
   [ListChecks, 'Finish the job', 'Follow a command or a running process. Normal sleep returns when it completes.'],
   [Bot, 'Built for AI agents', 'Agents start their own sessions through MCP or the command line, within limits you set.'],
   [BatteryMedium, 'Protect your battery', 'Sessions end when the charger is disconnected, or at the battery level you choose.'],
   [ShieldCheck, 'Local and private', 'No account, no telemetry. Everything works offline.'],
 ] as const
-const commands = ['neversnap start --duration 8h', 'neversnap run -- claude', 'neversnap status --json']
+const commands = ['nevernap start --duration 8h', 'nevernap run -- claude', 'nevernap status --json']
 </script>
 
 <template>
@@ -62,8 +62,8 @@ const commands = ['neversnap start --duration 8h', 'neversnap run -- claude', 'n
           <div class="mt-6 grid gap-2"><CopyCode v-for="command in commands" :key="command" :code="command" /></div>
           <p class="mt-5 text-[15px]"><NuxtLink to="/docs#commands" class="ns-link">All commands</NuxtLink></p>
         </div>
-        <div class="min-w-0 rounded-xl bg-[#171717] p-5 font-mono text-[13px] leading-6 text-[#e5e5e5] dark:border dark:border-border" role="img" aria-label="Terminal: neversnap run starts sleep protection, runs npm run build, and releases protection when the build completes.">
-          <p><span class="text-[#a3a3a3]">$</span> neversnap run -- npm run build</p>
+        <div class="min-w-0 rounded-xl bg-[#171717] p-5 font-mono text-[13px] leading-6 text-[#e5e5e5] dark:border dark:border-border" role="img" aria-label="Terminal: nevernap run starts sleep protection, runs npm run build, and releases protection when the build completes.">
+          <p><span class="text-[#a3a3a3]">$</span> nevernap run -- npm run build</p>
           <p class="text-[#4ade80]">✓ Sleep protection active</p>
           <p class="mt-3">Building application…</p>
           <p>Build completed successfully.</p>

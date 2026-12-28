@@ -54,10 +54,10 @@ test('search engines get complete metadata', async ({ page, request }) => {
     await page.goto(path)
     titles.add(await page.title())
     await expect(page.locator('meta[name=description]')).toHaveAttribute('content', /.{20,}/)
-    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', `https://neversnap.app${path}`)
-    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://neversnap.app/og.png')
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', `https://nevernap.app${path}`)
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://nevernap.app/og.png')
     await expect(page.locator('h1')).toHaveCount(1)
-    expect(await (await request.get('/sitemap.xml')).text()).toContain(`<loc>https://neversnap.app${path}</loc>`)
+    expect(await (await request.get('/sitemap.xml')).text()).toContain(`<loc>https://nevernap.app${path}</loc>`)
   }
   expect(titles.size).toBe(pages.length)
   await page.goto('/')
@@ -98,9 +98,9 @@ test('commands can be copied', async ({ page, context, browserName }) => {
   test.skip(browserName !== 'chromium', 'Only Chromium lets tests read the clipboard')
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/')
-  await page.getByRole('button', { name: 'Copy neversnap run -- claude' }).click()
+  await page.getByRole('button', { name: 'Copy nevernap run -- claude' }).click()
   await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible()
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('neversnap run -- claude')
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('nevernap run -- claude')
 })
 
 const visitors = {
@@ -115,7 +115,7 @@ for (const [name, [userAgent, platform]] of Object.entries(visitors)) {
     test('downloads match the visitor and stay honest', async ({ page }) => {
       await page.goto('/downloads')
       await expect(page.getByRole('radio', { name: platform })).toBeChecked()
-      await expect(page.getByText('NeverSnap is a desktop app.')).toHaveCount(name === 'phone' ? 1 : 0)
+      await expect(page.getByText('NeverNap is a desktop app.')).toHaveCount(name === 'phone' ? 1 : 0)
       await page.getByText('Linux', { exact: true }).click()
       await expect(page.getByText('AppImage, x64')).toBeVisible()
       await expect(page.getByText('Not available yet').first()).toBeVisible()

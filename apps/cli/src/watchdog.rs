@@ -1,9 +1,9 @@
 use crate::daemon::log;
-use neversnap_core::client::{executable, spawn_daemon};
-use neversnap_core::engine::{Platform, recover};
-use neversnap_core::store::Store;
-use neversnap_core::*;
-use neversnap_platform::Native;
+use nevernap_core::client::{executable, spawn_daemon};
+use nevernap_core::engine::{Platform, recover};
+use nevernap_core::store::Store;
+use nevernap_core::*;
+use nevernap_platform::Native;
 use std::io::{Read, Write};
 use std::process::{Child, Command, Stdio};
 use std::sync::mpsc::{RecvTimeoutError, channel};

@@ -1,11 +1,11 @@
 use crate::{App, commands, daemon, popup};
-use neversnap_core::{Command, StartOptions, State, format_duration};
+use nevernap_core::{Command, StartOptions, State, format_duration};
 use tauri::image::Image;
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Manager};
 
-const ID: &str = "neversnap";
+const ID: &str = "nevernap";
 const QUICK: [(&str, &str, Option<u64>); 5] = [
     ("start:1800", "30 Minutes", Some(1800)),
     ("start:3600", "1 Hour", Some(3600)),
@@ -17,7 +17,7 @@ const QUICK: [(&str, &str, Option<u64>); 5] = [
 pub fn create(app: &AppHandle) -> tauri::Result<()> {
     TrayIconBuilder::with_id(ID)
         .icon_templated(icon(false)?)
-        .tooltip("NeverSnap")
+        .tooltip("NeverNap")
         .menu(&menu(app, None)?)
         .show_menu_on_left_click(cfg!(target_os = "linux"))
         .on_tray_icon_event(|tray, event| {
@@ -47,7 +47,7 @@ fn summary(state: Option<&State>) -> String {
         None => "Off".into(),
         Some(None) => "Active".into(),
         Some(Some(end)) => {
-            let left = (end - neversnap_core::now()).num_seconds().max(0) as u64;
+            let left = (end - nevernap_core::now()).num_seconds().max(0) as u64;
             format!("Active, {} left", format_duration(if left > 60 { left / 60 * 60 } else { left }))
         }
     }
@@ -66,7 +66,7 @@ fn menu(app: &AppHandle, state: Option<&State>) -> tauri::Result<Menu<tauri::Wry
         &[
             &item("summary", &summary(state), false)?,
             &line()?,
-            &item("open", "Open NeverSnap", true)?,
+            &item("open", "Open NeverNap", true)?,
             &start,
             &item("stop", "Stop All Sessions", active)?,
             &line()?,
@@ -88,7 +88,7 @@ pub fn update(app: &AppHandle) {
         if let Ok(icon) = icon(active) {
             let _ = tray.set_icon_templated(Some(icon));
         }
-        let _ = tray.set_tooltip(Some(format!("NeverSnap: {}", summary(state.as_ref()))));
+        let _ = tray.set_tooltip(Some(format!("NeverNap: {}", summary(state.as_ref()))));
         if let Ok(menu) = menu(&handle, state.as_ref()) {
             let _ = tray.set_menu(Some(menu));
         }

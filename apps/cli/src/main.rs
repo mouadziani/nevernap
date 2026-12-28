@@ -4,14 +4,14 @@ mod run;
 mod watchdog;
 
 use clap::{Args, Parser, Subcommand};
-use neversnap_core::client::Connection;
-use neversnap_core::engine::{label, recover};
-use neversnap_core::store::Store;
-use neversnap_core::*;
+use nevernap_core::client::Connection;
+use nevernap_core::engine::{label, recover};
+use nevernap_core::store::Store;
+use nevernap_core::*;
 use std::process::ExitCode;
 
 #[derive(Parser)]
-#[command(about = "Keep your computer awake while your work is running.", name = "neversnap", version, disable_help_subcommand = false)]
+#[command(about = "Keep your computer awake while your work is running.", name = "nevernap", version, disable_help_subcommand = false)]
 struct Cli {
     #[arg(help = "Print one JSON object instead of text", long, global = true)]
     json: bool,
@@ -19,7 +19,7 @@ struct Cli {
         help = "Act as this agent: limited to its own sessions and to the user's agent limits",
         long,
         global = true,
-        env = "NEVERSNAP_AGENT",
+        env = "NEVERNAP_AGENT",
         value_name = "NAME"
     )]
     agent: Option<String>,
@@ -152,7 +152,7 @@ fn main() -> ExitCode {
             if json {
                 print_json(Err(error));
             } else {
-                eprintln!("neversnap: {error}");
+                eprintln!("nevernap: {error}");
             }
             ExitCode::from(code)
         }
@@ -182,7 +182,7 @@ fn execute(cli: Cli) -> Result<u8, Error> {
             if cli.json {
                 println!("{}", serde_json::json!({"version": PROTOCOL_VERSION, "success": true, "app_version": VERSION}));
             } else {
-                println!("neversnap {VERSION}");
+                println!("nevernap {VERSION}");
             }
             return Ok(0);
         }
@@ -233,7 +233,7 @@ fn recover_now(shutdown: bool) -> Result<(), Error> {
     if !paths::database().exists() {
         return Ok(());
     }
-    recover(&Store::open(&paths::database())?, &mut neversnap_platform::Native::new()).map(drop)
+    recover(&Store::open(&paths::database())?, &mut nevernap_platform::Native::new()).map(drop)
 }
 
 fn setting(key: &str, value: String) -> Result<serde_json::Value, Error> {

@@ -1,5 +1,5 @@
 {
-  "name": "neversnap-desktop",
+  "name": "nevernap-desktop",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -13,7 +13,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@neversnap/ui": "workspace:*",
+    "@nevernap/ui": "workspace:*",
     "@tauri-apps/api": "^2.13.0",
     "pinia": "^4.1.1",
     "vue": "^3.5.48"

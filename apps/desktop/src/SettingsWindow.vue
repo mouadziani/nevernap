@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Logo, Switch, short, type Settings } from '@neversnap/ui'
+import { Logo, Switch, short, type Settings } from '@nevernap/ui'
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 import { computed, onMounted, ref } from 'vue'
@@ -70,7 +70,7 @@ const capabilityNames = {
   thermal_monitoring: 'Thermal state',
 } as const
 
-const mcpConfig = computed(() => JSON.stringify({ mcpServers: { neversnap: { type: 'stdio', command: info.value?.cli_path, args: ['mcp'] } } }, null, 2))
+const mcpConfig = computed(() => JSON.stringify({ mcpServers: { nevernap: { type: 'stdio', command: info.value?.cli_path, args: ['mcp'] } } }, null, 2))
 
 async function copy(text: string) {
   await navigator.clipboard.writeText(text)
@@ -138,8 +138,8 @@ async function confirm() {
 
       <div v-if="section === 'general'" class="grid gap-1.5">
         <Switch :model-value="openAtLogin" label="Open at sign-in" @update:model-value="setOpenAtLogin" />
-        <Switch :model-value="settings.start_minimized" label="Start in the background" hint="Do not show the window when NeverSnap opens" @update:model-value="set({ start_minimized: $event })" />
-        <Switch :model-value="settings.show_tray_icon" :label="capabilities.platform === 'macos' ? 'Show in menu bar' : 'Show tray icon'" hint="When hidden, open NeverSnap again to see its window" @update:model-value="set({ show_tray_icon: $event })" />
+        <Switch :model-value="settings.start_minimized" label="Start in the background" hint="Do not show the window when NeverNap opens" @update:model-value="set({ start_minimized: $event })" />
+        <Switch :model-value="settings.show_tray_icon" :label="capabilities.platform === 'macos' ? 'Show in menu bar' : 'Show tray icon'" hint="When hidden, open NeverNap again to see its window" @update:model-value="set({ show_tray_icon: $event })" />
         <label class="row">Appearance
           <select class="ns-field" :value="settings.theme" @change="set({ theme: ($event.target as HTMLSelectElement).value as Settings['theme'] })">
             <option value="system">Match system</option><option value="light">Light</option><option value="dark">Dark</option>
@@ -174,7 +174,7 @@ async function confirm() {
           <span>Command line tool<span class="block text-xs text-muted">{{ info?.cli_linked ? `Installed at ${info.cli_link ?? info.cli_path}` : info?.cli_link ? 'Not installed' : `Located at ${info?.cli_path}` }}</span></span>
           <button v-if="info?.cli_link && !info.cli_linked" type="button" class="ns-button" @click="installCli">Install</button>
         </div>
-        <p v-if="info?.cli_linked && info.cli_link" class="text-xs text-muted">If your shell does not find <code>neversnap</code>, add <code>~/.local/bin</code> to your PATH.</p>
+        <p v-if="info?.cli_linked && info.cli_link" class="text-xs text-muted">If your shell does not find <code>nevernap</code>, add <code>~/.local/bin</code> to your PATH.</p>
         <h2 class="mt-3 font-medium">AI agents</h2>
         <Switch :model-value="settings.agents_enabled" label="Let agents start sessions" hint="Agents only control their own sessions" @update:model-value="set({ agents_enabled: $event })" />
         <label class="row">Default agent session
@@ -218,7 +218,7 @@ async function confirm() {
           <button type="button" class="ns-button text-danger" @click="confirming = 'uninstall'">Uninstall…</button>
         </div>
         <div v-else role="alertdialog" aria-labelledby="confirm" class="rounded-lg bg-subtle p-3">
-          <p id="confirm">{{ confirming === 'reset' ? 'All preferences return to their defaults. Sessions keep running.' : 'All sessions end, power settings are restored and NeverSnap’s data is deleted.' }}</p>
+          <p id="confirm">{{ confirming === 'reset' ? 'All preferences return to their defaults. Sessions keep running.' : 'All sessions end, power settings are restored and NeverNap’s data is deleted.' }}</p>
           <div class="mt-3 flex gap-2">
             <button type="button" class="ns-button ns-button-primary" @click="confirm">{{ confirming === 'reset' ? 'Reset' : 'Uninstall' }}</button>
             <button type="button" class="ns-button" @click="confirming = null">Cancel</button>
@@ -229,7 +229,7 @@ async function confirm() {
       <div v-else>
         <div class="flex items-center gap-3">
           <Logo class="size-10" />
-          <div><p class="font-semibold">NeverSnap</p><p class="selectable text-muted">Version {{ app.state.daemon_version }}</p></div>
+          <div><p class="font-semibold">NeverNap</p><p class="selectable text-muted">Version {{ app.state.daemon_version }}</p></div>
         </div>
         <p class="mt-3 text-muted">Close your laptop. Keep things running.</p>
         <div class="mt-4 flex gap-2">
@@ -238,7 +238,7 @@ async function confirm() {
         </div>
         <h2 class="mt-5 mb-1 font-medium">Updates</h2>
         <template v-if="info?.updates_available_in_build">
-          <Switch :model-value="settings.check_updates" label="Check automatically" hint="The only time NeverSnap uses the network" @update:model-value="set({ check_updates: $event })" />
+          <Switch :model-value="settings.check_updates" label="Check automatically" hint="The only time NeverNap uses the network" @update:model-value="set({ check_updates: $event })" />
           <button v-if="!update" type="button" class="ns-button mt-1" @click="checkForUpdate">Check Now</button>
           <button v-else type="button" class="ns-button ns-button-primary mt-1" :disabled="app.state.sessions.length > 0" @click="run('install_update')">
             {{ app.state.sessions.length ? `Version ${update.version} waits for your sessions` : `Install ${update.version} and Restart` }}
@@ -246,7 +246,7 @@ async function confirm() {
         </template>
         <p v-else class="text-muted">This build does not include updates.</p>
         <h2 class="mt-5 mb-1 font-medium">License</h2>
-        <p class="text-muted">© NeverSnap. Built with Tauri, Vue, SQLite and Lucide, each under its own license.</p>
+        <p class="text-muted">© NeverNap. Built with Tauri, Vue, SQLite and Lucide, each under its own license.</p>
       </div>
     </main>
   </div>

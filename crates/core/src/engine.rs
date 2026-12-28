@@ -229,7 +229,7 @@ impl<P: Platform> Engine<P> {
             Command::Shutdown => {
                 self.end_where(|_| Some(EndReason::DaemonStopped));
                 if self.recovery_required {
-                    return Err(Error::new(ErrorCode::RecoveryRequired, "Power settings could not be restored. Run `neversnap doctor`."));
+                    return Err(Error::new(ErrorCode::RecoveryRequired, "Power settings could not be restored. Run `nevernap doctor`."));
                 }
                 Ok(Reply::Done {})
             }
@@ -270,7 +270,7 @@ impl<P: Platform> Engine<P> {
         let agent = client.source == Source::Agent;
         let settings = &self.settings;
         if agent && !settings.agents_enabled {
-            return Err(Error::new(ErrorCode::AgentsDisabled, "Agent sessions are turned off in NeverSnap settings."));
+            return Err(Error::new(ErrorCode::AgentsDisabled, "Agent sessions are turned off in NeverNap settings."));
         }
         if options.unlimited && options.duration_seconds.is_some() {
             return Err(Error::invalid("Choose either a duration or unlimited, not both."));
@@ -298,7 +298,7 @@ impl<P: Platform> Engine<P> {
         let lid = &self.capabilities.capabilities.closed_lid;
         let require_closed_lid = options.require_closed_lid.unwrap_or(settings.closed_lid && lid.supported);
         if agent {
-            let denied = |what: &str| Err(Error::new(ErrorCode::PermissionDenied, format!("Ask the user to turn on {what} in NeverSnap settings first.")));
+            let denied = |what: &str| Err(Error::new(ErrorCode::PermissionDenied, format!("Ask the user to turn on {what} in NeverNap settings first.")));
             if allow_battery && !settings.allow_battery {
                 return denied("battery operation");
             }
@@ -593,7 +593,7 @@ impl<P: Platform> Engine<P> {
             self.release_lid();
         }
         if self.recovery_required {
-            Err(Error::new(ErrorCode::RecoveryRequired, "A power setting could not be restored. Run `neversnap doctor`."))
+            Err(Error::new(ErrorCode::RecoveryRequired, "A power setting could not be restored. Run `nevernap doctor`."))
         } else {
             Ok(())
         }
@@ -660,7 +660,7 @@ impl<P: Platform> Engine<P> {
         let detail = if pending <= expected {
             "Nothing to restore.".into()
         } else {
-            format!("{pending} power changes still need restoring. Run `neversnap doctor --restore`.")
+            format!("{pending} power changes still need restoring. Run `nevernap doctor --restore`.")
         };
         check("Recovery", pending <= expected && !self.recovery_required, detail);
         Ok(checks)

@@ -12,11 +12,11 @@ pub use macos::Native;
 #[cfg(windows)]
 pub use windows::Native;
 
-const LID_UNVERIFIED: &str = "Not yet observed on this computer. NeverSnap checks it the first time you close the lid during a session.";
+const LID_UNVERIFIED: &str = "Not yet observed on this computer. NeverNap checks it the first time you close the lid during a session.";
 
 #[cfg(feature = "sim")]
-fn simulated_power() -> Option<neversnap_core::Power> {
-    serde_json::from_slice(&std::fs::read(std::env::var_os("NEVERSNAP_SIM_POWER")?).ok()?).ok()
+fn simulated_power() -> Option<nevernap_core::Power> {
+    serde_json::from_slice(&std::fs::read(std::env::var_os("NEVERNAP_SIM_POWER")?).ok()?).ok()
 }
 
 #[cfg(unix)]
@@ -29,7 +29,7 @@ fn clock(id: libc::clockid_t) -> std::time::Duration {
 #[cfg(test)]
 mod tests {
     use super::Native;
-    use neversnap_core::engine::Platform;
+    use nevernap_core::engine::Platform;
 
     #[test]
     fn facts_about_this_computer_are_plausible() {

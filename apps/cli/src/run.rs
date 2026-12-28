@@ -1,5 +1,5 @@
-use neversnap_core::client::Connection;
-use neversnap_core::*;
+use nevernap_core::client::Connection;
+use nevernap_core::*;
 use std::path::Path;
 use std::process::ExitStatus;
 
@@ -23,7 +23,7 @@ pub fn run(client: &Client, executable: &Path, mut options: StartOptions, comman
             && let Err(e) = connection.request(client, Command::Attach { id: id.clone(), process_id: pid })
             && e.code != ErrorCode::ProcessNotFound
         {
-            eprintln!("neversnap: {e}");
+            eprintln!("nevernap: {e}");
         }
         drop(connection);
         loop {
@@ -42,10 +42,10 @@ pub fn run(client: &Client, executable: &Path, mut options: StartOptions, comman
         Connection::open().and_then(|mut c| c.request(client, Command::Finish { id: id.clone(), exit_code: status.is_ok().then_some(exit_code.into()) }));
     match finished {
         Ok(_) => eprintln!("✓ Sleep protection released"),
-        Err(_) => eprintln!("neversnap: sleep protection had already ended"),
+        Err(_) => eprintln!("nevernap: sleep protection had already ended"),
     }
     if let Err(e) = status {
-        eprintln!("neversnap: could not run {program}: {e}");
+        eprintln!("nevernap: could not run {program}: {e}");
     }
     Ok(exit_code)
 }

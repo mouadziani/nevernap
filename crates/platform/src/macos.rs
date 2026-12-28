@@ -4,8 +4,8 @@ use core_foundation::boolean::CFBoolean;
 use core_foundation::dictionary::{CFDictionary, CFDictionaryRef};
 use core_foundation::number::CFNumber;
 use core_foundation::string::{CFString, CFStringRef};
-use neversnap_core::engine::{Clocks, Platform};
-use neversnap_core::*;
+use nevernap_core::engine::{Clocks, Platform};
+use nevernap_core::*;
 use std::ffi::{CStr, c_char, c_void};
 
 type AssertionId = u32;
@@ -53,7 +53,7 @@ fn check(status: i32, what: &str) -> Result<(), Error> {
 fn set_assertion(slot: &mut Option<AssertionId>, on: bool, kind: &'static str) -> Result<(), Error> {
     match (on, *slot) {
         (true, None) => {
-            let (kind, name) = (CFString::from_static_string(kind), CFString::from_static_string("NeverSnap session"));
+            let (kind, name) = (CFString::from_static_string(kind), CFString::from_static_string("NeverNap session"));
             let mut id = 0;
             check(
                 unsafe { IOPMAssertionCreateWithName(kind.as_concrete_TypeRef(), ASSERTION_LEVEL_ON, name.as_concrete_TypeRef(), &mut id) },

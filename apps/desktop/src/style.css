@@ -1,5 +1,5 @@
 @import 'tailwindcss';
-@import '@neversnap/ui/style.css';
+@import '@nevernap/ui/style.css';
 @source '../../../packages/ui/src';
 
 html,
