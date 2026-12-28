@@ -63,6 +63,9 @@ impl Connection {
         if let Some(connection) = Self::open_current()? {
             return Ok(connection);
         }
+        if !executable.is_file() {
+            return Err(Error::new(ErrorCode::DaemonUnavailable, "A part of NeverNap is missing. Quit NeverNap and install it again."));
+        }
         let dir = crate::paths::data_dir();
         crate::paths::create_private_dir(&dir).map_err(unavailable)?;
         let only_one_starts = std::fs::File::create(dir.join("start.lock")).map_err(unavailable)?;
@@ -123,5 +126,17 @@ impl Connection {
         loop {
             handle(self.read()?);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_missing_service_is_explained() {
+        let error = Connection::open_or_start(Path::new("/nowhere/nevernap")).err().unwrap();
+        assert_eq!(error.code, ErrorCode::DaemonUnavailable);
+        assert!(error.message.contains("install it again"));
     }
 }
