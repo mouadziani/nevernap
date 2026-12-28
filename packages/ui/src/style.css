@@ -1,42 +1,63 @@
 :root {
   color-scheme: light;
   --ns-bg: #ffffff;
-  --ns-subtle: #f5f5f5;
-  --ns-text: #171717;
-  --ns-muted: #6b6b6b;
-  --ns-border: #e5e5e5;
-  --ns-control: #8a8a8a;
-  --ns-accent: #16a34a;
-  --ns-accent-text: #15803d;
-  --ns-danger: #b91c1c;
+  --ns-subtle: #f1f2f4;
+  --ns-text: #15171c;
+  --ns-muted: #5c616d;
+  --ns-border: #e1e3e8;
+  --ns-control: #858b97;
+  --ns-accent: #ffb224;
+  --ns-accent-text: #855300;
+  --ns-on-accent: #1a1407;
+  --ns-danger: #b42318;
+  --ns-panel: #eceef2;
+  --ns-tile: #ffffff;
+  --ns-glass: rgb(255 255 255 / 0.72);
+  --ns-glass-hover: #ffffff;
+  --ns-well: rgb(20 24 34 / 0.09);
+  --ns-rim: inset 0 0.5px 0 #fff, inset 0 0 0 0.5px rgb(255 255 255 / 0.7), 0 0 0 0.5px rgb(20 24 34 / 0.14), 0 1px 3px rgb(20 24 34 / 0.12);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --ns-bg: #171717;
-    --ns-subtle: #222222;
-    --ns-text: #fafafa;
-    --ns-muted: #a3a3a3;
-    --ns-border: #303030;
-    --ns-control: #7a7a7a;
-    --ns-accent: #4ade80;
-    --ns-accent-text: #4ade80;
-    --ns-danger: #fca5a5;
+    --ns-bg: #1c1e23;
+    --ns-subtle: #292c33;
+    --ns-text: #f2f3f5;
+    --ns-muted: #a6abb7;
+    --ns-border: #363a43;
+    --ns-control: #7b8290;
+    --ns-accent: #ffb938;
+    --ns-accent-text: #ffc55c;
+    --ns-on-accent: #1a1407;
+    --ns-danger: #ffa198;
+    --ns-panel: #1f2126;
+    --ns-tile: #2b2e35;
+    --ns-glass: rgb(255 255 255 / 0.13);
+    --ns-glass-hover: rgb(255 255 255 / 0.2);
+    --ns-well: rgb(255 255 255 / 0.13);
+    --ns-rim: inset 0 0.5px 0 rgb(255 255 255 / 0.28), inset 0 0 0 0.5px rgb(255 255 255 / 0.1), 0 0 0 0.5px rgb(0 0 0 / 0.35), 0 1px 3px rgb(0 0 0 / 0.3);
   }
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --ns-bg: #171717;
-  --ns-subtle: #222222;
-  --ns-text: #fafafa;
-  --ns-muted: #a3a3a3;
-  --ns-border: #303030;
-  --ns-control: #7a7a7a;
-  --ns-accent: #4ade80;
-  --ns-accent-text: #4ade80;
-  --ns-danger: #fca5a5;
+  --ns-bg: #1c1e23;
+  --ns-subtle: #292c33;
+  --ns-text: #f2f3f5;
+  --ns-muted: #a6abb7;
+  --ns-border: #363a43;
+  --ns-control: #7b8290;
+  --ns-accent: #ffb938;
+  --ns-accent-text: #ffc55c;
+  --ns-on-accent: #1a1407;
+  --ns-danger: #ffa198;
+  --ns-panel: #1f2126;
+  --ns-tile: #2b2e35;
+  --ns-glass: rgb(255 255 255 / 0.13);
+  --ns-glass-hover: rgb(255 255 255 / 0.2);
+  --ns-well: rgb(255 255 255 / 0.13);
+  --ns-rim: inset 0 0.5px 0 rgb(255 255 255 / 0.28), inset 0 0 0 0.5px rgb(255 255 255 / 0.1), 0 0 0 0.5px rgb(0 0 0 / 0.35), 0 1px 3px rgb(0 0 0 / 0.3);
 }
 
 @theme inline {
@@ -48,6 +69,7 @@
   --color-control: var(--ns-control);
   --color-accent: var(--ns-accent);
   --color-accent-text: var(--ns-accent-text);
+  --color-on-accent: var(--ns-on-accent);
   --color-danger: var(--ns-danger);
   --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text', 'Segoe UI', Inter, Cantarell, Ubuntu, 'Noto Sans', sans-serif;
   --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
@@ -80,17 +102,21 @@
   align-items: center;
   justify-content: center;
   gap: 0.375rem;
-  height: 2rem;
-  padding-inline: 0.75rem;
-  border-radius: 0.5rem;
+  height: 1.75rem;
+  padding-inline: 0.875rem;
+  border-radius: 999px;
   font-size: 0.8125rem;
   font-weight: 500;
   white-space: nowrap;
-  background: var(--ns-subtle);
+  background: var(--ns-glass);
+  box-shadow: var(--ns-rim);
   color: var(--ns-text);
-  transition: opacity 0.12s, background-color 0.12s;
+  transition: background-color 0.15s, transform 0.15s;
   &:hover:not(:disabled) {
-    background: var(--ns-border);
+    background: var(--ns-glass-hover);
+  }
+  &:active:not(:disabled) {
+    transform: scale(0.97);
   }
   &:disabled {
     opacity: 0.5;
@@ -98,11 +124,11 @@
 }
 
 @utility ns-button-primary {
-  background: var(--ns-text);
-  color: var(--ns-bg);
+  background: linear-gradient(rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 55%), #16181d;
+  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.5), inset 0 0 0 0.5px rgb(255 255 255 / 0.16), 0 0 0 0.5px rgb(0 0 0 / 0.5), 0 2px 6px rgb(20 24 34 / 0.22);
+  color: #fff;
   &:hover:not(:disabled) {
-    background: var(--ns-text);
-    opacity: 0.88;
+    background: linear-gradient(rgb(255 255 255 / 0.28), rgb(255 255 255 / 0.05) 55%), #24272e;
   }
 }
 
@@ -111,21 +137,45 @@
   place-items: center;
   width: 1.75rem;
   height: 1.75rem;
-  border-radius: 0.4375rem;
-  color: var(--ns-muted);
-  transition: background-color 0.12s, color 0.12s;
+  border-radius: 999px;
+  background: var(--ns-glass);
+  box-shadow: var(--ns-rim);
+  color: var(--ns-text);
+  transition: background-color 0.15s, transform 0.15s;
   &:hover {
-    background: var(--ns-subtle);
-    color: var(--ns-text);
+    background: var(--ns-glass-hover);
+  }
+  &:active {
+    transform: scale(0.94);
   }
 }
 
 @utility ns-field {
-  height: 2rem;
-  padding-inline: 0.5rem;
+  height: 1.75rem;
+  padding-inline: 0.625rem;
   border-radius: 0.5rem;
   border: 1px solid var(--ns-control);
-  background: var(--ns-bg);
+  background: var(--ns-tile);
   color: var(--ns-text);
   font-size: 0.8125rem;
+}
+
+@utility ns-panel {
+  padding: 0.625rem;
+  border-radius: 1.375rem;
+  background: var(--ns-panel);
+}
+
+@utility ns-tile {
+  border-radius: 1rem;
+  background: var(--ns-tile);
+  padding: 0.75rem;
+}
+
+@utility ns-figure {
+  font-size: 1.875rem;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
 }

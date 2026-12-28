@@ -6,6 +6,7 @@ import { message, useApp } from './store'
 
 const app = useApp()
 const root = ref<HTMLElement>()
+const native = /Macintosh/.test(navigator.userAgent) && !navigator.webdriver
 const openAtLogin = ref(true)
 const observer = new ResizeObserver(() => root.value && invoke('resize_popup', { height: Math.ceil(root.value.getBoundingClientRect().height) }))
 const hide = (event: KeyboardEvent) => event.key === 'Escape' && invoke('hide_popup')
@@ -40,15 +41,15 @@ async function finishOnboarding() {
 </script>
 
 <template>
-  <main ref="root" class="overflow-hidden rounded-xl border border-border bg-bg text-text">
-    <section v-if="app.state && !app.state.settings.onboarded" class="px-5 pt-6 pb-4 text-[13px] leading-5">
-      <Logo class="size-9" />
-      <h1 class="mt-3 text-xl leading-7 font-semibold tracking-tight">Your computer sleeps when the work is done</h1>
-      <p class="mt-2 text-muted">Start a session and your computer stays awake for as long as you choose. The screen can still turn off and lock.</p>
-      <p class="mt-2 text-muted">NeverNap lives in your {{ app.state.capabilities.platform === 'macos' ? 'menu bar' : 'system tray' }}. Sessions keep running when you close this window.</p>
-      <div class="mt-4 border-t border-border pt-2"><Switch v-model="openAtLogin" label="Open NeverNap when you sign in" /></div>
+  <main ref="root" class="overflow-hidden rounded-[1.375rem] bg-(--ns-panel) text-text" :class="native && 'ns-native'">
+    <section v-if="app.state && !app.state.settings.onboarded" class="px-5 pt-6 pb-5 text-[13px] leading-[18px]">
+      <span class="grid size-11 place-items-center rounded-[13px] bg-accent text-on-accent"><Logo class="size-7" awake /></span>
+      <h1 class="mt-4 text-[17px] leading-6 font-semibold tracking-tight">No naps until the work is done</h1>
+      <p class="mt-1.5 text-muted">NeverNap lives in your {{ app.state.capabilities.platform === 'macos' ? 'menu bar' : 'system tray' }}. Click the icon, choose a length and flip the switch.</p>
+      <p class="mt-2 text-muted">The screen can still turn off and lock. When time is up, your computer sleeps as usual.</p>
+      <div class="ns-tile mt-4 py-1.5"><Switch v-model="openAtLogin" label="Open at sign-in" /></div>
       <p v-if="app.error" role="alert" class="mt-2 text-danger">{{ app.error }}</p>
-      <button type="button" class="ns-button ns-button-primary mt-3 h-9 w-full" :disabled="app.busy" @click="finishOnboarding">Get Started</button>
+      <button type="button" class="ns-button ns-button-primary mt-4 h-8 w-full" :disabled="app.busy" @click="finishOnboarding">Get Started</button>
     </section>
     <Popup
       v-else-if="app.state"

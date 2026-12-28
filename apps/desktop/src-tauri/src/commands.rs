@@ -116,12 +116,14 @@ pub fn open_settings(app: AppHandle, section: String) {
         return;
     }
     let section: String = section.chars().filter(char::is_ascii_alphabetic).collect();
-    let window = WebviewWindowBuilder::new(&app, "settings", WebviewUrl::App(format!("index.html?settings={section}").into()))
+    let builder = WebviewWindowBuilder::new(&app, "settings", WebviewUrl::App(format!("index.html?settings={section}").into()))
         .title("NeverNap Settings")
         .inner_size(700.0, 540.0)
         .min_inner_size(560.0, 400.0)
-        .center()
-        .build();
+        .center();
+    #[cfg(target_os = "macos")]
+    let builder = builder.title_bar_style(tauri::TitleBarStyle::Overlay).hidden_title(true).traffic_light_position(tauri::LogicalPosition::new(20.0, 24.0));
+    let window = builder.build();
     if let Ok(window) = window {
         let _ = window.set_focus();
     }

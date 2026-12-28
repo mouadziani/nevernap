@@ -14,3 +14,15 @@ input,
   user-select: text;
   -webkit-user-select: text;
 }
+.ns-native {
+  --ns-panel: transparent;
+  --ns-tile: rgb(255 255 255 / 0.5);
+}
+:root[data-theme='dark'] .ns-native {
+  --ns-tile: rgb(255 255 255 / 0.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .ns-native {
+    --ns-tile: rgb(255 255 255 / 0.08);
+  }
+}

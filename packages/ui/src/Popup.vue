@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Battery, BatteryCharging, ChevronDown, Ellipsis, Plug, Settings as SettingsIcon, X } from '@lucide/vue'
+import { Battery, BatteryCharging, Ellipsis, Laptop, Monitor, Plug, Settings as SettingsIcon, X } from '@lucide/vue'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import DurationPicker from './DurationPicker.vue'
 import Logo from './Logo.vue'
@@ -35,7 +35,15 @@ watch(
   () => (received.value = now.value = performance.now()),
 )
 let timer: ReturnType<typeof setInterval> | undefined
-onMounted(() => (timer = setInterval(() => !document.hidden && (now.value = performance.now()), 1000)))
+const today = ref<Date>()
+onMounted(() => {
+  today.value = new Date()
+  timer = setInterval(() => {
+    if (document.hidden) return
+    now.value = performance.now()
+    today.value = new Date()
+  }, 1000)
+})
 onUnmounted(() => clearInterval(timer))
 
 const remaining = (session: Session) => Math.max(0, session.remaining_seconds! - Math.round((now.value - received.value) / 1000))
@@ -46,9 +54,20 @@ const source = computed(() => {
   if (power.value.charging) return 'Charging'
   return { ac: 'Power adapter', battery: 'Battery', unknown: 'Unknown' }[power.value.source]
 })
-const protection = computed(() => {
-  if (props.state.watchdog === 'unavailable') return 'Active, watchdog unavailable'
-  return main.value?.closed_lid_protection ? 'Active, also with lid closed' : 'Active'
+const status = computed(() => {
+  if (!main.value) return 'Off, sleeps normally'
+  if (props.state.watchdog === 'unavailable') return 'Awake, watchdog unavailable'
+  return main.value.closed_lid_protection ? 'Awake, even with lid closed' : 'Awake, screen can turn off'
+})
+const planned = computed(() => {
+  if (duration.value === 'unlimited') return { length: 'No limit', end: 'until you stop it' }
+  if ('error' in duration.value) return { length: '–', end: '' }
+  const { seconds } = duration.value
+  return { length: short(seconds), end: today.value ? `until ${until(new Date(today.value.getTime() + seconds * 1000), today.value)}` : '' }
+})
+const left = computed(() => {
+  const total = main.value?.duration_seconds
+  return total && main.value!.remaining_seconds !== null ? Math.min(100, (remaining(main.value!) / total) * 100) : 100
 })
 const needsPower = computed(() => power.value.source === 'battery' && !allowBattery.value)
 const blocked = computed(() => props.busy || needsPower.value || (duration.value !== 'unlimited' && 'error' in duration.value))
@@ -73,100 +92,87 @@ function start() {
 const labels: Record<MenuAction, string> = { settings: 'Settings…', diagnostics: 'Diagnostics…', 'stop-all': 'Stop all and quit', quit: 'Quit' }
 const actions = computed(() => (props.menu ?? (['settings', 'diagnostics', 'stop-all', 'quit'] as const)).map((action) => [labels[action], action] as const))
 const extensions = [
-  ['Add 30 minutes', 1800],
-  ['Add 1 hour', 3600],
-  ['Add 2 hours', 7200],
-  ['Add 4 hours', 14400],
+  ['+30m', '+30m, add 30 minutes', 1800],
+  ['+1h', '+1h, add 1 hour', 3600],
+  ['+4h', '+4h, add 4 hours', 14400],
 ] as const
+
+function toggle() {
+  if (!main.value) return start()
+  if (props.state.sessions.length > 1) emit('stop')
+  else emit('stop', main.value.id)
+}
 </script>
 
 <template>
-  <section class="relative bg-bg font-sans text-[13px] leading-5 text-text" aria-label="NeverNap">
-    <header class="flex items-center gap-2 px-4 pt-3">
-      <Logo class="size-5" />
-      <p class="font-semibold">NeverNap</p>
-      <p role="status" class="ml-1 flex items-center gap-1.5 text-xs" :class="main ? 'text-accent-text' : 'text-muted'">
-        <span class="size-1.5 rounded-full" :class="main ? 'bg-accent' : 'bg-control'"></span>{{ main ? 'Active' : 'Off' }}
-      </p>
-      <div class="-mr-1.5 ml-auto flex">
-        <button v-if="!menu || menu.includes('settings')" type="button" class="ns-icon-button" aria-label="Settings" @click="emit('menu', 'settings')">
-          <SettingsIcon :size="16" />
-        </button>
-        <Menu label="More actions" trigger-class="ns-icon-button" placement="top-8 right-0" :items="actions" @select="emit('menu', $event as MenuAction)"><Ellipsis :size="16" /></Menu>
-      </div>
-    </header>
+  <section class="ns-panel relative font-sans text-[13px] leading-[18px] text-text" aria-label="NeverNap">
+    <form class="grid grid-cols-[minmax(0,1fr)] gap-2" @submit.prevent="start">
+      <button v-if="!main" type="submit" hidden :disabled="blocked"></button>
+      <header class="ns-tile flex items-center gap-2.5">
+        <span class="grid size-9 flex-none place-items-center rounded-full transition-colors duration-300" :class="main ? 'bg-accent text-on-accent' : 'bg-(--ns-well)'"><Logo class="size-5" :awake="!!main" /></span>
+        <div class="min-w-0 flex-1">
+          <p class="font-semibold">NeverNap</p>
+          <p role="status" class="truncate text-xs text-muted">{{ status }}</p>
+        </div>
+        <button type="button" role="switch" class="ns-switch large" aria-label="Keep Awake" :aria-checked="!!main" :disabled="main ? busy : blocked" @click="toggle"></button>
+      </header>
 
-    <div v-if="main" class="px-4 pt-6 pb-4">
-      <template v-if="main.remaining_seconds !== null">
-        <p class="text-center text-[44px] leading-none font-medium tracking-tight tabular-nums" role="timer" aria-label="Time remaining">{{ clock(remaining(main)) }}</p>
-        <p class="mt-2 text-center text-muted">Awake until {{ until(new Date(main.expires_at!)) }}</p>
-      </template>
-      <template v-else>
-        <p class="text-center text-2xl leading-tight font-medium tracking-tight">Awake</p>
-        <p class="mt-1 text-center text-muted">{{ main.session_type === 'process' ? `Until ${main.name} finishes` : 'Until you stop it' }}</p>
-      </template>
-
-      <dl class="mt-6 grid grid-cols-[1fr_auto] gap-y-1.5 [&_dd]:text-right">
-        <dt class="text-muted">Power source</dt>
-        <dd>{{ source }}</dd>
-        <template v-if="power.percentage !== null">
-          <dt class="text-muted">Battery</dt>
-          <dd>{{ power.percentage }}%</dd>
+      <div v-if="main" class="ns-tile">
+        <template v-if="main.remaining_seconds !== null">
+          <p class="ns-figure" role="timer" aria-label="Time remaining">{{ clock(remaining(main)) }}</p>
+          <p class="mt-1 text-muted">Awake until {{ until(new Date(main.expires_at!)) }}</p>
+          <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-(--ns-well)" aria-hidden="true"><div class="h-full rounded-full bg-accent transition-[width] duration-500" :style="{ width: `${left}%` }"></div></div>
+          <div class="mt-3 grid grid-cols-3 gap-1.5" role="group" aria-label="Extend">
+            <button v-for="[text, label, seconds] in extensions" :key="text" type="button" class="ns-button px-0" :aria-label="label" :disabled="busy" @click="emit('extend', main.id, seconds)">{{ text }}</button>
+          </div>
         </template>
-        <dt class="text-muted">Protection</dt>
-        <dd>{{ protection }}</dd>
-      </dl>
-
-      <ul v-if="state.sessions.length > 1" class="mt-4 max-h-44 overflow-y-auto border-t border-border pt-2" aria-label="Active sessions">
+        <template v-else>
+          <p class="ns-figure">{{ main.session_type === 'process' ? 'Working' : 'No limit' }}</p>
+          <p class="mt-1 truncate text-muted">{{ main.session_type === 'process' ? `Until ${main.name} finishes` : 'Until you stop it' }}</p>
+        </template>
+      </div>
+      <ul v-if="state.sessions.length > 1" class="ns-tile max-h-44 overflow-y-auto py-1.5" aria-label="Active sessions">
         <li v-for="session in state.sessions" :key="session.id" class="flex min-h-8 items-center gap-2">
           <span class="truncate">{{ session.name }}</span>
-          <span class="ml-auto flex-none text-xs text-muted tabular-nums">{{ detail(session) }}</span>
-          <button type="button" class="ns-icon-button -mr-1.5" :aria-label="`Stop ${session.name}`" @click="emit('stop', session.id)"><X :size="14" /></button>
+          <span class="ml-auto flex-none text-muted tabular-nums">{{ detail(session) }}</span>
+          <button type="button" class="ns-icon-button size-5.5" :aria-label="`Stop ${session.name}`" @click="emit('stop', session.id)"><X :size="12" /></button>
         </li>
       </ul>
 
-      <p v-if="error" role="alert" class="mt-3 text-danger">{{ error }}</p>
-      <div class="mt-5 grid auto-cols-fr grid-flow-col gap-2">
-        <Menu v-if="main.remaining_seconds !== null" trigger-class="ns-button flex-1" placement="bottom-9 left-0" :disabled="busy" :items="extensions" @select="emit('extend', main.id, $event as number)">
-          Extend<ChevronDown :size="14" />
-        </Menu>
-        <button type="button" class="ns-button ns-button-primary" :disabled="busy" @click="state.sessions.length > 1 ? emit('stop') : emit('stop', main.id)">{{ state.sessions.length > 1 ? 'Stop All' : 'Stop Session' }}</button>
-      </div>
-    </div>
+      <template v-if="!main">
+        <div class="ns-tile pb-2">
+          <p class="flex items-baseline gap-2" aria-live="polite"><span class="ns-figure">{{ planned.length }}</span><span class="min-w-0 truncate text-muted">{{ planned.end }}</span></p>
+          <DurationPicker v-model="duration" class="mt-3" :initial="settings.default_duration_seconds" />
+        </div>
 
-    <form v-else class="px-4 pt-5 pb-4" @submit.prevent="start">
-      <p class="text-[17px] leading-6 font-medium tracking-tight">Your computer sleeps normally</p>
-      <p class="mt-0.5 flex items-center gap-1.5 text-muted">
-        <component :is="power.charging ? BatteryCharging : power.source === 'battery' ? Battery : Plug" :size="14" aria-hidden="true" />
-        {{ source }}<template v-if="power.percentage !== null">, {{ power.percentage }}%</template>
-      </p>
+        <div class="ns-tile py-1.5">
+          <template v-if="capabilities.battery_monitoring.supported">
+            <Switch v-model="allowBattery" label="Run on battery"><Battery :size="16" :stroke-width="1.75" /></Switch>
+            <label v-if="allowBattery" class="flex min-h-8 items-center gap-3 pl-6.5 text-muted">
+              Stop at
+              <input v-model.number="threshold" type="range" min="10" max="90" step="5" class="min-w-0 flex-1 accent-accent" />
+              <output class="w-8 text-right text-text tabular-nums">{{ threshold }}%</output>
+            </label>
+          </template>
+          <template v-if="capabilities.closed_lid.supported">
+            <Switch v-model="closedLid" label="Keep running with lid closed"><Laptop :size="16" :stroke-width="1.75" /></Switch>
+            <p v-if="closedLid" class="pb-1.5 pl-6.5 text-xs leading-4 text-muted">
+              <template v-if="!capabilities.closed_lid.verified">Not yet confirmed on this computer. </template>Keep it ventilated, never in a bag.
+            </p>
+          </template>
+          <Switch v-if="capabilities.keep_display_awake.supported" v-model="display" label="Keep display on"><Monitor :size="16" :stroke-width="1.75" /></Switch>
+        </div>
+      </template>
 
-      <DurationPicker class="mt-5" v-model="duration" :initial="settings.default_duration_seconds" />
-
-      <div class="mt-4">
-        <Switch v-if="capabilities.battery_monitoring.supported" v-model="allowBattery" label="Run on battery" />
-        <label v-if="allowBattery && capabilities.battery_monitoring.supported" class="flex min-h-8 items-center gap-3 text-muted">
-          Stop at
-          <input v-model.number="threshold" type="range" min="10" max="90" step="5" class="min-w-0 flex-1 accent-accent" />
-          <output class="w-8 text-right text-text tabular-nums">{{ threshold }}%</output>
-        </label>
-        <template v-if="capabilities.closed_lid.supported">
-          <Switch v-model="closedLid" label="Keep running with lid closed" />
-          <p v-if="closedLid" class="pb-1 text-xs leading-4 text-muted">
-            <template v-if="!capabilities.closed_lid.verified">Not yet confirmed on this computer. </template>Keep it ventilated, never in a bag.
-          </p>
-        </template>
-        <details v-if="capabilities.keep_display_awake.supported" class="group">
-          <summary class="flex min-h-8 list-none items-center gap-1 text-muted [&::-webkit-details-marker]:hidden">
-            More options<ChevronDown :size="14" class="transition-transform group-open:rotate-180" />
-          </summary>
-          <Switch v-model="display" label="Keep display on" />
-        </details>
-      </div>
-
-      <p v-if="error" role="alert" class="mt-3 text-danger">{{ error }}</p>
-      <p v-else-if="needsPower" class="mt-3 text-muted">Connect your charger, or turn on Run on battery.</p>
-      <button type="submit" class="ns-button ns-button-primary mt-4 h-9 w-full" :disabled="blocked">Keep Awake</button>
+      <p v-if="error" role="alert" class="px-3 text-danger">{{ error }}</p>
+      <p v-else-if="!main && needsPower" class="px-3 text-muted">Connect your charger, or turn on Run on battery.</p>
     </form>
+
+    <footer class="mt-2.5 flex items-center gap-1.5 pl-3 text-xs text-muted">
+      <component :is="power.charging ? BatteryCharging : power.source === 'battery' ? Battery : Plug" :size="15" :stroke-width="1.75" aria-hidden="true" />
+      <span class="mr-auto">{{ source }}<template v-if="power.percentage !== null">, {{ power.percentage }}%</template></span>
+      <button v-if="!menu || menu.includes('settings')" type="button" class="ns-icon-button" aria-label="Settings" @click="emit('menu', 'settings')"><SettingsIcon :size="15" :stroke-width="1.75" /></button>
+      <Menu class="ml-0.5" label="More actions" trigger-class="ns-icon-button" placement="right-0 bottom-8" :items="actions" @select="emit('menu', $event as MenuAction)"><Ellipsis :size="15" /></Menu>
+    </footer>
   </section>
 </template>

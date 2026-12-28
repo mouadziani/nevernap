@@ -3,7 +3,7 @@ use nevernap_core::{Command, StartOptions, State, format_duration};
 use tauri::image::Image;
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Manager, Rect};
 
 const ID: &str = "nevernap";
 const QUICK: [(&str, &str, Option<u64>); 5] = [
@@ -28,6 +28,11 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
         .on_menu_event(|app, event| on_menu(app, event.id().as_ref()))
         .build(app)?;
     Ok(())
+}
+
+pub fn rect(app: &AppHandle) -> Option<Rect> {
+    let rect = app.tray_by_id(ID)?.rect().ok()??;
+    (rect.size.to_physical::<f64>(1.0).width > 0.0).then_some(rect)
 }
 
 fn icon(active: bool) -> tauri::Result<Image<'static>> {

@@ -13,6 +13,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@lucide/vue": "^1.96.0",
     "@nevernap/ui": "workspace:*",
     "@tauri-apps/api": "^2.13.0",
     "pinia": "^4.1.1",

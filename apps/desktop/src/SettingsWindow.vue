@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { Logo, Switch, short, type Settings } from '@nevernap/ui'
+import { Bell, Info, SlidersHorizontal, Terminal, Wrench, Zap } from '@lucide/vue'
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 import { computed, onMounted, ref } from 'vue'
 import { message, useApp, type Check } from './store'
 
 const sections = { general: 'General', power: 'Power', notifications: 'Notifications', developer: 'Developer', advanced: 'Advanced', about: 'About' } as const
+const icons = { general: [SlidersHorizontal, '#6f7683'], power: [Zap, '#c77700'], notifications: [Bell, '#d6382d'], developer: [Terminal, '#23262d'], advanced: [Wrench, '#6f7683'], about: [Info, '#2f6fde'] } as const
+const native = /Macintosh/.test(navigator.userAgent) && !navigator.webdriver
 type Section = keyof typeof sections
 interface SystemInfo {
   cli_path: string
@@ -116,27 +119,28 @@ async function confirm() {
 </script>
 
 <template>
-  <div v-if="settings && capabilities && app.state" class="flex h-screen bg-bg text-[13px] leading-5 text-text">
-    <nav class="w-42 flex-none border-r border-border bg-subtle p-3" aria-label="Settings">
+  <div v-if="settings && capabilities && app.state" class="flex h-screen gap-2 bg-bg p-2 text-[13px] leading-5 text-text">
+    <div data-tauri-drag-region class="absolute inset-x-0 top-0 h-9"></div>
+    <nav class="relative w-48 flex-none space-y-0.5 rounded-[1.125rem] bg-(--ns-panel) p-2.5 shadow-(--ns-rim)" :class="native && 'pt-10'" aria-label="Settings">
       <button
         v-for="(label, key) in sections"
         :key="key"
         type="button"
-        class="block w-full rounded-md px-2.5 py-1.5 text-left"
-        :class="section === key ? 'bg-border font-medium' : 'hover:bg-border/60'"
+        class="flex h-8.5 w-full items-center gap-2.5 rounded-[10px] px-2 text-left"
+        :class="section === key ? 'bg-(--ns-well) font-medium' : 'hover:bg-(--ns-well)'"
         :aria-current="section === key ? 'page' : undefined"
         @click="((section = key), (notice = app.error = ''), (confirming = null))"
       >
-        {{ label }}
+        <span class="grid size-5.5 flex-none place-items-center rounded-md text-white" :style="{ background: icons[key][1] }"><component :is="icons[key][0]" :size="14" aria-hidden="true" /></span>{{ label }}
       </button>
     </nav>
 
-    <main class="min-w-0 flex-1 overflow-y-auto px-7 py-5">
-      <h1 class="mb-3 text-base font-semibold">{{ sections[section] }}</h1>
+    <main class="min-w-0 flex-1 overflow-y-auto px-5 py-4">
+      <h1 class="mb-3 text-[17px] leading-6 font-semibold tracking-tight">{{ sections[section] }}</h1>
       <p v-if="app.error" role="alert" class="mb-3 text-danger">{{ app.error }}</p>
       <p v-else role="status" class="text-accent-text" :class="notice && 'mb-3'">{{ notice }}</p>
 
-      <div v-if="section === 'general'" class="grid gap-1.5">
+      <div v-if="section === 'general'" class="group">
         <Switch :model-value="openAtLogin" label="Open at sign-in" @update:model-value="setOpenAtLogin" />
         <Switch :model-value="settings.start_minimized" label="Start in the background" hint="Do not show the window when NeverNap opens" @update:model-value="set({ start_minimized: $event })" />
         <Switch :model-value="settings.show_tray_icon" :label="capabilities.platform === 'macos' ? 'Show in menu bar' : 'Show tray icon'" hint="When hidden, open NeverNap again to see its window" @update:model-value="set({ show_tray_icon: $event })" />
@@ -153,8 +157,9 @@ async function confirm() {
         </label>
       </div>
 
-      <div v-else-if="section === 'power'" class="grid gap-1.5">
-        <p class="mb-1 text-muted">Defaults for new sessions.</p>
+      <div v-else-if="section === 'power'">
+        <p class="mb-2 text-muted">Defaults for new sessions.</p>
+        <div class="group">
         <Switch :model-value="settings.allow_battery" label="Run on battery" hint="Otherwise sessions end when the charger is disconnected" @update:model-value="set({ allow_battery: $event })" />
         <label class="row">Battery cutoff
           <span class="flex items-center gap-3"><input type="range" min="10" max="90" step="5" class="w-40 accent-accent" :value="settings.battery_threshold" @change="set({ battery_threshold: value($event) })" /><output class="w-8 text-right tabular-nums">{{ settings.battery_threshold }}%</output></span>
@@ -162,20 +167,24 @@ async function confirm() {
         <Switch :model-value="settings.closed_lid" :disabled="!capabilities.capabilities.closed_lid.supported" label="Keep running with lid closed" :hint="capabilities.capabilities.closed_lid.verified ? 'Confirmed on this computer. Keep it ventilated, never in a bag.' : capabilities.capabilities.closed_lid.reason" @update:model-value="set({ closed_lid: $event })" />
         <Switch :model-value="settings.keep_display_awake" :disabled="!capabilities.capabilities.keep_display_awake.supported" label="Keep display on" :hint="capabilities.capabilities.keep_display_awake.reason" @update:model-value="set({ keep_display_awake: $event })" />
         <Switch :model-value="settings.thermal_protection" :disabled="!capabilities.capabilities.thermal_monitoring.supported" label="End sessions when too hot" :hint="capabilities.capabilities.thermal_monitoring.reason" @update:model-value="set({ thermal_protection: $event })" />
+        </div>
       </div>
 
-      <div v-else-if="section === 'notifications'" class="grid gap-1.5">
+      <div v-else-if="section === 'notifications'">
+        <div class="group">
         <Switch v-for="[key, label] in notifications" :key="key" :model-value="settings[key]" :label="label" @update:model-value="set({ [key]: $event })" />
+        </div>
         <p class="mt-2 text-muted">You are always told when a power setting could not be restored.</p>
       </div>
 
-      <div v-else-if="section === 'developer'" class="grid gap-1.5">
-        <div class="row">
+      <div v-else-if="section === 'developer'">
+        <div class="group"><div class="row">
           <span>Command line tool<span class="block text-xs text-muted">{{ info?.cli_linked ? `Installed at ${info.cli_link ?? info.cli_path}` : info?.cli_link ? 'Not installed' : `Located at ${info?.cli_path}` }}</span></span>
           <button v-if="info?.cli_link && !info.cli_linked" type="button" class="ns-button" @click="installCli">Install</button>
-        </div>
-        <p v-if="info?.cli_linked && info.cli_link" class="text-xs text-muted">If your shell does not find <code>nevernap</code>, add <code>~/.local/bin</code> to your PATH.</p>
-        <h2 class="mt-3 font-medium">AI agents</h2>
+        </div></div>
+        <p v-if="info?.cli_linked && info.cli_link" class="mt-2 text-xs text-muted">If your shell does not find <code>nevernap</code>, add <code>~/.local/bin</code> to your PATH.</p>
+        <h2 class="mt-5 mb-2 font-semibold">AI agents</h2>
+        <div class="group">
         <Switch :model-value="settings.agents_enabled" label="Let agents start sessions" hint="Agents only control their own sessions" @update:model-value="set({ agents_enabled: $event })" />
         <label class="row">Default agent session
           <select class="ns-field" :value="settings.agent_default_seconds" @change="set({ agent_default_seconds: value($event) })">
@@ -187,22 +196,22 @@ async function confirm() {
             <option v-for="seconds in withCurrent(durations, settings.agent_max_seconds).filter((s) => s >= settings!.agent_default_seconds)" :key="seconds" :value="seconds">{{ short(seconds) }}</option>
           </select>
         </label>
-        <div class="row mt-3"><h2 class="font-medium">MCP configuration</h2><button type="button" class="ns-button" @click="copy(mcpConfig)">Copy</button></div>
-        <pre class="selectable overflow-x-auto rounded-lg bg-subtle p-3 font-mono text-xs" tabindex="0" aria-label="MCP configuration">{{ mcpConfig }}</pre>
+        </div>
+        <div class="mt-5 mb-2 flex items-center justify-between"><h2 class="font-semibold">MCP configuration</h2><button type="button" class="ns-button" @click="copy(mcpConfig)">Copy</button></div>
+        <pre class="selectable overflow-x-auto rounded-[0.875rem] bg-subtle p-3.5 font-mono text-xs" tabindex="0" aria-label="MCP configuration">{{ mcpConfig }}</pre>
       </div>
 
       <div v-else-if="section === 'advanced'">
-        <h2 class="mb-1 font-medium">This computer</h2>
-        <p class="text-muted">{{ capabilities.os_version }}, {{ capabilities.architecture }}</p>
-        <ul class="mt-2 grid gap-1.5">
-          <li v-for="(name, key) in capabilityNames" :key="key" class="grid grid-cols-[8rem_1fr] gap-3">
+        <p class="mb-2 text-muted">{{ capabilities.os_version }}, {{ capabilities.architecture }}</p>
+        <ul class="group">
+          <li v-for="(name, key) in capabilityNames" :key="key" class="grid grid-cols-[8rem_1fr] gap-3 py-1.5">
             <span>{{ name }}</span>
             <span class="text-muted">{{ capabilities.capabilities[key].supported ? (key === 'closed_lid' && !capabilities.capabilities[key].verified ? 'Available, not yet confirmed' : 'Available') : capabilities.capabilities[key].reason }}</span>
           </li>
         </ul>
-        <h2 class="mt-5 mb-1 font-medium">Diagnostics</h2>
-        <ul v-if="checks" class="mb-3 grid gap-1.5">
-          <li v-for="check in checks" :key="check.name" class="grid grid-cols-[8rem_1fr] gap-3">
+        <h2 class="mt-5 mb-2 font-semibold">Diagnostics</h2>
+        <ul v-if="checks" class="group mb-3">
+          <li v-for="check in checks" :key="check.name" class="grid grid-cols-[8rem_1fr] gap-3 py-1.5">
             <span :class="!check.ok && 'font-medium text-danger'">{{ check.name }}<span class="sr-only">{{ check.ok ? ': passed' : ': failed' }}</span></span>
             <span class="text-muted">{{ check.detail }}</span>
           </li>
@@ -212,12 +221,12 @@ async function confirm() {
           <button v-if="checks" type="button" class="ns-button" @click="copy(report())">Copy Report</button>
           <button type="button" class="ns-button" :disabled="app.busy" @click="restore">Restore Power Settings</button>
         </div>
-        <h2 class="mt-5 mb-2 font-medium">Remove</h2>
+        <h2 class="mt-5 mb-2 font-semibold">Remove</h2>
         <div v-if="!confirming" class="flex gap-2">
           <button type="button" class="ns-button" @click="confirming = 'reset'">Reset Preferences…</button>
           <button type="button" class="ns-button text-danger" @click="confirming = 'uninstall'">Uninstall…</button>
         </div>
-        <div v-else role="alertdialog" aria-labelledby="confirm" class="rounded-lg bg-subtle p-3">
+        <div v-else role="alertdialog" aria-labelledby="confirm" class="rounded-[0.875rem] bg-subtle p-3.5">
           <p id="confirm">{{ confirming === 'reset' ? 'All preferences return to their defaults. Sessions keep running.' : 'All sessions end, power settings are restored and NeverNap’s data is deleted.' }}</p>
           <div class="mt-3 flex gap-2">
             <button type="button" class="ns-button ns-button-primary" @click="confirm">{{ confirming === 'reset' ? 'Reset' : 'Uninstall' }}</button>
@@ -228,15 +237,15 @@ async function confirm() {
 
       <div v-else>
         <div class="flex items-center gap-3">
-          <Logo class="size-10" />
+          <span class="grid size-12 place-items-center rounded-[14px] bg-accent text-on-accent"><Logo class="size-8" awake /></span>
           <div><p class="font-semibold">NeverNap</p><p class="selectable text-muted">Version {{ app.state.daemon_version }}</p></div>
         </div>
-        <p class="mt-3 text-muted">Close your laptop. Keep things running.</p>
+        <p class="mt-3 text-muted">No naps until the work is done.</p>
         <div class="mt-4 flex gap-2">
           <button type="button" class="ns-button" @click="run('open_link', { page: 'home' })">Website</button>
           <button type="button" class="ns-button" @click="run('open_link', { page: 'docs' })">Documentation</button>
         </div>
-        <h2 class="mt-5 mb-1 font-medium">Updates</h2>
+        <h2 class="mt-5 mb-2 font-semibold">Updates</h2>
         <template v-if="info?.updates_available_in_build">
           <Switch :model-value="settings.check_updates" label="Check automatically" hint="The only time NeverNap uses the network" @update:model-value="set({ check_updates: $event })" />
           <button v-if="!update" type="button" class="ns-button mt-1" @click="checkForUpdate">Check Now</button>
@@ -245,7 +254,7 @@ async function confirm() {
           </button>
         </template>
         <p v-else class="text-muted">This build does not include updates.</p>
-        <h2 class="mt-5 mb-1 font-medium">License</h2>
+        <h2 class="mt-5 mb-2 font-semibold">License</h2>
         <p class="text-muted">© NeverNap. Built with Tauri, Vue, SQLite and Lucide, each under its own license.</p>
       </div>
     </main>
@@ -254,6 +263,18 @@ async function confirm() {
 </template>
 
 <style scoped>
+.group {
+  border-radius: 0.875rem;
+  background: var(--ns-subtle);
+  padding-inline: 0.875rem;
+}
+.group > * {
+  min-height: 2.5rem;
+  padding-block: 0.375rem;
+}
+.group > * + * {
+  border-top: 1px solid var(--ns-border);
+}
 .row {
   display: flex;
   min-height: 2rem;

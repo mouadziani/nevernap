@@ -1,8 +1,8 @@
-use crate::App;
+use crate::{App, tray};
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, LogicalSize, Manager, PhysicalPosition, Rect, WebviewWindow};
 
-const WIDTH: f64 = 360.0;
+const WIDTH: f64 = 320.0;
 
 #[derive(Default)]
 pub struct Placement {
@@ -39,7 +39,8 @@ pub fn toggle(app: &AppHandle, icon: Rect) {
 }
 
 fn place(window: &WebviewWindow) {
-    let anchor = window.state::<App>().popup.lock().unwrap().anchor;
+    let known = window.state::<App>().popup.lock().unwrap().anchor;
+    let anchor = known.or_else(|| tray::rect(window.app_handle()));
     let Ok(size) = window.outer_size() else { return };
     let Some(icon) = anchor else {
         let _ = window.center();
@@ -62,9 +63,7 @@ fn place(window: &WebviewWindow) {
 pub fn resize_popup(window: WebviewWindow, height: f64) {
     if window.label() == "popup" {
         let _ = window.set_size(LogicalSize::new(WIDTH, height.clamp(80.0, 900.0)));
-        if window.state::<App>().popup.lock().unwrap().anchor.is_some() {
-            place(&window);
-        }
+        place(&window);
     }
 }
 

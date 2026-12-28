@@ -15,7 +15,7 @@
       {
         "label": "popup",
         "title": "NeverNap",
-        "width": 360,
+        "width": 320,
         "height": 420,
         "visible": false,
         "decorations": false,
@@ -24,7 +24,8 @@
         "alwaysOnTop": true,
         "skipTaskbar": true,
         "visibleOnAllWorkspaces": true,
-        "acceptFirstMouse": true
+        "acceptFirstMouse": true,
+        "windowEffects": { "effects": ["popover"], "state": "active", "radius": 22 }
       }
     ],
     "security": {
