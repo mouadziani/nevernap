@@ -289,7 +289,7 @@ async function confirm() {
         </template>
         <p v-else class="text-muted">This build does not include updates.</p>
         <h2 class="mt-5 mb-2 font-semibold">License</h2>
-        <p class="text-muted">© NeverNap. Built with Tauri, Vue, SQLite and Lucide, each under its own license.</p>
+        <p class="text-muted">Free and open source under the MIT License. Built with Tauri, Vue, SQLite and Lucide, each under its own license.</p>
       </div>
     </main>
   </div>
