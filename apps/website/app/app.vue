@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Heart, Moon, Sun } from '@lucide/vue'
 import { Logo } from '@nevernap/ui'
-import { author, donate } from '~/data/links'
+import { analytics, author, donate } from '~/data/links'
 
 const repository = 'https://github.com/mouadziani/nevernap'
 const route = useRoute()
@@ -16,7 +16,7 @@ useSeoMeta({
   ogImageAlt: 'NeverNap. No naps until the work is done.',
   twitterCard: 'summary_large_image',
 })
-useHead({ script: [{ innerHTML: "try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch{}", tagPosition: 'head' }], link: [{ rel: 'canonical', href: () => site + route.path }] })
+useHead({ script: [{ innerHTML: "try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch{}", tagPosition: 'head' }, { innerHTML: `if(location.hostname==='nevernap.app'){window.dataLayer=[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${analytics}',{allow_google_signals:false,allow_ad_personalization_signals:false});var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=${analytics}';document.head.append(s)}`, tagPosition: 'head' }], link: [{ rel: 'canonical', href: () => site + route.path }] })
 
 function toggleTheme() {
   const root = document.documentElement
@@ -56,7 +56,6 @@ function toggleTheme() {
         <NuxtLink to="/privacy" class="hover:text-text">Privacy</NuxtLink>
         <a :href="repository" class="hover:text-text">GitHub</a>
         <a :href="donate" class="hover:text-text">Donate</a>
-        <Analytics />
       </div>
     </footer>
   </div>

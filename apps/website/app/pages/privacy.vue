@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const title = 'NeverNap Privacy'
-const description = 'What the NeverNap app stores on your computer, and what this website measures if you allow it.'
+const description = 'What the NeverNap app stores on your computer, and what this website measures.'
 useSeoMeta({ title, description, ogTitle: title, ogDescription: description })
 </script>
 
@@ -19,9 +19,9 @@ useSeoMeta({ title, description, ogTitle: title, ogDescription: description })
     <h2>Network</h2>
     <p>The app works offline. The only request it can make is a check for updates. It is off unless you turn it on or choose Check Now, and it sends no identifier.</p>
     <h2 id="website">This website</h2>
-    <p>This site uses Google Analytics only if you accept it. Until then, nothing is loaded from Google and no cookies are set.</p>
-    <p>If you accept, Google receives the pages you visit, the links you follow, your browser and device type, and your approximate location. It sets cookies whose names start with <code>_ga</code>. Advertising features are turned off. To change your mind, choose Cookies at the bottom of any page. Declining deletes those cookies.</p>
-    <p>Your answer and your light or dark choice are kept in your browser. Copy buttons write to your clipboard only when you press them.</p>
+    <p>This site uses Google Analytics to see how it is used. Google receives the pages you visit, the links you follow, your browser and device type, and your approximate location. It sets cookies whose names start with <code>_ga</code>. Advertising features are turned off.</p>
+    <p>To opt out, block cookies and scripts from Google in your browser, or install <a href="https://tools.google.com/dlpage/gaoptout" class="ns-link">Google’s opt-out add-on</a>.</p>
+    <p>Your light or dark choice is kept in your browser. Copy buttons write to your clipboard only when you press them.</p>
     <h2>Removing everything</h2>
     <p>Settings, then Advanced, then Uninstall deletes all data listed above.</p>
   </article>

@@ -12,7 +12,7 @@ export const faq = [
   ['Do I need an account?', 'No.'],
   ['What happens when a task finishes?', 'A session that follows a process ends when that process exits. If no other session is active, your computer can sleep again.'],
   ['What happens if NeverNap crashes?', 'Your operating system withdraws the sleep request by itself. A separate watchdog process also restores any changed lid setting and continues your session.'],
-  ['Does NeverNap collect personal information?', 'The app does not. There is no telemetry, no account and no session history. Settings and active sessions are stored on your computer only. This website uses Google Analytics only if you accept it.'],
+  ['Does NeverNap collect personal information?', 'The app does not. There is no telemetry, no account and no session history. Settings and active sessions are stored on your computer only. This website uses Google Analytics to count visits.'],
   ['How do I uninstall NeverNap?', 'Open Settings, then Advanced, and choose Uninstall. Sessions end, power settings are restored and NeverNap’s data is deleted. On macOS, then move the app to the Trash. On Linux, remove the package with your package manager.'],
   [
     'Which operating systems are supported?',
