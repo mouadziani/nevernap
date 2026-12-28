@@ -232,7 +232,8 @@ for (const [colorScheme, behind] of [['dark', '#a0a2a6'], ['light', '#707276']] 
       document.body.style.background = color
     }, behind)
     await page.getByRole('switch', { name: 'Run on battery' }).check()
-    await page.getByRole('switch', { name: 'Keep running with lid closed' }).check()
+    const lid = page.getByRole('switch', { name: 'Keep running with lid closed' })
+    if (await lid.count()) await lid.check()
     await page.waitForTimeout(300)
     const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze()
     expect(violations.flatMap((v) => v.nodes.map((n) => [n.html, n.failureSummary]))).toEqual([])

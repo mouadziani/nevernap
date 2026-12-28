@@ -273,7 +273,8 @@ test('questions open with the keyboard', async ({ page }) => {
 })
 
 test('the install command is shown on a Mac and refuses other systems', async ({ page, request }) => {
-  await page.goto('/downloads')
+  await page.goto('/downloads', { waitUntil: 'networkidle' })
+  await page.getByRole('group', { name: 'Operating system' }).getByText('macOS').click()
   await expect(page.getByRole('region', { name: 'Install command' })).toHaveText('curl -fsSL https://nevernap.app/install.sh | sh')
   await page.getByRole('group', { name: 'Operating system' }).getByText('Linux').click()
   await expect(page.getByRole('region', { name: 'Install command' })).toBeHidden()
