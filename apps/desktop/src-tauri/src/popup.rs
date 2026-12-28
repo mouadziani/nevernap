@@ -8,11 +8,13 @@ const WIDTH: f64 = 320.0;
 pub struct Placement {
     anchor: Option<Rect>,
     hidden_at: Option<Instant>,
+    shown_at: Option<Instant>,
 }
 
 pub fn show(app: &AppHandle) {
     let Some(window) = app.get_webview_window("popup") else { return };
     place(&window);
+    app.state::<App>().popup.lock().unwrap().shown_at = Some(Instant::now());
     let _ = window.show();
     let _ = window.set_focus();
 }
@@ -23,6 +25,14 @@ pub fn hide(app: &AppHandle) {
     {
         let _ = window.hide();
         app.state::<App>().popup.lock().unwrap().hidden_at = Some(Instant::now());
+    }
+}
+
+pub fn focus_lost(app: &AppHandle) {
+    let shown = app.state::<App>().popup.lock().unwrap().shown_at;
+    let still_opening = cfg!(windows) && shown.is_some_and(|at| at.elapsed() < Duration::from_millis(700));
+    if !still_opening {
+        hide(app);
     }
 }
 

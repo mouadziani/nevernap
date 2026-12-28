@@ -43,7 +43,7 @@ fn main() {
                 return;
             }
             match event {
-                WindowEvent::Focused(false) => popup::hide(window.app_handle()),
+                WindowEvent::Focused(false) => popup::focus_lost(window.app_handle()),
                 WindowEvent::CloseRequested { api, .. } => {
                     api.prevent_close();
                     popup::hide(window.app_handle());
