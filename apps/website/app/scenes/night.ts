@@ -14,8 +14,7 @@ export interface Night {
 const WIDTH = 3.3
 const DEPTH = 2.2
 const OPEN = MathUtils.degToRad(-17)
-const CLOSED = MathUtils.degToRad(89.2)
-const LID_CLOSES = 60
+const DOZING = MathUtils.degToRad(68)
 const TURN = -0.46
 
 function random(seed: number) {
@@ -131,12 +130,6 @@ export async function createNight(canvas: HTMLCanvasElement, still: boolean): Pr
   lid.position.set(0, 0.1, -DEPTH / 2 + 0.03)
   body.add(lid)
 
-  const seam = new MeshBasicMaterial({ color: '#ffc45c', transparent: true, toneMapped: false })
-  add(body, new Mesh(new BoxGeometry(WIDTH * 0.95, 0.03, DEPTH * 0.97), seam), 0, 0.116, 0.02)
-  const seamLight = new PointLight('#ffb040', 0, 6, 1.5)
-  seamLight.position.set(0, 0.32, DEPTH / 2 + 0.5)
-  body.add(seamLight)
-
   const screenLight = new PointLight('#a8c1ff', 0, 7, 1.6)
   const seat = new Group()
   const contact = new Mesh(
@@ -221,7 +214,6 @@ export async function createNight(canvas: HTMLCanvasElement, still: boolean): Pr
   let time = '22:00'
   let jobs: Job[] = []
   let awake = 0
-  let shut = 0
   let dirty = true
   let wide = true
 
@@ -231,19 +223,15 @@ export async function createNight(canvas: HTMLCanvasElement, still: boolean): Pr
     (aspect) => {
       wide = aspect > 1.15
       seat.position.set(wide ? 0.55 : 0, 0, 0)
-      seat.scale.setScalar(wide ? 1.12 : 0.76)
+      seat.scale.setScalar(wide ? 1.12 : 0.92)
     },
     (now, step) => {
       const target = jobs.length ? 1 : 0
       const before = awake
-      const closing = minute >= LID_CLOSES ? 1 : 0
-      const swing = shut
-      shut = still ? closing : MathUtils.damp(shut, closing, 3.4, step)
-      if (Math.abs(shut - closing) < 0.001) shut = closing
       awake = still ? target : MathUtils.damp(awake, target, 3.2, step)
       if (Math.abs(awake - target) < 0.002) awake = target
       const dawn = MathUtils.smoothstep(minute, 370, 540)
-      if (dirty || awake !== before || shut !== swing) {
+      if (dirty || awake !== before) {
         for (const { material, night, dawn: day } of layers) material.color.lerpColors(night, day, dawn)
         lamps.forEach(({ color, off, on }, i) => {
           const lit = Math.max(1 - MathUtils.smoothstep(minute, off, off + 10), MathUtils.smoothstep(minute, on, on + 10)) * (1 - dawn * 0.7)
@@ -259,10 +247,8 @@ export async function createNight(canvas: HTMLCanvasElement, still: boolean): Pr
         stage.scene.environmentIntensity = 1.05 + dawn * 0.5
         paintScreen(context, awake, time, jobs)
         map.needsUpdate = true
-        lid.rotation.x = MathUtils.lerp(OPEN, CLOSED, shut)
-        screenLight.intensity = awake * (1 - shut) * 4 * (1 - dawn * 0.6)
-        seam.opacity = awake * MathUtils.smoothstep(shut, 0.9, 1)
-        seamLight.intensity = seam.opacity * 9
+        lid.rotation.x = MathUtils.lerp(DOZING, OPEN, awake)
+        screenLight.intensity = awake * 4 * (1 - dawn * 0.6)
         dirty = false
       }
       pulse.opacity = (1 - awake) * (still ? 1 : 0.5 + 0.5 * Math.sin(now / 900))

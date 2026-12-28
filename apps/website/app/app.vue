@@ -37,7 +37,7 @@ function toggleTheme() {
         <NuxtLink to="/" class="mr-auto flex items-center gap-2.5 text-xl font-[620] tracking-tight lg:mr-6"><span class="grid size-8 place-items-center rounded-[8px] bg-accent text-on-accent"><Logo class="size-6" awake /></span>NeverNap</NuxtLink>
         <NuxtLink to="/#features" class="hidden text-muted hover:text-text md:block">Features</NuxtLink>
         <NuxtLink to="/#commands" class="hidden text-muted hover:text-text md:block">Command line</NuxtLink>
-        <NuxtLink to="/changelog" class="hidden text-muted hover:text-text md:block">Changelog</NuxtLink>
+        <NuxtLink to="/#releases" class="hidden text-muted hover:text-text md:block">Releases</NuxtLink>
         <NuxtLink to="/docs" class="text-muted hover:text-text lg:mr-auto"><span class="sm:hidden">Docs</span><span class="hidden sm:inline">Documentation</span></NuxtLink>
         <button type="button" class="grid size-10 place-items-center rounded-lg text-muted hover:text-text" aria-label="Switch between light and dark" @click="toggleTheme"><Moon :size="18" class="dark:hidden" aria-hidden="true" /><Sun :size="18" class="hidden dark:block" aria-hidden="true" /></button>
         <a :href="repository" class="grid h-10 place-items-center rounded-lg border border-border bg-white/5 px-3 font-medium sm:px-4 hover:bg-white/10">GitHub</a>
