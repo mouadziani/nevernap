@@ -26,6 +26,7 @@ The installers are not signed with a paid certificate yet. On macOS, open the ap
 ## Features
 
 - Stay awake for a set time, until a moment you pick, or until a command finishes
+- Keeps going with the lid closed, on laptops that allow it
 - Stops on low battery, without a charger or when the computer gets too hot
 - Restores your power settings, even after a crash
 - Works with AI agents, one session for each
