@@ -1,0 +1,23 @@
+{
+  "name": "neversnap-workspace",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.31.0",
+  "scripts": {
+    "dev": "pnpm --filter neversnap-desktop tauri dev",
+    "build": "pnpm --filter neversnap-desktop bundle",
+    "website": "pnpm --filter neversnap-website dev",
+    "website:build": "pnpm --filter neversnap-website generate",
+    "lint": "eslint .",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "e2e": "pnpm -r e2e"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-vue": "^10.14.0",
+    "typescript": "~6.0.0",
+    "typescript-eslint": "^8.77.0"
+  }
+}
