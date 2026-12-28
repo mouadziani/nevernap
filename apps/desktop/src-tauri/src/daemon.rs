@@ -86,6 +86,15 @@ fn refresh(app: &AppHandle) {
         Ok(Reply::State(state)) => Some(*state),
         _ => None,
     };
+    if let Some(state) = &state {
+        let handle = app.clone();
+        let theme = match state.settings.theme.as_str() {
+            "light" => Some(tauri::Theme::Light),
+            "dark" => Some(tauri::Theme::Dark),
+            _ => None,
+        };
+        let _ = app.run_on_main_thread(move || handle.set_theme(theme));
+    }
     *app.state::<App>().state.lock().unwrap() = state;
     tray::update(app);
     let _ = app.emit("changed", ());
