@@ -1,5 +1,66 @@
 [
   {
+    "version": "0.1.2",
+    "date": "2026-12-28",
+    "changes": [
+      "On Linux, the panel stays open when NeverNap starts before the rest of the desktop is ready."
+    ],
+    "notes_url": "https://github.com/mouadziani/nevernap/releases/tag/v0.1.2",
+    "checksums_url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.2/SHA256SUMS",
+    "files": {
+      "linux-rpm-arm64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.2/NeverNap-0.1.2-1.aarch64.rpm",
+        "size": 8311546,
+        "sha256": "0d32130f9b005e7c9036d5ed5745381ef74e08933e0a1b130aa33a8c31ad5de1"
+      },
+      "linux-rpm-x64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.2/NeverNap-0.1.2-1.x86_64.rpm",
+        "size": 9665522,
+        "sha256": "5b73db413185976da049367ba3c950614b8c193779ebe409f16b25f3931ca464"
+      },
+      "linux-appimage-arm64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.2/NeverNap_0.1.2_aarch64.AppImage",
+        "size": 84396552,
+        "sha256": "d52ddfa68cfe81c4a26bccd1e1ca9fdbe62bb2efacbf7c3f08d0fe897b6e9b4f"
+      },
+      "macos-arm64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.2/NeverNap_0.1.2_aarch64.dmg",
+        "size": 5951496,
+        "sha256": "27ba91e47a9131acc8d777c84cc759fba5a9af3c9a369ea9f8e2e566d18a76f8"
+      },
+      "linux-appimage-x64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.2/NeverNap_0.1.2_amd64.AppImage",
+        "size": 87579128,
+        "sha256": "55663d36cf785d279a6d020880d1eaf074a87837b2f4ce612b0944592af7e206"
+      },
+      "linux-deb-x64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.2/NeverNap_0.1.2_amd64.deb",
+        "size": 9659244,
+        "sha256": "3b8d2829bd50ffc7e6daf5030b44547bb14dada94f5352d9c5467c6309a8fdd7"
+      },
+      "windows-arm64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.2/NeverNap_0.1.2_arm64-setup.exe",
+        "size": 4184334,
+        "sha256": "73457937a92b69e75198a0153fcc283b5a3c4bcf6b739ff7a8a3c13ee5df411d"
+      },
+      "linux-deb-arm64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.2/NeverNap_0.1.2_arm64.deb",
+        "size": 8305310,
+        "sha256": "3903777b0767f616cfc8351e989de45ff21b090b23f20ad6b49f56c615ef18f7"
+      },
+      "windows-x64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.2/NeverNap_0.1.2_x64-setup.exe",
+        "size": 4851044,
+        "sha256": "7cf2ab390acd6d8b1d2990592d603fb4aee8eb3dab94b2c5d387cb46752a1e27"
+      },
+      "macos-x64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.2/NeverNap_0.1.2_x64.dmg",
+        "size": 6465868,
+        "sha256": "4c3a42a8932bd152c62e6b81d21d72429891b053636eb82163e563029cda8aa0"
+      }
+    }
+  },
+  {
     "version": "0.1.1",
     "date": "2026-12-28",
     "changes": [
