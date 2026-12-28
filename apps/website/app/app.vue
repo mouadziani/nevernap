@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { Moon, Sun } from '@lucide/vue'
+import { Heart, Moon, Sun } from '@lucide/vue'
 import { Logo } from '@nevernap/ui'
+import { author, donate } from '~/data/links'
 
 const repository = 'https://github.com/mouadziani/nevernap'
 const route = useRoute()
@@ -33,26 +34,28 @@ function toggleTheme() {
   <div class="min-h-screen bg-bg font-site text-text antialiased">
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-30 focus:m-2 focus:rounded-lg focus:bg-text focus:px-3 focus:py-2 focus:text-bg">Skip to content</a>
     <header>
-      <nav class="mx-auto flex h-20 max-w-[1440px] items-center gap-x-2 px-5 text-[15px] sm:gap-x-8 sm:px-10" aria-label="Main">
+      <nav class="mx-auto flex h-20 max-w-[1440px] items-center gap-x-2 px-5 text-[15px] sm:gap-x-5 sm:px-10 lg:gap-x-8" aria-label="Main">
         <NuxtLink to="/" class="mr-auto flex items-center gap-2.5 text-xl font-[620] tracking-tight lg:mr-6"><span class="grid size-8 place-items-center rounded-[8px] bg-accent text-on-accent"><Logo class="size-6" awake /></span>NeverNap</NuxtLink>
         <NuxtLink to="/#features" class="hidden text-muted hover:text-text md:block">Features</NuxtLink>
-        <NuxtLink to="/#commands" class="hidden text-muted hover:text-text md:block">Command line</NuxtLink>
-        <NuxtLink to="/#releases" class="hidden text-muted hover:text-text md:block">Releases</NuxtLink>
+        <NuxtLink to="/#commands" class="hidden text-muted hover:text-text lg:block">Command line</NuxtLink>
+        <NuxtLink to="/changelog" class="hidden text-muted hover:text-text md:block">Changelog</NuxtLink>
         <NuxtLink to="/docs" class="text-muted hover:text-text lg:mr-auto"><span class="sm:hidden">Docs</span><span class="hidden sm:inline">Documentation</span></NuxtLink>
         <button type="button" class="grid size-10 place-items-center rounded-lg text-muted hover:text-text" aria-label="Switch between light and dark" @click="toggleTheme"><Moon :size="18" class="dark:hidden" aria-hidden="true" /><Sun :size="18" class="hidden dark:block" aria-hidden="true" /></button>
+        <a :href="donate" class="hidden h-10 items-center gap-2 rounded-lg border border-border bg-white/5 px-3 font-medium hover:bg-white/10 sm:-mr-2.5 sm:flex lg:-mr-5 lg:px-4"><Heart :size="16" class="text-accent-text" aria-hidden="true" /><span class="sr-only lg:not-sr-only">Donate</span></a>
         <a :href="repository" class="grid h-10 place-items-center rounded-lg border border-border bg-white/5 px-3 font-medium sm:px-4 hover:bg-white/10">GitHub</a>
       </nav>
     </header>
     <main id="main"><NuxtPage /></main>
     <footer class="border-t border-border">
       <div class="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-6 gap-y-3 px-5 py-9 sm:px-10 text-sm text-muted">
-        <span class="mr-auto">© 2026 NeverNap</span>
+        <span class="mr-auto max-sm:w-full">© 2026 NeverNap. Made by <a :href="author" class="ns-link font-medium text-text">Mouad Ziani</a></span>
         <NuxtLink to="/#download" class="hover:text-text">Downloads</NuxtLink>
         <NuxtLink to="/docs" class="hover:text-text">Documentation</NuxtLink>
         <NuxtLink to="/#faq" class="hover:text-text">FAQ</NuxtLink>
         <NuxtLink to="/changelog" class="hover:text-text">Changelog</NuxtLink>
         <NuxtLink to="/privacy" class="hover:text-text">Privacy</NuxtLink>
         <a :href="repository" class="hover:text-text">GitHub</a>
+        <a :href="donate" class="hover:text-text">Donate</a>
       </div>
     </footer>
   </div>

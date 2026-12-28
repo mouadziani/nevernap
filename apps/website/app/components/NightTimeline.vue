@@ -15,7 +15,8 @@ const night = [
 
 const hours = ['22:00', '00:00', '02:00', '04:00', '06:00']
 
-const moment = ref(190)
+const lidCloses = 60
+const moment = ref(35)
 const playing = ref(false)
 const root = ref<HTMLElement>()
 const at = computed(() => {
@@ -25,7 +26,10 @@ const at = computed(() => {
     .map(([name, from, to]) => ({ name, progress: (minute - minutes(from)) / (minutes(to) - minutes(from)) }))
   const whole = Math.floor(minute)
   const time = `${String((22 + Math.floor(whole / 60)) % 24).padStart(2, '0')}:${String(whole % 60).padStart(2, '0')}`
-  return { minute, jobs, time, text: jobs.length ? `${jobs.length} ${jobs.length === 1 ? 'job' : 'jobs'} running, awake` : minute < minutes('22:20') ? 'Nothing running yet' : 'Nothing left to do, asleep' }
+  const closed = minute >= lidCloses
+  const title = !jobs.length ? (closed ? ['Work done.', 'Now it sleeps.'] : ['Nothing running.', 'It can sleep.']) : closed ? ['Lid closed.', 'Still awake.'] : ['Lid open.', 'Awake.']
+  const status = jobs.length ? `${jobs.length} ${jobs.length === 1 ? 'job' : 'jobs'} running` : closed ? 'All jobs finished' : 'No jobs yet'
+  return { minute, jobs, time, title, status, text: jobs.length ? `${jobs.length} ${jobs.length === 1 ? 'job' : 'jobs'} running, ${closed ? 'lid closed, ' : ''}awake` : minute < minutes('22:20') ? 'Nothing running yet' : 'Nothing left to do, asleep' }
 })
 
 const { canvas, status, scene } = useScene(
@@ -39,6 +43,7 @@ let visible = true
 let views: IntersectionObserver | undefined
 onMounted(() => {
   playing.value = !matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (!playing.value) moment.value = 120
   views = new IntersectionObserver((entries) => (visible = entries.at(-1)!.isIntersecting))
   views.observe(root.value!)
   timer = setInterval(() => {
@@ -55,11 +60,12 @@ onUnmounted(() => {
   <div ref="root" class="scene">
     <div class="dawn" :style="{ opacity: Math.max(0, (at.minute - 360) / 180) }" aria-hidden="true"></div>
     <canvas ref="canvas" class="absolute inset-0 size-full transition-opacity duration-700" :class="shown[status]" aria-hidden="true"></canvas>
+    <p class="caption absolute top-6 left-6 text-[clamp(2rem,4.4vw,4rem)] leading-[1.05] font-[600] tracking-[-0.03em] sm:top-9 sm:left-10" aria-hidden="true">{{ at.title[0] }}<br /><span class="transition-colors duration-500" :class="at.jobs.length ? 'text-[#ffb938]' : 'text-white/60'">{{ at.title[1] }}</span></p>
     <div class="relative flex min-h-[inherit] flex-col justify-end p-3 sm:p-5">
       <div class="panel">
         <div class="flex items-center gap-3">
           <span class="grid size-9 flex-none place-items-center rounded-full transition-colors duration-300" :class="at.jobs.length ? 'bg-[#ffb938] text-[#1a1407]' : 'bg-white/15'"><Logo class="size-5" :awake="at.jobs.length > 0" /></span>
-          <p class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3" aria-hidden="true"><span class="w-[3.6em] text-xl font-[660] tabular-nums">{{ at.time }}</span><span class="text-[15px] text-white/80">{{ at.text }}</span></p>
+          <p class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3" aria-hidden="true"><span class="w-[3.6em] text-xl font-[660] tabular-nums">{{ at.time }}</span><span class="text-[15px] text-white/80">{{ at.status }}</span></p>
           <button type="button" class="play" :aria-label="playing ? 'Pause the night' : 'Play the night'" @click="playing = !playing"><component :is="playing ? Pause : Play" :size="15" fill="currentColor" :stroke-width="1" /></button>
         </div>
         <div class="lanes" :style="{ '--at': at.minute / 540 }">
@@ -71,6 +77,7 @@ onUnmounted(() => {
             <p></p>
             <div class="relative h-4 text-xs text-white/70 tabular-nums"><span v-for="hour in hours" :key="hour" class="absolute" :style="{ left: place(hour, hour).left }">{{ hour }}</span></div>
           </div>
+          <div class="mark" aria-hidden="true"><div :style="{ left: `${lidCloses / 5.4}%` }"><span>Lid closes</span></div></div>
           <div class="cursor" aria-hidden="true"><div></div></div>
           <input v-model="moment" type="range" min="0" max="540" step="1" aria-label="Time of night" :aria-valuetext="`${at.time}, ${at.text}`" @input="playing = false" />
         </div>
@@ -87,6 +94,9 @@ onUnmounted(() => {
   border-radius: 1rem;
   background: linear-gradient(#04060f, #0c1430 40%, #1c2a57 62%, #0a0d18 63%);
   color: #fff;
+}
+.caption {
+  text-shadow: 0 0 0.6em rgb(6 10 28 / 0.9), 0 0 0.2em rgb(6 10 28 / 0.5);
 }
 .dawn {
   position: absolute;
@@ -135,11 +145,31 @@ onUnmounted(() => {
   border-radius: 999px;
   transition: background-color 0.3s;
 }
+.mark,
 .cursor,
 .lanes > input {
   position: absolute;
   inset: 0;
 }
+.mark {
+  display: none;
+}
+.mark > div {
+  position: absolute;
+  inset-block: 0 1.125rem;
+  border-left: 1px dashed rgb(255 255 255 / 0.5);
+}
+.mark span {
+  position: absolute;
+  top: 100%;
+  display: none;
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  white-space: nowrap;
+  color: #ffb938;
+  transform: translateX(-50%);
+}
+.mark,
 .cursor {
   pointer-events: none;
 }
@@ -185,12 +215,21 @@ onUnmounted(() => {
     grid-template-columns: 10rem 1fr;
     align-items: center;
   }
+  .mark {
+    display: block;
+  }
+  .mark,
   .cursor,
   .lanes > input {
     left: 10rem;
   }
   .lanes > input {
     width: calc(100% - 10rem);
+  }
+}
+@media (min-width: 1024px) {
+  .mark span {
+    display: block;
   }
 }
 </style>

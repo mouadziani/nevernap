@@ -83,8 +83,10 @@ test('search engines get complete metadata', async ({ page, request }) => {
 
 test('the demo simulates sessions', async ({ page }) => {
   await page.goto('/')
-  const demo = page.locator('figure')
+  const demo = page.locator('figure').first()
   await expect(page.getByText('It does not change your computer.')).toBeVisible()
+  await page.getByRole('button', { name: 'Try it yourself' }).click()
+  await expect(demo.locator('.cursor')).toBeHidden()
   await demo.getByText('1h', { exact: true }).click()
   await demo.getByRole('switch', { name: 'Keep Awake' }).click()
   await expect(demo.getByRole('timer')).toHaveText(/^(01:00:00|00:59:5\d)$/)
@@ -100,6 +102,77 @@ test('the demo simulates sessions', async ({ page }) => {
   await demo.getByRole('button', { name: 'Run a build' }).click()
   await expect(demo.getByText('Until npm run build finishes')).toBeVisible()
   await expect(demo.getByText('Off, sleeps normally', { exact: true })).toBeVisible({ timeout: 15_000 })
+})
+
+test('the pointer shows how the app works', async ({ page }) => {
+  await page.goto('/')
+  const demo = page.locator('figure').first()
+  await demo.scrollIntoViewIfNeeded()
+  await expect(demo.locator('.cursor')).toBeVisible()
+  await expect(demo.getByRole('timer', { includeHidden: true })).toHaveText(/^0[34]:/, { timeout: 20_000 })
+  await expect(demo.getByRole('timer', { includeHidden: true })).toHaveText(/^04:59:/, { timeout: 20_000 })
+  await expect(demo.getByText('Awake, even with lid closed')).toBeVisible()
+  await expect(demo.getByText('npm run build', { exact: true })).toBeVisible({ timeout: 20_000 })
+  await page.getByRole('button', { name: 'Pause the demo' }).click()
+  await expect(demo.locator('.cursor')).toBeHidden()
+  await page.getByRole('button', { name: 'Play the demo' }).click()
+  await expect(demo.locator('.cursor')).toBeVisible()
+})
+
+test('each feature plays its own demo', async ({ page }) => {
+  await page.goto('/')
+  const stories = [
+    ['It ends when the command does', 'job', ['Until npm run build finishes', 'Built. 214 files written.', 'Off, sleeps normally']],
+    ['Agents ask for their own time', 'agent', ['nevernap: start_session, 2 hours', 'All 412 tests pass.', 'Off, sleeps normally']],
+    ['Any length you like', 'length', ['until you stop it', 'Awake, screen can turn off']],
+    ['Unplugged? You decide', 'battery', ['You’re on battery', 'Awake, screen can turn off']],
+  ] as const
+  for (const [title, name, texts] of stories) {
+    await page.getByText(title, { exact: true }).click()
+    const demo = page.locator(`figure.${name}`)
+    await demo.scrollIntoViewIfNeeded()
+    for (const text of texts) await expect(demo.getByText(text, { exact: true })).toBeVisible({ timeout: 25_000 })
+    await page.getByRole('button', { name: `Pause the ${name} demo` }).click()
+  }
+})
+
+test('features advance until one is chosen', async ({ page }) => {
+  await page.goto('/')
+  const feature = (name: RegExp) => page.getByRole('radio', { name })
+  await page.locator('#features figure').scrollIntoViewIfNeeded()
+  await expect(feature(/^It ends/)).toBeChecked()
+  await expect(feature(/^Agents ask/)).toBeChecked({ timeout: 30_000 })
+  await expect(page.locator('figure.agent')).toBeVisible()
+  await page.getByText('Unplugged? You decide', { exact: true }).click()
+  const demo = page.locator('figure.battery')
+  for (const text of ['You’re on battery', 'Awake, screen can turn off', 'You’re on battery']) await expect(demo.getByText(text, { exact: true })).toBeVisible({ timeout: 20_000 })
+  await expect(feature(/^Unplugged/)).toBeChecked()
+})
+
+test('demos stand still with reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await expect(page.locator('figure.job').getByText('Until npm run build finishes')).toBeVisible()
+  expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true)
+  await page.getByText('Agents ask for their own time', { exact: true }).click()
+  await expect(page.locator('figure.agent').getByText('nevernap: start_session, 2 hours')).toBeVisible()
+  await expect(page.locator('figure .cursor:visible')).toHaveCount(0)
+  await expect(page.locator('figure').first().getByRole('switch', { name: 'Keep Awake' })).toBeChecked()
+  await expect(page.getByRole('button', { name: 'Play the demo' })).toBeVisible()
+})
+
+test('phone control is explained with links to both agents', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Stay in the loop from your phone' })).toBeVisible()
+  await expect(page.locator('main a[href="https://code.claude.com/docs/en/remote-control"]')).toHaveText('Claude Code')
+  await expect(page.locator('main a[href="https://learn.chatgpt.com/codex/remote-connections"]')).toHaveText('Codex')
+})
+
+test('donations go to PayPal', async ({ page }) => {
+  await page.goto('/')
+  for (const place of ['header', 'footer']) await expect(page.locator(place).getByRole('link', { name: 'Donate' })).toHaveAttribute('href', 'https://paypal.me/mouadziani')
+  await expect(page.locator('main').getByRole('link', { name: 'Donate' })).toHaveCount(0)
+  await expect(page.locator('footer').getByRole('link', { name: 'Mouad Ziani' })).toHaveAttribute('href', 'https://www.linkedin.com/in/mouad-ziani/?utm_source=nevernap.app')
 })
 
 test('the theme follows the system until it is changed', async ({ page }) => {
@@ -124,7 +197,7 @@ test('the night plays and can be explored', async ({ page }) => {
   await expect.poll(() => time.inputValue(), { timeout: 20_000 }).not.toBe(before)
   await time.fill('60')
   await expect(page.getByRole('button', { name: 'Play the night' })).toBeVisible()
-  await expect(time).toHaveAttribute('aria-valuetext', '23:00, 2 jobs running, awake')
+  await expect(time).toHaveAttribute('aria-valuetext', '23:00, 2 jobs running, lid closed, awake')
   await time.fill('540')
   await expect(time).toHaveAttribute('aria-valuetext', '07:00, Nothing left to do, asleep')
 })
@@ -149,7 +222,7 @@ test('the timeline works without WebGL', async ({ page }) => {
   await time.scrollIntoViewIfNeeded()
   await expect(page.locator('canvas')).toBeHidden({ timeout: 15_000 })
   await time.fill('60')
-  await expect(time).toHaveAttribute('aria-valuetext', '23:00, 2 jobs running, awake')
+  await expect(time).toHaveAttribute('aria-valuetext', '23:00, 2 jobs running, lid closed, awake')
 })
 
 test('the timeline stays flat without graphics hardware', async ({ page }) => {
@@ -166,11 +239,9 @@ test('the timeline stays flat without graphics hardware', async ({ page }) => {
 })
 
 test('releases are listed with their versions', async ({ page }) => {
-  for (const path of ['/', '/changelog']) {
-    await page.goto(path)
-    await expect(page.getByRole('heading', { name: /^0\.1\.2/ })).toBeVisible()
-    await expect(page.locator('ol a[href*="/releases/download/v0.1.2/"]')).toHaveCount(10)
-  }
+  await page.goto('/changelog')
+  await expect(page.getByRole('heading', { name: /^0\.1\.2/ })).toBeVisible()
+  await expect(page.locator('ol a[href*="/releases/download/v0.1.2/"]')).toHaveCount(10)
 })
 
 test('command examples switch', async ({ page }) => {
@@ -209,8 +280,8 @@ for (const [name, [userAgent, platform, place]] of Object.entries(visitors)) {
       await page.goto('/')
       await expect(page.getByText(`One switch in your ${place}`)).toBeVisible()
       await expect(page.getByText('Free and open source.', { exact: true })).toBeVisible()
-      await expect(page.locator('figure')).toHaveClass(new RegExp(name === 'phone' ? 'macos' : name))
-      await page.locator('figure').screenshot({ path: `test-results/screens/${info.project.name}-panel-${name}.png` })
+      await expect(page.locator('figure').first()).toHaveClass(new RegExp(name === 'phone' ? 'macos' : name))
+      await page.locator('figure').first().screenshot({ path: `test-results/screens/${info.project.name}-panel-${name}.png` })
       await page.getByRole('link', { name: name === 'phone' ? 'Download' : `Download for ${platform}`, exact: true }).last().click()
       await expect(page.locator('#download')).toBeInViewport()
       for (const path of ['/#download', '/downloads']) {
