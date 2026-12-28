@@ -1,0 +1,28 @@
+name: Check release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Published version to install and run
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel, windows-latest, windows-11-arm, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: scripts/check-release.sh "$VERSION"
+        shell: bash
+        env: { VERSION: '${{ inputs.version }}' }
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: 'app-${{ matrix.os }}', path: shots, if-no-files-found: ignore }
