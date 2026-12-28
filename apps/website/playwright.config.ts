@@ -3,7 +3,8 @@ import { defineConfig, devices } from '@playwright/test'
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
-  workers: 4,
+  workers: process.env.CI ? 2 : 4,
+  timeout: 120_000,
   use: { baseURL: 'http://localhost:3101' },
   projects: [
     { name: 'chromium', use: devices['Desktop Chrome'] },

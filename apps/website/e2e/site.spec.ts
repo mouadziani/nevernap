@@ -28,15 +28,17 @@ for (const colorScheme of ['light', 'dark'] as const) {
   })
 }
 
-test('no errors, no third parties and no broken links', async ({ page, request }) => {
+test('no errors, no third parties and no broken links', async ({ context, request }) => {
   const problems: string[] = []
-  page.on('console', (m) => ['error', 'warning'].includes(m.type()) && problems.push(m.text()))
-  page.on('pageerror', (e) => problems.push(e.message))
-  page.on('request', (r) => new URL(r.url()).origin === 'http://localhost:3101' || problems.push(r.url()))
+  context.on('console', (m) => ['error', 'warning'].includes(m.type()) && problems.push(m.text()))
+  context.on('weberror', (e) => problems.push(e.error().message))
+  context.on('request', (r) => new URL(r.url()).origin === 'http://localhost:3101' || problems.push(r.url()))
   const links = new Set<string>()
   for (const path of pages) {
+    const page = await context.newPage()
     await page.goto(path, { waitUntil: 'networkidle' })
     for (const href of await page.locator('a[href]').evaluateAll((all) => all.map((a) => a.getAttribute('href')!))) if (!href.startsWith('http')) links.add(new URL(href, `http://localhost:3101${path}`).href)
+    await page.close()
   }
   expect(problems).toEqual([])
   for (const link of links) {
