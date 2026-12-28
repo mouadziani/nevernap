@@ -1,6 +1,13 @@
 <script setup lang="ts">
 defineProps<{ label: string; hint?: string; disabled?: boolean }>()
 const model = defineModel<boolean>({ required: true })
+
+function change(event: Event) {
+  const input = event.target as HTMLInputElement
+  const wanted = input.checked
+  input.checked = model.value
+  model.value = wanted
+}
 </script>
 
 <template>
@@ -10,7 +17,7 @@ const model = defineModel<boolean>({ required: true })
       {{ label }}
       <span v-if="hint" class="block text-xs text-muted">{{ hint }}</span>
     </span>
-    <input v-model="model" type="checkbox" role="switch" :disabled="disabled" class="ns-switch" />
+    <input :checked="model" type="checkbox" role="switch" :disabled="disabled" class="ns-switch" @change="change" />
   </label>
 </template>
 
@@ -56,7 +63,35 @@ const model = defineModel<boolean>({ required: true })
 .ns-switch.large[aria-checked='true']::after {
   transform: translateX(18px);
 }
+.ns-switch svg {
+  position: absolute;
+  z-index: 1;
+  top: 8px;
+  left: 12px;
+  color: #3a3f4a;
+}
+.ns-switch[aria-disabled='true'] {
+  background: color-mix(in srgb, var(--ns-control) 55%, transparent);
+}
 .ns-switch:disabled {
   opacity: 0.5;
+}
+@media (forced-colors: active) {
+  .ns-switch {
+    border: 1px solid ButtonText;
+  }
+  .ns-switch::after {
+    margin: -1px;
+    background: ButtonText;
+  }
+  .ns-switch:checked,
+  .ns-switch[aria-checked='true'] {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+  .ns-switch:checked::after,
+  .ns-switch[aria-checked='true']::after {
+    background: HighlightText;
+  }
 }
 </style>

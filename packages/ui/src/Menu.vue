@@ -38,7 +38,7 @@ function leave(event: FocusEvent) {
 <template>
   <div ref="root" class="relative flex" @focusout="leave" @keydown.esc="open && ($event.stopPropagation(), close())" @keydown.down="move($event, 1)" @keydown.up="move($event, -1)">
     <button type="button" :class="triggerClass" :aria-label="label" :aria-expanded="open" aria-haspopup="menu" :disabled="disabled" @click="toggle" @mousedown.prevent><slot /></button>
-    <div v-if="open" role="menu" class="absolute z-10 min-w-42 rounded-[14px] bg-(--ns-menu) p-1.5 text-[13px] text-text shadow-[0_0_0_0.5px_rgb(0_0_0/0.2),0_12px_32px_rgb(0_0_0/0.28)]" :class="placement">
+    <div v-if="open" role="menu" class="ns-popover absolute z-10 min-w-42" :class="placement">
       <button v-for="[text, value] in items" :key="value" type="button" role="menuitem" class="block w-full rounded-lg px-2.5 py-1 text-left hover:bg-(--ns-well) focus-visible:bg-(--ns-well) focus-visible:outline-none" @click="select(value)" @mousedown.prevent>
         {{ text }}
       </button>
