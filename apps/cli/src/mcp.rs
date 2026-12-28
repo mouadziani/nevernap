@@ -17,9 +17,9 @@ pub fn run(executable: &Path) -> Result<(), Error> {
     let client = Client { source: Source::Agent, owner: Some(format!("mcp:{}", uuid::Uuid::new_v4())) };
     let mut server = Server { client, executable, initialized: false };
     let mut output = std::io::stdout().lock();
-    for line in std::io::stdin().lock().lines() {
+    for line in std::io::stdin().lock().split(b'\n') {
         let line = line.map_err(Error::internal)?;
-        if line.trim().is_empty() {
+        if line.trim_ascii().is_empty() {
             continue;
         }
         if let Some(response) = server.answer(&line) {
@@ -39,11 +39,23 @@ struct Server<'a> {
 }
 
 impl Server<'_> {
-    fn answer(&mut self, line: &str) -> Option<Value> {
-        let Ok(message) = serde_json::from_str::<Value>(line) else {
-            return Some(json!({"jsonrpc": "2.0", "id": null, "error": {"code": -32700, "message": "Parse error"}}));
+    fn answer(&mut self, line: &[u8]) -> Option<Value> {
+        match serde_json::from_slice(line) {
+            Ok(Value::Array(batch)) if !batch.is_empty() => {
+                let answers: Vec<_> = batch.iter().filter_map(|message| self.reply(message)).collect();
+                (!answers.is_empty()).then_some(Value::Array(answers))
+            }
+            Ok(message) => self.reply(&message),
+            Err(_) => Some(json!({"jsonrpc": "2.0", "id": null, "error": {"code": -32700, "message": "Parse error"}})),
+        }
+    }
+
+    fn reply(&mut self, message: &Value) -> Option<Value> {
+        let id = match message.get("id") {
+            Some(id) => id.clone(),
+            None if message["method"].is_string() => return None,
+            None => Value::Null,
         };
-        let id = message.get("id")?.clone();
         let result = match message["method"].as_str() {
             Some(method) if message["jsonrpc"] == "2.0" => self.dispatch(method, &message["params"]),
             _ => Err(Fault(-32600, "Invalid request".into(), None)),
