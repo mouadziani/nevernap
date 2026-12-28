@@ -79,12 +79,12 @@ pub fn install_cli() -> Result<(), Error> {
 
 #[tauri::command(async)]
 pub fn uninstall(app: AppHandle) -> Result<(), Error> {
-    daemon::request(Command::Shutdown)?;
+    daemon::leave()?;
     let _ = app.autolaunch().disable();
     if let Some(link) = cli_link().filter(|l| is_ours(l)) {
-        std::fs::remove_file(link).map_err(Error::internal)?;
+        std::fs::remove_file(link).inspect_err(|_| daemon::stay()).map_err(Error::internal)?;
     }
-    std::fs::remove_dir_all(paths::data_dir()).map_err(Error::internal)?;
+    std::fs::remove_dir_all(paths::data_dir()).inspect_err(|_| daemon::stay()).map_err(Error::internal)?;
     let exe = std::env::current_exe().map_err(Error::internal)?;
     if cfg!(target_os = "macos") {
         let bundle = exe.ancestors().find(|p| p.extension().is_some_and(|e| e == "app")).unwrap_or(&exe);
@@ -146,7 +146,7 @@ pub fn set_open_at_login(app: AppHandle, enabled: bool) -> Result<(), Error> {
 #[tauri::command(async)]
 pub fn quit(app: AppHandle, stop_sessions: bool) -> Result<(), Error> {
     if stop_sessions {
-        daemon::request(Command::Shutdown)?;
+        daemon::leave()?;
     }
     app.exit(0);
     Ok(())
@@ -179,8 +179,8 @@ pub async fn install_update(app: AppHandle) -> Result<(), Error> {
     let update = find_update(&app).await?.ok_or_else(|| Error::invalid("There is no update."))?;
     let package = update.download(|_, _| {}, || {}).await.map_err(Error::internal)?;
     idle()?;
-    daemon::request(Command::Shutdown)?;
-    update.install(package).map_err(Error::internal)?;
+    daemon::leave()?;
+    update.install(package).inspect_err(|_| daemon::stay()).map_err(Error::internal)?;
     app.restart()
 }
 

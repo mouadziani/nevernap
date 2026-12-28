@@ -3,6 +3,7 @@ use nevernap_core::client::{Connection, executable};
 use nevernap_core::*;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_notification::NotificationExt;
@@ -34,8 +35,27 @@ fn keep_copy(bundled: &Path, dir: &Path) -> std::io::Result<PathBuf> {
     Ok(copy)
 }
 
+static LEAVING: AtomicBool = AtomicBool::new(false);
+
+fn connect() -> Result<Connection, Error> {
+    if LEAVING.load(Ordering::SeqCst) {
+        return Err(Error::new(ErrorCode::DaemonUnavailable, "NeverNap is closing."));
+    }
+    Connection::open_or_start(&program()?)
+}
+
 pub fn request(command: Command) -> Result<Reply, Error> {
-    Connection::open_or_start(&program()?)?.request(&DESKTOP, command)
+    connect()?.request(&DESKTOP, command)
+}
+
+pub fn leave() -> Result<(), Error> {
+    let mut connection = connect()?;
+    LEAVING.store(true, Ordering::SeqCst);
+    connection.request(&DESKTOP, Command::Shutdown).map(drop).inspect_err(|_| stay())
+}
+
+pub fn stay() {
+    LEAVING.store(false, Ordering::SeqCst);
 }
 
 pub fn follow(app: AppHandle) {
@@ -49,8 +69,7 @@ pub fn follow(app: AppHandle) {
     std::thread::spawn(move || {
         loop {
             refresh(&app);
-            let events = program().and_then(|exe| Connection::open_or_start(&exe));
-            let _ = events.and_then(|connection| {
+            let _ = connect().and_then(|connection| {
                 connection.subscribe(&DESKTOP, |event| {
                     refresh(&app);
                     notify(&app, &event);
