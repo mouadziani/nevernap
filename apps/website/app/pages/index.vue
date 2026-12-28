@@ -63,7 +63,7 @@ const place = computed(() => ({ macos: 'menu bar', windows: 'taskbar', linux: 't
           <dd class="mt-2 leading-6 text-pretty text-muted">{{ text }}</dd>
         </div>
       </dl>
-      <p class="mt-8 text-muted">See <NuxtLink to="/docs#compatibility" class="ns-link">what has been tested</NuxtLink> on each system.</p>
+      <p class="mt-8 text-muted">See <NuxtLink to="/docs#compatibility" class="ns-link">what each system supports</NuxtLink>.</p>
     </section>
 
     <section id="commands" class="grid items-center gap-x-20 gap-y-12 border-t border-border py-12 sm:py-18 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">

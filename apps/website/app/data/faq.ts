@@ -16,7 +16,7 @@ export const faq = [
   ['How do I uninstall NeverNap?', 'Open Settings, then Advanced, and choose Uninstall. Sessions end, power settings are restored and NeverNap’s data is deleted. On macOS, then move the app to the Trash. On Linux, remove the package with your package manager.'],
   [
     'Which operating systems are supported?',
-    `${compatibility.map((c) => `${c.system} ${c.versions}`).join('; ')}. ${released.length ? '' : 'There is no public release yet. '}The documentation lists what has been tested so far.`,
+    `${compatibility.map((c) => `${c.system} ${c.versions}`).join('; ')}. ${released.length ? '' : 'There is no public release yet. '}`.trim(),
   ],
-  ['Is NeverNap free?', 'Yes. NeverNap is free and open source. The code is on GitHub.'],
+  ['Is NeverNap free?', 'Yes. NeverNap is free and open source under the MIT License.'],
 ] as const
