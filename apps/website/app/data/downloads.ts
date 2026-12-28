@@ -23,6 +23,7 @@ export const platforms = {
       option('linux-deb-x64', 'Debian and Ubuntu, x64'),
       option('linux-rpm-x64', 'Fedora, x64'),
       option('linux-appimage-x64', 'AppImage, x64'),
+      option('linux-appimage-arm64', 'AppImage, ARM64'),
       option('linux-deb-arm64', 'Debian and Ubuntu, ARM64'),
       option('linux-rpm-arm64', 'Fedora, ARM64'),
     ],

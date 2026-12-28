@@ -12,6 +12,7 @@ const kinds = [
   [/\.x86_64\.rpm$/, 'linux-rpm-x64'],
   [/\.aarch64\.rpm$/, 'linux-rpm-arm64'],
   [/_amd64\.AppImage$/, 'linux-appimage-x64'],
+  [/_aarch64\.AppImage$/, 'linux-appimage-arm64'],
 ]
 const updates = [
   [/_aarch64\.app\.tar\.gz$/, 'darwin-aarch64'],
@@ -19,6 +20,7 @@ const updates = [
   [/_x64-setup\.exe$/, 'windows-x86_64'],
   [/_arm64-setup\.exe$/, 'windows-aarch64'],
   [/_amd64\.AppImage$/, 'linux-x86_64'],
+  [/_aarch64\.AppImage$/, 'linux-aarch64'],
 ]
 
 export function manifest(directory, version, repository) {
