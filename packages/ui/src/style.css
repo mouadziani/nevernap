@@ -13,9 +13,13 @@
   --ns-panel: #eceef2;
   --ns-tile: #ffffff;
   --ns-menu: #ffffff;
+  --ns-knob: #ffffff;
   --ns-glass: rgb(255 255 255 / 0.72);
   --ns-glass-hover: #ffffff;
   --ns-well: rgb(20 24 34 / 0.09);
+  --ns-primary: #16181d;
+  --ns-primary-hover: #2c3038;
+  --ns-on-primary: #ffffff;
   --ns-rim: inset 0 0.5px 0 #fff, inset 0 0 0 0.5px rgb(255 255 255 / 0.7), 0 0 0 0.5px rgb(20 24 34 / 0.14), 0 1px 3px rgb(20 24 34 / 0.12);
 }
 
@@ -31,13 +35,17 @@
     --ns-accent: #ffb938;
     --ns-accent-text: #ffc55c;
     --ns-on-accent: #1a1407;
-    --ns-danger: #ffa198;
+    --ns-danger: #ffb0a8;
     --ns-panel: #1f2126;
     --ns-tile: #2b2e35;
     --ns-menu: #33363e;
+    --ns-knob: #636874;
     --ns-glass: rgb(255 255 255 / 0.13);
     --ns-glass-hover: rgb(255 255 255 / 0.2);
     --ns-well: rgb(255 255 255 / 0.13);
+    --ns-primary: #f2f3f5;
+    --ns-primary-hover: #ffffff;
+    --ns-on-primary: #16181d;
     --ns-rim: inset 0 0.5px 0 rgb(255 255 255 / 0.28), inset 0 0 0 0.5px rgb(255 255 255 / 0.1), 0 0 0 0.5px rgb(0 0 0 / 0.35), 0 1px 3px rgb(0 0 0 / 0.3);
   }
 }
@@ -53,13 +61,17 @@
   --ns-accent: #ffb938;
   --ns-accent-text: #ffc55c;
   --ns-on-accent: #1a1407;
-  --ns-danger: #ffa198;
+  --ns-danger: #ffb0a8;
   --ns-panel: #1f2126;
   --ns-tile: #2b2e35;
   --ns-menu: #33363e;
+  --ns-knob: #636874;
   --ns-glass: rgb(255 255 255 / 0.13);
   --ns-glass-hover: rgb(255 255 255 / 0.2);
   --ns-well: rgb(255 255 255 / 0.13);
+  --ns-primary: #f2f3f5;
+  --ns-primary-hover: #ffffff;
+  --ns-on-primary: #16181d;
   --ns-rim: inset 0 0.5px 0 rgb(255 255 255 / 0.28), inset 0 0 0 0.5px rgb(255 255 255 / 0.1), 0 0 0 0.5px rgb(0 0 0 / 0.35), 0 1px 3px rgb(0 0 0 / 0.3);
 }
 
@@ -101,6 +113,7 @@
 }
 
 @utility ns-button {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -127,11 +140,53 @@
 }
 
 @utility ns-button-primary {
-  background: linear-gradient(rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 55%), #16181d;
-  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.5), inset 0 0 0 0.5px rgb(255 255 255 / 0.16), 0 0 0 0.5px rgb(0 0 0 / 0.5), 0 2px 6px rgb(20 24 34 / 0.22);
-  color: #fff;
+  background: var(--ns-primary);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+  color: var(--ns-on-primary);
   &:hover:not(:disabled) {
-    background: linear-gradient(rgb(255 255 255 / 0.28), rgb(255 255 255 / 0.05) 55%), #24272e;
+    background: var(--ns-primary-hover);
+  }
+}
+
+@utility ns-popover {
+  @media (forced-colors: active) {
+    border: 1px solid CanvasText;
+  }
+  padding: 0.375rem;
+  border-radius: 0.875rem;
+  background: var(--ns-menu);
+  color: var(--ns-text);
+  font-size: 0.8125rem;
+  box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.2), inset 0 0 0 0.5px var(--ns-border), 0 12px 32px rgb(0 0 0 / 0.28);
+}
+
+@utility ns-segments {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding: 2px;
+  border-radius: 0.625rem;
+  background: var(--ns-well);
+  & label {
+    display: grid;
+    height: 1.625rem;
+    place-items: center;
+    border-radius: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--ns-text);
+  }
+  & label:has(:checked) {
+    background: var(--ns-knob);
+    box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.12), 0 1px 2px rgb(0 0 0 / 0.2);
+  }
+  @media (forced-colors: active) {
+    & label:has(:checked) {
+      outline: 2px solid Highlight;
+    }
+  }
+  & label:has(:focus-visible) {
+    outline: 2px solid var(--ns-accent-text);
   }
 }
 
@@ -153,16 +208,6 @@
   }
 }
 
-@utility ns-field {
-  height: 1.75rem;
-  padding-inline: 0.625rem;
-  border-radius: 0.5rem;
-  border: 1px solid var(--ns-control);
-  background: var(--ns-tile);
-  color: var(--ns-text);
-  font-size: 0.8125rem;
-}
-
 @utility ns-panel {
   padding: 0.625rem;
   border-radius: 1.375rem;
@@ -181,4 +226,39 @@
   font-weight: 600;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
+}
+
+@utility ns-range {
+  appearance: none;
+  height: 1.25rem;
+  background: transparent;
+  &::-webkit-slider-runnable-track {
+    height: 0.375rem;
+    border-radius: 999px;
+    background: linear-gradient(to right, var(--ns-accent) var(--fill), var(--ns-well) var(--fill));
+  }
+  &::-moz-range-track {
+    height: 0.375rem;
+    border-radius: 999px;
+    background: linear-gradient(to right, var(--ns-accent) var(--fill), var(--ns-well) var(--fill));
+  }
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.5rem;
+    height: 1rem;
+    border: 0;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.16), 0 1px 4px rgb(0 0 0 / 0.28);
+    margin-top: -0.3125rem;
+  }
+  &::-moz-range-thumb {
+    appearance: none;
+    width: 1.5rem;
+    height: 1rem;
+    border: 0;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.16), 0 1px 4px rgb(0 0 0 / 0.28);
+  }
 }

@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed, ref, useId, watch } from 'vue'
+import EndPicker from './EndPicker.vue'
+import Stepper from './Stepper.vue'
 import { customDuration, durationUntil, type CustomDuration } from './format'
 
-const props = defineProps<{ initial: number }>()
+const props = defineProps<{ initial: number; now: Date; errorId: string }>()
 const model = defineModel<CustomDuration | 'unlimited'>({ required: true })
 
 const presets = [
@@ -18,13 +20,20 @@ const known = props.initial === 0 || presets.some(([, seconds]) => seconds === p
 const choice = ref<number | 'unlimited' | 'custom'>(props.initial === 0 ? 'unlimited' : known ? props.initial : 'custom')
 const position = computed(() => stops.findIndex(([, value]) => value === choice.value))
 const mode = ref<'length' | 'end'>('length')
-const start = known ? 7200 : props.initial
-const days = ref<number | ''>(Math.floor(start / 86400))
-const hours = ref<number | ''>(Math.floor((start % 86400) / 3600))
-const minutes = ref<number | ''>(Math.floor((start % 3600) / 60))
-const end = ref('')
+const start = known ? 7200 : Math.max(60, props.initial)
+const days = ref(Math.floor(start / 86400))
+const hours = ref(Math.floor((start % 86400) / 3600))
+const minutes = ref(Math.floor((start % 3600) / 60))
+const soon = () => new Date(Math.ceil((props.now.getTime() + 7200_000) / 900_000) * 900_000)
+const end = ref(soon())
+const renew = () => end.value <= props.now && (end.value = soon())
+watch([choice, mode], renew)
+watch(
+  () => props.now.getTime(),
+  (now, before) => now - before > 60_000 && renew(),
+)
 
-const custom = computed(() => (mode.value === 'end' ? durationUntil(end.value) : customDuration(days.value || 0, hours.value || 0, minutes.value || 0)))
+const custom = computed(() => (mode.value === 'end' ? durationUntil(end.value, props.now) : customDuration(days.value, hours.value, minutes.value)))
 const error = computed(() => (choice.value === 'custom' && 'error' in custom.value ? custom.value.error : ''))
 
 watch(
@@ -44,21 +53,20 @@ watch(
         <input v-model="choice" type="radio" :name="group" :value="seconds" class="sr-only" :aria-label="seconds === 'unlimited' ? 'Until I stop it' : label" /><span aria-hidden="true">{{ label }}</span>
       </label>
     </div>
-    <label class="custom mt-1.5 inline-flex h-6 items-center rounded text-xs"><input v-model="choice" type="radio" :name="group" value="custom" class="sr-only" />Custom</label>
+    <label class="custom mt-1.5 inline-flex h-6 items-center rounded-full px-2.5 text-xs"><input v-model="choice" type="radio" :name="group" value="custom" class="sr-only" />Custom</label>
 
-    <div v-if="choice === 'custom'" class="mt-2 text-xs">
-      <div v-if="mode === 'length'" class="grid grid-cols-3 gap-2">
-        <label class="text-muted">Days<input v-model.number="days" type="number" min="0" max="7" class="ns-field mt-1 w-full" /></label>
-        <label class="text-muted">Hours<input v-model.number="hours" type="number" min="0" max="168" class="ns-field mt-1 w-full" /></label>
-        <label class="text-muted">Minutes<input v-model.number="minutes" type="number" min="0" max="59" class="ns-field mt-1 w-full" /></label>
+    <div v-if="choice === 'custom'" class="mt-2.5 text-xs">
+      <div class="ns-segments mb-3" role="radiogroup" aria-label="Set the custom time by">
+        <label><input v-model="mode" type="radio" :name="`${group}-mode`" value="length" class="sr-only" />Length</label>
+        <label><input v-model="mode" type="radio" :name="`${group}-mode`" value="end" class="sr-only" />End time</label>
       </div>
-      <label v-else class="text-muted">Ends at<input v-model="end" type="datetime-local" class="ns-field mt-1 block w-full" /></label>
-      <div class="mt-2 flex items-center justify-between gap-2">
-        <p role="status" class="text-danger">{{ error }}</p>
-        <button type="button" class="flex-none rounded underline underline-offset-2" @click="mode = mode === 'end' ? 'length' : 'end'">
-          {{ mode === 'end' ? 'Set a length' : 'Set an end time' }}
-        </button>
+      <div v-if="mode === 'length'" class="grid grid-cols-3 gap-2 text-center text-muted">
+        <div><Stepper v-model="days" label="Days" :max="7" :invalid="!!error" :describedby="errorId" /><p class="mt-1" aria-hidden="true">days</p></div>
+        <div><Stepper v-model="hours" label="Hours" :max="168" :invalid="!!error" :describedby="errorId" /><p class="mt-1" aria-hidden="true">hours</p></div>
+        <div><Stepper v-model="minutes" label="Minutes" :max="999" :step="5" :invalid="!!error" :describedby="errorId" /><p class="mt-1" aria-hidden="true">minutes</p></div>
       </div>
+      <EndPicker v-else v-model="end" :now="now" :invalid="!!error" :describedby="errorId" />
+      <p :id="errorId" role="status" class="text-danger" :class="error && 'mt-2'">{{ error }}</p>
     </div>
   </fieldset>
 </template>
@@ -127,18 +135,16 @@ watch(
   box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.16), 0 1px 4px rgb(0 0 0 / 0.28);
 }
 .custom {
-  color: var(--ns-muted);
-  text-decoration: underline;
-  text-decoration-color: var(--ns-control);
-  text-underline-offset: 3px;
-}
-.custom:hover,
-.custom:has(:checked) {
+  background: var(--ns-well);
   color: var(--ns-text);
+}
+.custom:has(:checked) {
+  background: var(--ns-accent);
+  color: var(--ns-on-accent);
+  font-weight: 600;
 }
 .stop:has(:focus-visible),
 .custom:has(:focus-visible) {
-  border-radius: 0.375rem;
   outline: 2px solid var(--ns-accent-text);
   outline-offset: 1px;
 }
