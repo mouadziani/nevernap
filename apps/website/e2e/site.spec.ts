@@ -101,6 +101,43 @@ test('the theme follows the system until it is changed', async ({ page }) => {
   expect(await background()).toBe('rgb(255, 255, 255)')
 })
 
+test('the night plays and can be explored', async ({ page }) => {
+  await page.goto('/')
+  const time = page.getByRole('slider', { name: 'Time of night' })
+  await time.scrollIntoViewIfNeeded()
+  await expect(page.getByRole('button', { name: 'Pause the night' })).toBeVisible()
+  const before = await time.inputValue()
+  await expect.poll(() => time.inputValue()).not.toBe(before)
+  await time.fill('60')
+  await expect(page.getByRole('button', { name: 'Play the night' })).toBeVisible()
+  await expect(time).toHaveAttribute('aria-valuetext', '23:00, 2 jobs running, awake')
+  await time.fill('540')
+  await expect(time).toHaveAttribute('aria-valuetext', '07:00, Nothing left to do, asleep')
+})
+
+test('the night stands still with reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const time = page.getByRole('slider', { name: 'Time of night' })
+  await time.scrollIntoViewIfNeeded()
+  await expect(page.getByRole('button', { name: 'Play the night' })).toBeVisible()
+  const before = await time.inputValue()
+  await page.waitForTimeout(500)
+  expect(await time.inputValue()).toBe(before)
+})
+
+test('the timeline works without WebGL', async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null
+  })
+  await page.goto('/')
+  const time = page.getByRole('slider', { name: 'Time of night' })
+  await time.scrollIntoViewIfNeeded()
+  await expect(page.locator('canvas')).toBeHidden({ timeout: 15_000 })
+  await time.fill('60')
+  await expect(time).toHaveAttribute('aria-valuetext', '23:00, 2 jobs running, awake')
+})
+
 test('releases are listed with their versions', async ({ page }) => {
   for (const path of ['/', '/changelog']) {
     await page.goto(path)

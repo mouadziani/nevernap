@@ -49,6 +49,12 @@ const place = computed(() => ({ macos: 'menu bar', windows: 'taskbar', linux: 't
       <li v-for="[name, path] in systems" :key="name" class="flex items-center gap-3 text-xl font-medium text-muted"><svg viewBox="0 0 24 24" class="size-7 flex-none" fill="currentColor" aria-hidden="true"><path :d="path" /></svg>{{ name }}</li>
     </ul>
 
+    <section class="border-t border-border py-12 sm:py-18" aria-labelledby="night">
+      <h2 id="night" class="text-[clamp(2rem,3.4vw,2.75rem)] leading-[1.1] font-[600]">It sleeps when the last job ends</h2>
+      <p class="mt-4 max-w-xl text-lg leading-7 text-muted">An example night with three jobs. The computer stays awake while something is running. Drag the slider to any time.</p>
+      <NightTimeline class="mt-8" />
+    </section>
+
     <section id="features" class="border-t border-border py-12 sm:py-18">
       <h2 class="title">What it does</h2>
       <dl class="mt-8 grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
