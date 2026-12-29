@@ -110,6 +110,14 @@ const place = computed(() => ({ macos: 'menu bar', windows: 'taskbar', linux: 't
       </div>
     </section>
 
+    <section id="compare" class="border-t border-border py-12 sm:py-18">
+      <div class="grid items-end gap-x-14 gap-y-4 lg:grid-cols-2">
+        <h2 class="title">How it compares</h2>
+        <p class="max-w-xl text-lg leading-7 text-pretty text-muted lg:justify-self-end">Other good apps keep a computer awake too. This is what each one does. <NuxtLink to="/compare" class="ns-link">Sources, and which one to choose</NuxtLink></p>
+      </div>
+      <Comparison class="mt-8" />
+    </section>
+
     <section id="faq" class="grid gap-x-16 gap-y-8 border-t border-border py-12 sm:py-18 lg:grid-cols-2">
       <h2 class="title self-start lg:sticky lg:top-16">Questions</h2>
       <div class="border-t border-border">

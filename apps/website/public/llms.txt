@@ -21,3 +21,4 @@ NeverNap is free and open source under the MIT License, for macOS, Windows and L
 - [Downloads](https://nevernap.app/downloads/)
 - [Privacy](https://nevernap.app/privacy/)
 - [Changelog](https://nevernap.app/changelog/)
+- [Comparison with Amphetamine, KeepingYouAwake, Keep Mac Awake, caffeinate and PowerToys Awake](https://nevernap.app/compare/)

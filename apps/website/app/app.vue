@@ -51,6 +51,7 @@ function toggleTheme() {
         <span class="mr-auto max-sm:w-full">© 2026 NeverNap. Made by <a :href="author" class="ns-link font-medium text-text">Mouad Ziani</a></span>
         <NuxtLink to="/#download" class="hover:text-text">Downloads</NuxtLink>
         <NuxtLink to="/docs" class="hover:text-text">Documentation</NuxtLink>
+        <NuxtLink to="/compare" class="hover:text-text">Compare</NuxtLink>
         <NuxtLink to="/#faq" class="hover:text-text">FAQ</NuxtLink>
         <NuxtLink to="/changelog" class="hover:text-text">Changelog</NuxtLink>
         <NuxtLink to="/privacy" class="hover:text-text">Privacy</NuxtLink>

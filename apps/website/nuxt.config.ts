@@ -17,5 +17,5 @@ export default defineNuxtConfig({
       ],
     },
   },
-  nitro: { prerender: { routes: ['/', '/downloads', '/docs', '/privacy', '/changelog', '/404.html'], failOnError: true } },
+  nitro: { prerender: { routes: ['/', '/downloads', '/docs', '/privacy', '/changelog', '/compare', '/404.html'], failOnError: true } },
 })

@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
-const pages = ['/', '/downloads/', '/docs/', '/privacy/', '/changelog/']
+const pages = ['/', '/downloads/', '/docs/', '/privacy/', '/changelog/', '/compare/']
 
 for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
   test(`every page fits ${width}px`, async ({ page }, info) => {
@@ -101,6 +101,16 @@ test('links go straight to the final address', async ({ page }) => {
     await page.goto(path)
     const links = await page.locator('a[href^="/"]').evaluateAll((all) => all.map((a) => new URL((a as HTMLAnchorElement).href).pathname))
     expect(links.filter((link) => !link.endsWith('/')), path).toEqual([])
+  }
+})
+
+test('the comparison has an answer for every app', async ({ page }) => {
+  for (const path of ['/', '/compare/']) {
+    await page.goto(path)
+    const table = page.getByRole('region', { name: 'NeverNap compared with other apps' })
+    await expect(table.getByRole('columnheader')).toHaveCount(6)
+    await expect(table.getByRole('rowheader')).toHaveCount(8)
+    await expect(table.locator('tbody td')).toHaveCount(48)
   }
 })
 
