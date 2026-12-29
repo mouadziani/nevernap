@@ -2,6 +2,7 @@
 import { ChevronRight } from '@lucide/vue'
 import { latest } from '~/data/downloads'
 import { faq } from '~/data/faq'
+import { guides } from '~/data/guides'
 import { systems } from '~/data/systems'
 
 const repository = 'https://github.com/mouadziani/nevernap'
@@ -119,7 +120,15 @@ const place = computed(() => ({ macos: 'menu bar', windows: 'taskbar', linux: 't
     </section>
 
     <section id="faq" class="grid gap-x-16 gap-y-8 border-t border-border py-12 sm:py-18 lg:grid-cols-2">
-      <h2 class="title self-start lg:sticky lg:top-16">Questions</h2>
+      <div class="contents lg:sticky lg:top-16 lg:block lg:self-start">
+        <h2 class="title">Questions</h2>
+        <div class="order-last lg:mt-8">
+          <h3 class="font-semibold">Guides</h3>
+          <ul class="mt-3 space-y-2 text-muted">
+            <li v-for="{ slug, title } in guides" :key="slug"><NuxtLink :to="`/guides/${slug}`" class="hover:text-text hover:underline">{{ title }}</NuxtLink></li>
+          </ul>
+        </div>
+      </div>
       <div class="border-t border-border">
         <details v-for="[question, answer] in faq" :key="question" class="group border-b border-border">
           <summary class="flex list-none items-center justify-between gap-4 py-4.5 text-[17px] font-medium [&::-webkit-details-marker]:hidden">{{ question }}<span class="text-2xl leading-none font-light text-muted transition-transform group-open:rotate-45" aria-hidden="true">+</span></summary>
