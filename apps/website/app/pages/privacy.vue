@@ -1,7 +1,5 @@
 <script setup lang="ts">
-const title = 'NeverNap Privacy'
-const description = 'What the NeverNap app stores on your computer, and what this website measures.'
-useSeoMeta({ title, description, ogTitle: title, ogDescription: description })
+useSeo('NeverNap Privacy', 'What the NeverNap app stores on your computer, and what this website measures.', [breadcrumbs(['Privacy', '/privacy'])])
 </script>
 
 <template>

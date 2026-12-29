@@ -17,7 +17,7 @@ NeverNap is free and open source under the MIT License, for macOS, Windows and L
 
 ## Pages
 
-- [Documentation](https://nevernap.app/docs)
-- [Downloads](https://nevernap.app/downloads)
-- [Privacy](https://nevernap.app/privacy)
-- [Changelog](https://nevernap.app/changelog)
+- [Documentation](https://nevernap.app/docs/)
+- [Downloads](https://nevernap.app/downloads/)
+- [Privacy](https://nevernap.app/privacy/)
+- [Changelog](https://nevernap.app/changelog/)

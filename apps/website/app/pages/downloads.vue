@@ -1,7 +1,5 @@
 <script setup lang="ts">
-const title = 'Download NeverNap'
-const description = 'NeverNap for macOS, Windows and Linux.'
-useSeoMeta({ title, description, ogTitle: title, ogDescription: description })
+useSeo('Download NeverNap for Mac, Windows and Linux', 'Download NeverNap for free: Mac with Apple silicon or Intel, Windows x64 and ARM64, and Debian, Ubuntu, Fedora or AppImage for Linux.', [breadcrumbs(['Downloads', '/downloads'])])
 </script>
 
 <template>

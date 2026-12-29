@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
-const pages = ['/', '/downloads', '/docs', '/privacy', '/changelog']
+const pages = ['/', '/downloads/', '/docs/', '/privacy/', '/changelog/']
 
 for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
   test(`every page fits ${width}px`, async ({ page }, info) => {
@@ -10,7 +10,7 @@ for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
       await page.goto(path)
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
       expect(overflow, path).toBeLessThanOrEqual(0)
-      await page.screenshot({ path: `test-results/screens/${info.project.name}-${width}-${path.slice(1) || 'home'}.png`, fullPage: true })
+      await page.screenshot({ path: `test-results/screens/${info.project.name}-${width}-${path.slice(1, -1).replaceAll('/', '-') || 'home'}.png`, fullPage: true })
     }
   })
 }
@@ -91,8 +91,17 @@ test('search engines get complete metadata', async ({ page, request }) => {
   }
   expect(titles.size).toBe(pages.length)
   await page.goto('/')
-  expect(JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!)['@type']).toBe('SoftwareApplication')
-  for (const file of ['/robots.txt', '/llms.txt', '/og.png', '/favicon.svg']) expect((await request.get(file)).status(), file).toBe(200)
+  const graph = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!)['@graph'] as { '@type': string }[]
+  expect(graph.map((entry) => entry['@type'])).toEqual(['WebSite', 'SoftwareApplication', 'FAQPage'])
+  for (const file of ['/apple-touch-icon.png', '/robots.txt', '/llms.txt', '/og.png', '/favicon.svg']) expect((await request.get(file)).status(), file).toBe(200)
+})
+
+test('links go straight to the final address', async ({ page }) => {
+  for (const path of pages) {
+    await page.goto(path)
+    const links = await page.locator('a[href^="/"]').evaluateAll((all) => all.map((a) => new URL((a as HTMLAnchorElement).href).pathname))
+    expect(links.filter((link) => !link.endsWith('/')), path).toEqual([])
+  }
 })
 
 test('the demo simulates sessions', async ({ page }) => {

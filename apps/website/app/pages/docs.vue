@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { compatibility } from '~/data/compatibility'
 
-const title = 'NeverNap Documentation'
-const description = 'Install NeverNap, use the command line, and connect Claude Code, Codex, Cursor and other agents.'
-useSeoMeta({ title, description, ogTitle: title, ogDescription: description })
+useSeo('NeverNap Documentation: Commands, MCP and Closed Lid', 'Install NeverNap on macOS, Windows or Linux, use the command line, and connect Claude Code, Codex, Cursor and other agents through MCP.', [breadcrumbs(['Documentation', '/docs'])])
 
 const commands = [
   ['start --duration 8h', 'Start a timed session, from 1 second to 168 hours. 30m, 8h, 2d and 1h30m all work.'],

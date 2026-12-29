@@ -4,17 +4,27 @@ import { latest } from '~/data/downloads'
 import { faq } from '~/data/faq'
 import { systems } from '~/data/systems'
 
-const title = 'NeverNap: Keep Your Computer Awake'
-const description = 'Keep your Mac, Windows or Linux computer awake while AI agents, builds, downloads and background tasks are running.'
-useSeoMeta({ title, description, ogTitle: title, ogDescription: description })
-useHead({
-  script: [
-    {
-      type: 'application/ld+json',
-      innerHTML: JSON.stringify({ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'NeverNap', url: 'https://nevernap.app', description, applicationCategory: 'UtilitiesApplication', operatingSystem: 'macOS, Windows, Linux' }),
-    },
-  ],
-})
+const repository = 'https://github.com/mouadziani/nevernap'
+const description = 'Free, open source app that keeps your Mac, Windows or Linux computer awake while AI agents, builds and downloads run, even with the lid closed.'
+useSeo('NeverNap: Keep Your Computer Awake, Even With the Lid Closed', description, [
+  { '@type': 'WebSite', name: 'NeverNap', url: address('/') },
+  {
+    '@type': 'SoftwareApplication',
+    name: 'NeverNap',
+    url: address('/'),
+    description,
+    image: `${site}/og.png`,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'macOS, Windows, Linux',
+    softwareVersion: latest?.version,
+    downloadUrl: address('/downloads'),
+    license: 'https://opensource.org/license/mit',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
+    sameAs: [repository],
+  },
+  { '@type': 'FAQPage', mainEntity: faq.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })) },
+])
 
 const features = [
   ['Your screen', 'It still turns off and locks while the work goes on. One switch keeps it on.'],
@@ -29,7 +39,6 @@ const demos = [
 const selected = ref(0)
 const chosen = ref(false)
 const demo = computed(() => demos[selected.value]!)
-const repository = 'https://github.com/mouadziani/nevernap'
 const { platform } = usePlatform()
 const place = computed(() => ({ macos: 'menu bar', windows: 'taskbar', linux: 'top bar' })[platform.value])
 </script>

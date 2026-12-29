@@ -1,7 +1,5 @@
 <script setup lang="ts">
-const title = 'NeverNap Changelog'
-const description = 'What is new in NeverNap.'
-useSeoMeta({ title, description, ogTitle: title, ogDescription: description })
+useSeo('NeverNap Changelog: What Is New in Each Version', 'Every NeverNap release with its date, what changed, and downloads for macOS, Windows and Linux.', [breadcrumbs(['Changelog', '/changelog'])])
 </script>
 
 <template>

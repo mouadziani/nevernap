@@ -5,18 +5,18 @@ import { analytics, author, donate } from '~/data/links'
 
 const repository = 'https://github.com/mouadziani/nevernap'
 const route = useRoute()
-const site = 'https://nevernap.app'
 useSeoMeta({
   ogSiteName: 'NeverNap',
   ogType: 'website',
-  ogUrl: () => site + route.path,
+  robots: 'index, follow, max-image-preview:large, max-snippet:-1',
+  ogUrl: () => address(route.path),
   ogImage: `${site}/og.png`,
   ogImageWidth: 1200,
   ogImageHeight: 630,
   ogImageAlt: 'NeverNap. No naps until the work is done.',
   twitterCard: 'summary_large_image',
 })
-useHead({ script: [{ innerHTML: "try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch{}", tagPosition: 'head' }, { innerHTML: `if(location.hostname==='nevernap.app'){window.dataLayer=[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${analytics}',{allow_google_signals:false,allow_ad_personalization_signals:false});var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=${analytics}';document.head.append(s)}`, tagPosition: 'head' }], link: [{ rel: 'canonical', href: () => site + route.path }] })
+useHead({ script: [{ innerHTML: "try{var t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch{}", tagPosition: 'head' }, { innerHTML: `if(location.hostname==='nevernap.app'){window.dataLayer=[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${analytics}',{allow_google_signals:false,allow_ad_personalization_signals:false});var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=${analytics}';document.head.append(s)}`, tagPosition: 'head' }], link: [{ rel: 'canonical', href: () => address(route.path) }] })
 
 function toggleTheme() {
   const root = document.documentElement
