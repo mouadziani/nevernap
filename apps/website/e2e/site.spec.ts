@@ -255,7 +255,7 @@ test('the timeline stays flat without graphics hardware', async ({ page }) => {
 test('releases are listed with their versions', async ({ page }) => {
   await page.goto('/changelog')
   await expect(page.getByRole('heading', { name: /^0\.1\.4/ })).toBeVisible()
-  await expect(page.locator('ol a[href*="/releases/download/v0.1.4/"]')).toHaveCount(10)
+  await expect(page.locator('ol a[href*="/releases/download/v0.1.5/"]')).toHaveCount(10)
 })
 
 test('command examples switch', async ({ page }) => {

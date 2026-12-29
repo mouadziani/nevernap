@@ -1,5 +1,66 @@
 [
   {
+    "version": "0.1.5",
+    "date": "2026-12-29",
+    "changes": [
+      "Fixed a rare problem where a command or a script that used NeverNap could hang until the session ended."
+    ],
+    "notes_url": "https://github.com/mouadziani/nevernap/releases/tag/v0.1.5",
+    "checksums_url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.5/SHA256SUMS",
+    "files": {
+      "linux-rpm-arm64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.5/NeverNap-0.1.5-1.aarch64.rpm",
+        "size": 8336445,
+        "sha256": "e607bc6f5d3d8aed55b6127af74329186b02eb99c8c902a146904cc7dc4951d5"
+      },
+      "linux-rpm-x64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.5/NeverNap-0.1.5-1.x86_64.rpm",
+        "size": 9688232,
+        "sha256": "371c94621161668e8a7ed97e1135e7395aeed10e7c9ad9241498d9f932b4bd48"
+      },
+      "linux-appimage-arm64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.5/NeverNap_0.1.5_aarch64.AppImage",
+        "size": 84408840,
+        "sha256": "91f15ad23a4f07b562f773c9f314b6cceebbdf771abb27fcda49363ec9481d18"
+      },
+      "macos-arm64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.5/NeverNap_0.1.5_aarch64.dmg",
+        "size": 5975583,
+        "sha256": "6fb2686d4615c88ffe8b4d80d79c7d73756ad2d6b9cfd3a99da09c1b66dbfc00"
+      },
+      "linux-appimage-x64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.5/NeverNap_0.1.5_amd64.AppImage",
+        "size": 87603704,
+        "sha256": "d626e717c19bd2d620ec187697de1e67c83c2b168beb1ceb7f47977965b72e3c"
+      },
+      "linux-deb-x64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.5/NeverNap_0.1.5_amd64.deb",
+        "size": 9682366,
+        "sha256": "bfb341448fa9f12cedc49e36c6433354e1f36ada2534674e5efe776ca4222575"
+      },
+      "windows-arm64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.5/NeverNap_0.1.5_arm64-setup.exe",
+        "size": 4197817,
+        "sha256": "53de87f20a907a8284c37f1e6bda186640cb7403f9ac2c927ff988b552764967"
+      },
+      "linux-deb-arm64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.5/NeverNap_0.1.5_arm64.deb",
+        "size": 8331122,
+        "sha256": "089694dc5216796a3f2c0e82633703d7785cba5f0223af2e1ba95676ffb3b555"
+      },
+      "windows-x64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.5/NeverNap_0.1.5_x64-setup.exe",
+        "size": 4862749,
+        "sha256": "5fb26596097be62f9b051b4e846b5496e8a6b336318be84767cddb736db18a72"
+      },
+      "macos-x64": {
+        "url": "https://github.com/mouadziani/nevernap/releases/download/v0.1.5/NeverNap_0.1.5_x64.dmg",
+        "size": 6488452,
+        "sha256": "9d8457de65e991df6eb90accec55bd57381f5e25ae12d3d4334f6cf140898920"
+      }
+    }
+  },
+  {
     "version": "0.1.4",
     "date": "2026-12-28",
     "changes": [

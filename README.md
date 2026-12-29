@@ -20,11 +20,11 @@ Or pick an installer:
 
 | System | Installer |
 | --- | --- |
-| **macOS** | [Apple silicon](https://github.com/mouadziani/nevernap/releases/download/v0.1.4/NeverNap_0.1.4_aarch64.dmg) · [Intel](https://github.com/mouadziani/nevernap/releases/download/v0.1.4/NeverNap_0.1.4_x64.dmg) |
-| **Windows** | [x64](https://github.com/mouadziani/nevernap/releases/download/v0.1.4/NeverNap_0.1.4_x64-setup.exe) · [ARM64](https://github.com/mouadziani/nevernap/releases/download/v0.1.4/NeverNap_0.1.4_arm64-setup.exe) |
-| **Debian, Ubuntu** | [x64](https://github.com/mouadziani/nevernap/releases/download/v0.1.4/NeverNap_0.1.4_amd64.deb) · [ARM64](https://github.com/mouadziani/nevernap/releases/download/v0.1.4/NeverNap_0.1.4_arm64.deb) |
-| **Fedora** | [x64](https://github.com/mouadziani/nevernap/releases/download/v0.1.4/NeverNap-0.1.4-1.x86_64.rpm) · [ARM64](https://github.com/mouadziani/nevernap/releases/download/v0.1.4/NeverNap-0.1.4-1.aarch64.rpm) |
-| **Other Linux** | [AppImage x64](https://github.com/mouadziani/nevernap/releases/download/v0.1.4/NeverNap_0.1.4_amd64.AppImage) · [AppImage ARM64](https://github.com/mouadziani/nevernap/releases/download/v0.1.4/NeverNap_0.1.4_aarch64.AppImage) |
+| **macOS** | [Apple silicon](https://github.com/mouadziani/nevernap/releases/download/v0.1.5/NeverNap_0.1.5_aarch64.dmg) · [Intel](https://github.com/mouadziani/nevernap/releases/download/v0.1.5/NeverNap_0.1.5_x64.dmg) |
+| **Windows** | [x64](https://github.com/mouadziani/nevernap/releases/download/v0.1.5/NeverNap_0.1.5_x64-setup.exe) · [ARM64](https://github.com/mouadziani/nevernap/releases/download/v0.1.5/NeverNap_0.1.5_arm64-setup.exe) |
+| **Debian, Ubuntu** | [x64](https://github.com/mouadziani/nevernap/releases/download/v0.1.5/NeverNap_0.1.5_amd64.deb) · [ARM64](https://github.com/mouadziani/nevernap/releases/download/v0.1.5/NeverNap_0.1.5_arm64.deb) |
+| **Fedora** | [x64](https://github.com/mouadziani/nevernap/releases/download/v0.1.5/NeverNap-0.1.5-1.x86_64.rpm) · [ARM64](https://github.com/mouadziani/nevernap/releases/download/v0.1.5/NeverNap-0.1.5-1.aarch64.rpm) |
+| **Other Linux** | [AppImage x64](https://github.com/mouadziani/nevernap/releases/download/v0.1.5/NeverNap_0.1.5_amd64.AppImage) · [AppImage ARM64](https://github.com/mouadziani/nevernap/releases/download/v0.1.5/NeverNap_0.1.5_aarch64.AppImage) |
 
 The installers are not signed with a paid certificate yet. On macOS, open the downloaded app once, then choose **Open Anyway** in System Settings, Privacy & Security. On Windows, choose **More info**, then **Run anyway**.
 
