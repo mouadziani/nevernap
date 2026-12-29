@@ -22,3 +22,7 @@ NeverNap is free and open source under the MIT License, for macOS, Windows and L
 - [Privacy](https://nevernap.app/privacy/)
 - [Changelog](https://nevernap.app/changelog/)
 - [Comparison with Amphetamine, KeepingYouAwake, Keep Mac Awake, caffeinate and PowerToys Awake](https://nevernap.app/compare/)
+- [Keep a Mac Awake With the Lid Closed](https://nevernap.app/guides/keep-mac-awake-lid-closed/)
+- [Keep a Windows Laptop Awake With the Lid Closed](https://nevernap.app/guides/keep-windows-laptop-awake-lid-closed/)
+- [Keep a Linux Laptop Awake With the Lid Closed](https://nevernap.app/guides/keep-linux-laptop-awake-lid-closed/)
+- [Keep Your Computer Awake for Claude Code and Codex](https://nevernap.app/guides/keep-computer-awake-claude-code-codex/)

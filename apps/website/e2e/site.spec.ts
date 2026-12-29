@@ -1,7 +1,8 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
-const pages = ['/', '/downloads/', '/docs/', '/privacy/', '/changelog/', '/compare/']
+const guides = ['mac-awake-lid-closed', 'windows-laptop-awake-lid-closed', 'linux-laptop-awake-lid-closed', 'computer-awake-claude-code-codex'].map((slug) => `/guides/keep-${slug}/`)
+const pages = ['/', '/downloads/', '/docs/', '/privacy/', '/changelog/', '/compare/', '/guides/', ...guides]
 
 for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
   test(`every page fits ${width}px`, async ({ page }, info) => {

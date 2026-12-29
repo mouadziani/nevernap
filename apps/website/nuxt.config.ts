@@ -1,4 +1,5 @@
 import tailwindcss from '@tailwindcss/vite'
+import { guides } from './app/data/guides'
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-01',
@@ -17,5 +18,5 @@ export default defineNuxtConfig({
       ],
     },
   },
-  nitro: { prerender: { routes: ['/', '/downloads', '/docs', '/privacy', '/changelog', '/compare', '/404.html'], failOnError: true } },
+  nitro: { prerender: { routes: ['/', '/downloads', '/docs', '/privacy', '/changelog', '/compare', '/guides', ...guides.map(({ slug }) => `/guides/${slug}`), '/404.html'], failOnError: true } },
 })
