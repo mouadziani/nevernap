@@ -110,9 +110,21 @@ test('the comparison has an answer for every app', async ({ page }) => {
     await page.goto(path)
     const table = page.getByRole('region', { name: 'NeverNap compared with other apps' })
     await expect(table.getByRole('columnheader')).toHaveCount(6)
-    await expect(table.getByRole('rowheader')).toHaveCount(8)
-    await expect(table.locator('tbody td')).toHaveCount(48)
+    await expect(table.getByRole('rowheader')).toHaveCount(11)
+    await expect(table.locator('tbody td')).toHaveCount(66)
   }
+})
+
+test('phones compare NeverNap with one app at a time', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 })
+  await page.goto('/compare/')
+  const table = page.getByRole('region', { name: 'NeverNap compared with other apps' })
+  await expect(table.getByRole('columnheader')).toHaveText(['NeverNap', 'Amphetamine'])
+  await expect(async () => {
+    await page.getByText('PowerToys Awake', { exact: true }).first().click()
+    await expect(table.getByRole('columnheader')).toHaveText(['NeverNap', 'PowerToys Awake'], { timeout: 500 })
+  }).toPass()
+  await expect(table.locator('tbody td:visible')).toHaveCount(22)
 })
 
 test('the demo simulates sessions', async ({ page }) => {

@@ -113,8 +113,8 @@ const place = computed(() => ({ macos: 'menu bar', windows: 'taskbar', linux: 't
 
     <section id="compare" class="border-t border-border py-12 sm:py-18">
       <div class="grid items-end gap-x-14 gap-y-4 lg:grid-cols-2">
-        <h2 class="title">How it compares</h2>
-        <p class="max-w-xl text-lg leading-7 text-pretty text-muted lg:justify-self-end">Other good apps keep a computer awake too. This is what each one does. <NuxtLink to="/compare" class="ns-link">Sources, and which one to choose</NuxtLink></p>
+        <h2 class="title">One app for all three systems</h2>
+        <p class="max-w-xl text-lg leading-7 text-pretty text-muted lg:justify-self-end">NeverNap is the only app here that runs on macOS, Windows and Linux, and the only one we found with an MCP server for AI agents. <NuxtLink to="/compare" class="ns-link">Sources, and which one to choose</NuxtLink></p>
       </div>
       <Comparison class="mt-8" />
     </section>

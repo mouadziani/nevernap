@@ -7,7 +7,7 @@ useSeo('NeverNap vs Amphetamine, caffeinate and PowerToys Awake', 'Compare apps 
 <template>
   <div class="mx-auto max-w-[1440px] px-5 py-12 sm:px-10 sm:py-16">
     <h1 class="max-w-[20ch] text-3xl leading-tight font-semibold tracking-tight sm:text-5xl">Apps that keep your computer awake, compared</h1>
-    <p class="mt-5 max-w-2xl text-lg leading-7 text-pretty text-muted">They all stop a computer from falling asleep. They differ in what happens when you close the lid, and in how they know that the work is done.</p>
+    <p class="mt-5 max-w-2xl text-lg leading-7 text-pretty text-muted">They all stop a computer from falling asleep. NeverNap is the only one here that runs on macOS, Windows and Linux, and the only one we found with an MCP server, so an AI agent can ask for the time it needs.</p>
     <Comparison class="mt-10" />
     <p class="mt-6 max-w-3xl text-sm leading-6 text-muted">
       Checked in {{ checked }}. “Not listed” means that we did not find it in the documentation of that app. Sources:
