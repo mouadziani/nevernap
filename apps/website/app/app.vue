@@ -39,8 +39,12 @@ function toggleTheme() {
         <NuxtLink to="/#features" class="hidden text-muted hover:text-text md:block">Features</NuxtLink>
         <NuxtLink to="/#commands" class="hidden text-muted hover:text-text lg:block">Command line</NuxtLink>
         <NuxtLink to="/changelog" class="hidden text-muted hover:text-text md:block">Changelog</NuxtLink>
-        <NuxtLink to="/docs" class="text-muted hover:text-text lg:mr-auto"><span class="sm:hidden">Docs</span><span class="hidden sm:inline">Documentation</span></NuxtLink>
-        <button type="button" class="grid size-10 place-items-center rounded-lg text-muted hover:text-text" aria-label="Switch between light and dark" @click="toggleTheme"><Moon :size="18" class="dark:hidden" aria-hidden="true" /><Sun :size="18" class="hidden dark:block" aria-hidden="true" /></button>
+        <NuxtLink to="/docs" class="text-muted hover:text-text max-[22rem]:hidden lg:mr-auto"><span class="sm:hidden">Docs</span><span class="hidden sm:inline">Documentation</span></NuxtLink>
+        <button type="button" class="group relative flex h-8 flex-none items-center rounded-full bg-(--ns-well) p-0.5 before:absolute before:-inset-1.5" aria-label="Switch between light and dark" @click="toggleTheme">
+          <span class="absolute size-7 rounded-full bg-(--ns-knob) shadow-(--ns-rim) transition-transform duration-300 ease-[cubic-bezier(0.3,1.3,0.5,1)] motion-reduce:transition-none dark:translate-x-7" aria-hidden="true"></span>
+          <span class="relative grid size-7 place-items-center text-accent-text dark:text-muted dark:group-hover:text-text"><Sun :size="15" :stroke-width="2.25" aria-hidden="true" /></span>
+          <span class="relative grid size-7 place-items-center text-muted group-hover:text-text dark:text-white"><Moon :size="15" :stroke-width="2.25" aria-hidden="true" /></span>
+        </button>
         <a :href="donate" class="hidden h-10 items-center gap-2 rounded-lg border border-border bg-white/5 px-3 font-medium hover:bg-white/10 sm:-mr-2.5 sm:flex lg:-mr-5 lg:px-4"><Heart :size="16" class="text-accent-text" aria-hidden="true" /><span class="sr-only lg:not-sr-only">Donate</span></a>
         <a :href="repository" class="grid h-10 place-items-center rounded-lg border border-border bg-white/5 px-3 font-medium sm:px-4 hover:bg-white/10">GitHub</a>
       </nav>
